@@ -212,3 +212,33 @@ type PartnerReturn struct {
 	Amount         string `json:"amount"`
 	Reason         string `json:"reason"`
 }
+
+// PartnerAsksPerson changes a ticket of a mini app into a code for the client.
+type PartnerAsksPerson struct {
+	Test   bool   `json:"test"`
+	Ticket string `json:"ticket"`
+}
+
+type PartnerHearsPerson struct {
+	Person uuid.UUID `json:"person"`
+	Name   string    `json:"name,omitempty"` // only when the client agreed
+	Phone  string    `json:"phone,omitempty"`
+}
+
+// PartnerOrder is what a client will pay in a mini app.
+type PartnerOrder struct {
+	Test     bool       `json:"test"`
+	Number   string     `json:"number"`
+	Amount   string     `json:"amount"`
+	Currency string     `json:"currency"`
+	Text     string     `json:"text"`
+	Person   *uuid.UUID `json:"person,omitempty"`
+	Minutes  int        `json:"minutes,omitempty"`
+}
+
+type PartnerOrderState struct {
+	Number    string `json:"number"`
+	State     string `json:"state"`
+	Reference string `json:"reference,omitempty"` // ours, of the payment
+	Returned  string `json:"returned"`
+}

@@ -10349,6 +10349,59 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /mini-apps:
+    get:
+      operationId: listMiniApps
+      summary: Mini apps of other companies in the client app
+      x-action: miniapps.app.view
+      responses:
+        "200":
+          description: Mini apps of other companies in the client app
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MiniAppList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /mini-apps/{id}:
+    put:
+      operationId: saveMiniApp
+      summary: Add a mini app or change it
+      x-action: miniapps.app.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MiniAppInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /mini-apps/{id}/stop:
+    post:
+      operationId: stopMiniApp
+      summary: Turn a mini app off at once
+      description: |
+        It works at once and a second person looks at it afterwards. It is gone
+        from every phone within a minute, and nothing can be paid in it. Money
+        that the company gives back still arrives.
+      x-action: miniapps.app.stop
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerStop" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
   /my-menus:
     get:
       operationId: listMyMenus
@@ -21118,7 +21171,7 @@ components:
       type: object
       required: [arrives, number_name, number_least, number_most, number_signs, check_digit, amount, late, again_hours, proof]
       properties:
-        arrives: { type: string, enum: [live, file, none], x-enum-varnames: [BillsLive, BillsFile, BillsNone], description: "none: only a customer number and an amount" }
+        arrives: { type: string, enum: [live, file, none, order], x-enum-varnames: [BillsLive, BillsFile, BillsNone, BillsOrder], description: "none: only a customer number and an amount. order: the company sends each order before it is paid, for mini apps" }
         number_name: { type: string, minLength: 1, maxLength: 40, example: Meter number }
         number_least: { type: integer, minimum: 1, maximum: 40 }
         number_most: { type: integer, minimum: 1, maximum: 40 }
@@ -21137,7 +21190,7 @@ components:
       type: object
       required: [may, requests_a_minute]
       properties:
-        may: { type: array, maxItems: 4, items: { type: string, enum: [name_check, send, status, balance], x-enum-varnames: [MayNameCheck, MaySend, MayStatus, MayBalance] } }
+        may: { type: array, maxItems: 5, items: { type: string, enum: [name_check, send, status, balance, order], x-enum-varnames: [MayNameCheck, MaySend, MayStatus, MayBalance, MayOrder] } }
         requests_a_minute: { type: integer, minimum: 1, maximum: 10000 }
     PartnerSettings:
       type: object
@@ -21264,6 +21317,45 @@ components:
         check_digit: { $ref: "#/components/schemas/BankCheckDigit" }
         alias: { type: boolean, description: It finds accounts by a phone number or a name }
         partner_id: { type: string, format: uuid, description: The only partner that reaches it }
+        active: { type: boolean }
+    MiniAppAsk: { type: string, enum: [name, phone], x-enum-varnames: [AsksForName, AsksForPhone] }
+    MiniAppCategory: { type: string, enum: [food, transport, bills, shopping, family, health, school, fun, other], x-enum-varnames: [MiniFood, MiniTransport, MiniBills, MiniShopping, MiniFamily, MiniHealth, MiniSchool, MiniFun, MiniOther] }
+    MiniApp:
+      type: object
+      required: [id, version, partner, names, texts, icon, address, category, asks, position, active, clients]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        partner: { $ref: "#/components/schemas/Named" }
+        names: { $ref: "#/components/schemas/MenuTexts" }
+        texts: { $ref: "#/components/schemas/MenuTexts" }
+        icon: { type: string }
+        address: { type: string }
+        category: { $ref: "#/components/schemas/MiniAppCategory" }
+        asks: { type: array, items: { $ref: "#/components/schemas/MiniAppAsk" } }
+        position: { type: integer }
+        active: { type: boolean }
+        stopped_why: { type: string, description: When it was turned off at once }
+        clients: { type: integer, description: How many clients opened it }
+        waits: { $ref: "#/components/schemas/Waits" }
+    MiniAppList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/MiniApp" } }
+    MiniAppInput:
+      type: object
+      required: [version, partner_id, names, texts, icon, address, category, asks, position, active]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        partner_id: { type: string, format: uuid, description: The company that gets the money }
+        names: { $ref: "#/components/schemas/MenuTexts" }
+        texts: { $ref: "#/components/schemas/MenuTexts" }
+        icon: { type: string, pattern: "^[A-Z][A-Za-z0-9]{1,39}$" }
+        address: { type: string, minLength: 10, maxLength: 300, description: The page of the company }
+        category: { $ref: "#/components/schemas/MiniAppCategory" }
+        asks: { type: array, maxItems: 2, items: { $ref: "#/components/schemas/MiniAppAsk" }, description: The company gets it only after the client agreed }
+        position: { type: integer, minimum: 1, maximum: 999 }
         active: { type: boolean }
     MenuName:
       type: string
@@ -21875,7 +21967,7 @@ components:
       properties:
         partner: { $ref: "#/components/schemas/Named" }
         state: { $ref: "#/components/schemas/PartnerState" }
-        arrives: { type: string, enum: [live, file, none], x-enum-varnames: [BillerStateLive, BillerStateFile, BillerStateNone] }
+        arrives: { type: string, enum: [live, file, none, order], x-enum-varnames: [BillerStateLive, BillerStateFile, BillerStateNone, BillerStateOrder] }
         currency: { type: string }
         file_day: { $ref: "#/components/schemas/Day" }
         file_bills: { type: integer, description: Bills in the files of that day }

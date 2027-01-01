@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -129,8 +130,11 @@ func (m *Module) takeBack(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c
 	if err := m.changePot(ctx, tx, keys, w, pot, moves, decimal.Zero); err != nil {
 		return id, err
 	}
-	if err := billBack(ctx, tx, p, b.amount); err != nil {
-		return id, err
+	// An order that came back is over; the company sends another one.
+	if !strings.HasPrefix(value(p.BillKey), orderKey) {
+		if err := billBack(ctx, tx, p, b.amount); err != nil {
+			return id, err
+		}
 	}
 	if err := note(ctx, tx, p.ID, p.Partner, coreapi.StepReturned, b.reason); err != nil {
 		return id, err

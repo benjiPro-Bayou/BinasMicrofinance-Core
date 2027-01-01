@@ -9150,6 +9150,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/mini-apps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mini apps of other companies in the client app */
+        get: operations["listMiniApps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mini-apps/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add a mini app or change it */
+        put: operations["saveMiniApp"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mini-apps/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn a mini app off at once
+         * @description It works at once and a second person looks at it afterwards. It is gone
+         *     from every phone within a minute, and nothing can be paid in it. Money
+         *     that the company gives back still arrives.
+         */
+        post: operations["stopMiniApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/my-menus": {
         parameters: {
             query?: never;
@@ -19279,10 +19335,10 @@ export interface components {
         };
         PartnerBills: {
             /**
-             * @description none: only a customer number and an amount
+             * @description none: only a customer number and an amount. order: the company sends each order before it is paid, for mini apps
              * @enum {string}
              */
-            arrives: "live" | "file" | "none";
+            arrives: "live" | "file" | "none" | "order";
             /** @example Meter number */
             number_name: string;
             number_least: number;
@@ -19306,7 +19362,7 @@ export interface components {
         /** @enum {string} */
         BankCheckDigit: "none" | "luhn" | "mod97";
         PartnerAccess: {
-            may: ("name_check" | "send" | "status" | "balance")[];
+            may: ("name_check" | "send" | "status" | "balance" | "order")[];
             requests_a_minute: number;
         };
         PartnerSettings: {
@@ -19438,6 +19494,50 @@ export interface components {
              * @description The only partner that reaches it
              */
             partner_id?: string;
+            active: boolean;
+        };
+        /** @enum {string} */
+        MiniAppAsk: "name" | "phone";
+        /** @enum {string} */
+        MiniAppCategory: "food" | "transport" | "bills" | "shopping" | "family" | "health" | "school" | "fun" | "other";
+        MiniApp: {
+            /** Format: uuid */
+            id: string;
+            version: components["schemas"]["Version"];
+            partner: components["schemas"]["Named"];
+            names: components["schemas"]["MenuTexts"];
+            texts: components["schemas"]["MenuTexts"];
+            icon: string;
+            address: string;
+            category: components["schemas"]["MiniAppCategory"];
+            asks: components["schemas"]["MiniAppAsk"][];
+            position: number;
+            active: boolean;
+            /** @description When it was turned off at once */
+            stopped_why?: string;
+            /** @description How many clients opened it */
+            clients: number;
+            waits?: components["schemas"]["Waits"];
+        };
+        MiniAppList: {
+            items: components["schemas"]["MiniApp"][];
+        };
+        MiniAppInput: {
+            version: components["schemas"]["Version"];
+            /**
+             * Format: uuid
+             * @description The company that gets the money
+             */
+            partner_id: string;
+            names: components["schemas"]["MenuTexts"];
+            texts: components["schemas"]["MenuTexts"];
+            icon: string;
+            /** @description The page of the company */
+            address: string;
+            category: components["schemas"]["MiniAppCategory"];
+            /** @description The company gets it only after the client agreed */
+            asks: components["schemas"]["MiniAppAsk"][];
+            position: number;
             active: boolean;
         };
         /** @enum {string} */
@@ -20069,7 +20169,7 @@ export interface components {
             partner: components["schemas"]["Named"];
             state: components["schemas"]["PartnerState"];
             /** @enum {string} */
-            arrives: "live" | "file" | "none";
+            arrives: "live" | "file" | "none" | "order";
             currency: string;
             file_day?: components["schemas"]["Day"];
             /** @description Bills in the files of that day */
@@ -36901,6 +37001,82 @@ export interface operations {
         responses: {
             200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMiniApps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Mini apps of other companies in the client app */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiniAppList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveMiniApp: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MiniAppInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    stopMiniApp: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerStop"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
             default: components["responses"]["Problem"];
         };
     };

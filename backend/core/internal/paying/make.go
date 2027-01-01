@@ -62,6 +62,9 @@ func (m *Module) does(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change
 	case clientapi.PayToBank:
 		return sent(m.Payments.Send(ctx, tx, k, c, channel, payer, coreapi.PartnerPaymentInput{AccountId: payer.ID, BankId: in.BankId, Number: in.Number, CheckId: a.Check, Name: in.Name, Amount: *in.Amount, Note: in.Note, Total: total}))
 	case clientapi.PayToBiller:
+		if err := order(ctx, tx, c.Actor.ID, in); err != nil {
+			return done, err
+		}
 		bill := coreapi.BillInput{AccountId: &payer.ID, PartnerId: *in.BillerId, Number: value(in.Number), FormId: in.FormId, CheckId: a.Check, Amount: *in.Amount, Note: in.Note, Total: total}
 		if in.Values != nil {
 			bill.Values = ptr(coreapi.FormValues(*in.Values))

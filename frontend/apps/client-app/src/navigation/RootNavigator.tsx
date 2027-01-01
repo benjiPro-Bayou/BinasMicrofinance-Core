@@ -11,6 +11,7 @@ import * as home from '../features/home/pages';
 import * as loans from '../features/loans/pages';
 import * as messages from '../features/messages/pages';
 import * as alias from '../features/pay/alias';
+import * as miniapps from '../features/miniapps/pages';
 import * as codes from '../features/pay/codes';
 import * as pay from '../features/pay/pages';
 import * as data from '../features/profile/data';
@@ -36,6 +37,7 @@ const pages: Record<keyof Routes, ComponentType> = {
   Account: accounts.AccountPage, Line: accounts.LinePage, Activity: accounts.Activity, Cards: arrange.Cards, CardPage: arrange.CardPage, Pocket: accounts.Pocket, Statement, Loan: loans.Loan, Plan: loans.Plan,
   ProductPage: requests.ProductPage, Requests: requests.Requests, RequestPage: requests.RequestPage, Guarantees: requests.Guarantees, Guarantee: requests.GuaranteePage,
   Send: pay.Send, Bank: pay.Bank, Bills: pay.Bills, Bill: pay.Bill, Repay: pay.Repay, Confirm: pay.Confirm, Receipt: pay.ReceiptPage, Payments: pay.Payments, Receivers: pay.Receivers,
+  MiniApps: miniapps.MiniApps, MiniAppAsks: miniapps.MiniAppAsks, MiniApp: miniapps.MiniApp,
   Scan: codes.Scan, MyQr: codes.MyQr, Aliases: alias.Aliases, AliasNew: alias.AliasNew, AliasPage: alias.AliasPage, Budget: budgets.Budget, BudgetPage: budgets.BudgetPage,
   Inbox: messages.Inbox, Ways: messages.Ways, Help: help.Help, Complaints: help.Complaints, ComplaintPage: help.ComplaintPage, ComplaintNew: help.ComplaintNew, Branches: help.Branches, MyData: data.MyData, DataWrong: data.DataWrong,
 };

@@ -20,6 +20,14 @@ info:
 
     **The test area** is the same address with `test` in place of `live`, and has its own keys. It checks the keys, the
     signature and the content, but books nothing: names are always "Test Person", and every payment that is complete is paid.
+
+    **Mini apps.** Your page opens inside our app with `ticket` and `language` in its address. Your server changes the ticket
+    into a code for this client with `/people`. It gets a name or a phone number only when the client agreed. To be paid, your
+    server sends the order with `/orders`, and your page then sends this message to our app:
+    `{"type": "pay", "order": "your order number"}` (with `window.ReactNativeWebView.postMessage`, as text). The client checks
+    the amount on our own screen and says yes there. We tell your server with the bill request that we agreed on, and your
+    page with `{"type": "paid", "order": "…", "state": "paid"}` (or `checking`, `refused`, `closed`). Give nothing away because
+    of the message to the page; ask `/orders/{number}` or wait for our request.
 servers:
   - url: https://{host}/partner/v1/{institution}/{partner}/{area}
     variables:
@@ -83,6 +91,44 @@ paths:
           description: The money is in the account. 404 payment_unknown means that no money came with this reference
           content: { application/json: { schema: { $ref: "#/components/schemas/PartnerArrived" } } }
         default: { $ref: "#/components/responses/Refused" }
+  /people:
+    post:
+      summary: Who opened your mini app
+      description: The code stays the same for one client and one mini app. It says nothing about the client to anybody else.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerAsksPerson" }
+      responses:
+        "200":
+          description: The client who opened it
+          content: { application/json: { schema: { $ref: "#/components/schemas/PartnerHearsPerson" } } }
+        default: { $ref: "#/components/responses/Refused" }
+  /orders:
+    post:
+      summary: An order that a client will pay in your mini app
+      description: The same order again gets the same answer. An order is paid once, by one client.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerOrder" }
+      responses:
+        "200":
+          description: The order can be paid, or what became of it
+          content: { application/json: { schema: { $ref: "#/components/schemas/PartnerOrderState" } } }
+        default: { $ref: "#/components/responses/Refused" }
+  /orders/{number}:
+    get:
+      summary: What became of an order
+      parameters:
+        - { name: number, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The order. 404 order_unknown means that you never sent it
+          content: { application/json: { schema: { $ref: "#/components/schemas/PartnerOrderState" } } }
+        default: { $ref: "#/components/responses/Refused" }
   /balance:
     get:
       summary: What you have with us
@@ -101,7 +147,7 @@ components:
         Nothing was booked, except perhaps after 503 (see above). The code says why: `closed` (401: address, key, time or
         signature), `service_off` (403), `too_many` (429), `not_readable` (400), `not_complete`, `amount_wrong`,
         `currency_wrong`, `over_limit`, `outside_hours`, `account_unknown`, `account_refused`, `return_too_much`, `payment_not_paid`, `deposit_low`, `open_full`
-        (422), `reference_used` (409), `payment_unknown` (404), `later` (503).
+        (422), `reference_used` (409), `payment_unknown`, `order_unknown`, `ticket_unknown` (404), `later` (503).
       content: { application/json: { schema: { $ref: "#/components/schemas/Refusal" } } }
   schemas:
     PartnerAsksName:
@@ -145,6 +191,41 @@ components:
       properties:
         reference: { type: string, description: Ours }
         status: { type: string, enum: [paid] }
+    PartnerAsksPerson:
+      type: object
+      additionalProperties: false
+      required: [ticket]
+      properties:
+        ticket: { type: string, description: From the address of your page. It lives 5 minutes }
+    PartnerHearsPerson:
+      type: object
+      required: [person]
+      properties:
+        person: { type: string, description: A code for this client in your mini app }
+        name: { type: string, description: Only when the client agreed }
+        phone: { type: string, description: Only when the client agreed }
+    PartnerOrder:
+      type: object
+      additionalProperties: false
+      required: [number, amount, currency, text]
+      properties:
+        number: { type: string, pattern: "^[A-Za-z0-9._-]{1,40}$", description: Yours. It counts once }
+        amount: { type: string, example: "250.00" }
+        currency: { type: string, example: ETB }
+        text: { type: string, maxLength: 100, description: What the client pays for. It is shown before the yes }
+        person: { type: string, description: The code of the client. Then nobody else can pay it }
+        minutes: { type: integer, minimum: 5, maximum: 10080, default: 60, description: How long it can be paid }
+    PartnerOrderState:
+      type: object
+      required: [number, state, returned]
+      properties:
+        number: { type: string }
+        state:
+          type: string
+          enum: [open, checking, paid, refused, over]
+          description: "refused: the last try did not work, and it can be paid again. over: too late, and nobody paid"
+        reference: { type: string, description: "Ours of the payment, for /returns" }
+        returned: { type: string, description: What you gave back of it }
     PartnerBalance:
       type: object
       required: [currency, balance, free]

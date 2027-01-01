@@ -915,9 +915,10 @@ func (e BillerArrives) Valid() bool {
 
 // Defines values for BillerStateArrives.
 const (
-	BillerStateFile BillerStateArrives = "file"
-	BillerStateLive BillerStateArrives = "live"
-	BillerStateNone BillerStateArrives = "none"
+	BillerStateFile  BillerStateArrives = "file"
+	BillerStateLive  BillerStateArrives = "live"
+	BillerStateNone  BillerStateArrives = "none"
+	BillerStateOrder BillerStateArrives = "order"
 )
 
 // Valid indicates whether the value is a known member of the BillerStateArrives enum.
@@ -928,6 +929,8 @@ func (e BillerStateArrives) Valid() bool {
 	case BillerStateLive:
 		return true
 	case BillerStateNone:
+		return true
+	case BillerStateOrder:
 		return true
 	default:
 		return false
@@ -4660,6 +4663,63 @@ func (e MessageKindClass) Valid() bool {
 	}
 }
 
+// Defines values for MiniAppAsk.
+const (
+	AsksForName  MiniAppAsk = "name"
+	AsksForPhone MiniAppAsk = "phone"
+)
+
+// Valid indicates whether the value is a known member of the MiniAppAsk enum.
+func (e MiniAppAsk) Valid() bool {
+	switch e {
+	case AsksForName:
+		return true
+	case AsksForPhone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MiniAppCategory.
+const (
+	MiniBills     MiniAppCategory = "bills"
+	MiniFamily    MiniAppCategory = "family"
+	MiniFood      MiniAppCategory = "food"
+	MiniFun       MiniAppCategory = "fun"
+	MiniHealth    MiniAppCategory = "health"
+	MiniOther     MiniAppCategory = "other"
+	MiniSchool    MiniAppCategory = "school"
+	MiniShopping  MiniAppCategory = "shopping"
+	MiniTransport MiniAppCategory = "transport"
+)
+
+// Valid indicates whether the value is a known member of the MiniAppCategory enum.
+func (e MiniAppCategory) Valid() bool {
+	switch e {
+	case MiniBills:
+		return true
+	case MiniFamily:
+		return true
+	case MiniFood:
+		return true
+	case MiniFun:
+		return true
+	case MiniHealth:
+		return true
+	case MiniOther:
+		return true
+	case MiniSchool:
+		return true
+	case MiniShopping:
+		return true
+	case MiniTransport:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MonitoringRuleKind.
 const (
 	RuleHoldFast  MonitoringRuleKind = "hold_fast"
@@ -5030,6 +5090,7 @@ func (e OtherSystemInputStatus) Valid() bool {
 const (
 	MayBalance   PartnerAccessMay = "balance"
 	MayNameCheck PartnerAccessMay = "name_check"
+	MayOrder     PartnerAccessMay = "order"
 	MaySend      PartnerAccessMay = "send"
 	MayStatus    PartnerAccessMay = "status"
 )
@@ -5040,6 +5101,8 @@ func (e PartnerAccessMay) Valid() bool {
 	case MayBalance:
 		return true
 	case MayNameCheck:
+		return true
+	case MayOrder:
 		return true
 	case MaySend:
 		return true
@@ -5142,9 +5205,10 @@ func (e PartnerBillsAmount) Valid() bool {
 
 // Defines values for PartnerBillsArrives.
 const (
-	BillsFile PartnerBillsArrives = "file"
-	BillsLive PartnerBillsArrives = "live"
-	BillsNone PartnerBillsArrives = "none"
+	BillsFile  PartnerBillsArrives = "file"
+	BillsLive  PartnerBillsArrives = "live"
+	BillsNone  PartnerBillsArrives = "none"
+	BillsOrder PartnerBillsArrives = "order"
 )
 
 // Valid indicates whether the value is a known member of the PartnerBillsArrives enum.
@@ -5155,6 +5219,8 @@ func (e PartnerBillsArrives) Valid() bool {
 	case BillsLive:
 		return true
 	case BillsNone:
+		return true
+	case BillsOrder:
 		return true
 	default:
 		return false
@@ -17699,6 +17765,73 @@ type MessageText struct {
 	Title string `json:"title"`
 }
 
+// MiniApp defines model for MiniApp.
+type MiniApp struct {
+	Active   bool            `json:"active"`
+	Address  string          `json:"address"`
+	Asks     []MiniAppAsk    `json:"asks"`
+	Category MiniAppCategory `json:"category"`
+
+	// Clients How many clients opened it
+	Clients int                `json:"clients"`
+	Icon    string             `json:"icon"`
+	Id      openapi_types.UUID `json:"id"`
+
+	// Names A text in each language, by its code such as en or am
+	Names    MenuTexts `json:"names"`
+	Partner  Named     `json:"partner"`
+	Position int       `json:"position"`
+
+	// StoppedWhy When it was turned off at once
+	StoppedWhy *string `json:"stopped_why,omitempty"`
+
+	// Texts A text in each language, by its code such as en or am
+	Texts MenuTexts `json:"texts"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+	Waits   *Waits  `json:"waits,omitempty"`
+}
+
+// MiniAppAsk defines model for MiniAppAsk.
+type MiniAppAsk string
+
+// MiniAppCategory defines model for MiniAppCategory.
+type MiniAppCategory string
+
+// MiniAppInput defines model for MiniAppInput.
+type MiniAppInput struct {
+	Active bool `json:"active"`
+
+	// Address The page of the company
+	Address string `json:"address"`
+
+	// Asks The company gets it only after the client agreed
+	Asks     []MiniAppAsk    `json:"asks"`
+	Category MiniAppCategory `json:"category"`
+	Icon     string          `json:"icon"`
+
+	// Names A text in each language, by its code such as en or am
+	Names MenuTexts `json:"names"`
+
+	// PartnerId The company that gets the money
+	PartnerId openapi_types.UUID `json:"partner_id"`
+	Position  int                `json:"position"`
+
+	// Texts A text in each language, by its code such as en or am
+	Texts MenuTexts `json:"texts"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// MiniAppList defines model for MiniAppList.
+type MiniAppList struct {
+	Items []MiniApp `json:"items"`
+}
+
 // MoneyText defines model for MoneyText.
 type MoneyText = string
 
@@ -18568,7 +18701,7 @@ type PartnerBills struct {
 	AgainHours int                `json:"again_hours"`
 	Amount     PartnerBillsAmount `json:"amount"`
 
-	// Arrives none: only a customer number and an amount
+	// Arrives none: only a customer number and an amount. order: the company sends each order before it is paid, for mini apps
 	Arrives     PartnerBillsArrives `json:"arrives"`
 	CheckDigit  BankCheckDigit      `json:"check_digit"`
 	Late        PartnerBillsLate    `json:"late"`
@@ -18587,7 +18720,7 @@ type PartnerBills struct {
 // PartnerBillsAmount defines model for PartnerBills.Amount.
 type PartnerBillsAmount string
 
-// PartnerBillsArrives none: only a customer number and an amount
+// PartnerBillsArrives none: only a customer number and an amount. order: the company sends each order before it is paid, for mini apps
 type PartnerBillsArrives string
 
 // PartnerBillsLate defines model for PartnerBills.Late.
@@ -26366,6 +26499,30 @@ type SaveMessageKindParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SaveMiniAppParams defines parameters for SaveMiniApp.
+type SaveMiniAppParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// StopMiniAppParams defines parameters for StopMiniApp.
+type StopMiniAppParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListAlertsParams defines parameters for ListAlerts.
 type ListAlertsParams struct {
 	// Cursor The value "next" of the list before
@@ -28784,6 +28941,12 @@ type SaveMenuJSONRequestBody = MenuInput
 // SaveMessageKindJSONRequestBody defines body for SaveMessageKind for application/json ContentType.
 type SaveMessageKindJSONRequestBody = MessageKindInput
 
+// SaveMiniAppJSONRequestBody defines body for SaveMiniApp for application/json ContentType.
+type SaveMiniAppJSONRequestBody = MiniAppInput
+
+// StopMiniAppJSONRequestBody defines body for StopMiniApp for application/json ContentType.
+type StopMiniAppJSONRequestBody = PartnerStop
+
 // DecideAlertJSONRequestBody defines body for DecideAlert for application/json ContentType.
 type DecideAlertJSONRequestBody = AlertDecision
 
@@ -30328,6 +30491,15 @@ type ServerInterface interface {
 	// SaveMessageKind Change the texts and the ways of a kind of message
 	// (PUT /message-kinds/{kind})
 	SaveMessageKind(w http.ResponseWriter, r *http.Request, kind KindOfMessage, params SaveMessageKindParams)
+	// ListMiniApps Mini apps of other companies in the client app
+	// (GET /mini-apps)
+	ListMiniApps(w http.ResponseWriter, r *http.Request)
+	// SaveMiniApp Add a mini app or change it
+	// (PUT /mini-apps/{id})
+	SaveMiniApp(w http.ResponseWriter, r *http.Request, id Id, params SaveMiniAppParams)
+	// StopMiniApp Turn a mini app off at once
+	// (POST /mini-apps/{id}/stop)
+	StopMiniApp(w http.ResponseWriter, r *http.Request, id Id, params StopMiniAppParams)
 	// ListAlerts What the rules found. Those to answer first come first
 	// (GET /monitoring/alerts)
 	ListAlerts(w http.ResponseWriter, r *http.Request, params ListAlertsParams)
@@ -56534,6 +56706,204 @@ func (siw *ServerInterfaceWrapper) SaveMessageKind(w http.ResponseWriter, r *htt
 	handler.ServeHTTP(w, r)
 }
 
+// ListMiniApps operation middleware
+func (siw *ServerInterfaceWrapper) ListMiniApps(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMiniApps(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveMiniApp operation middleware
+func (siw *ServerInterfaceWrapper) SaveMiniApp(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveMiniAppParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveMiniApp(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StopMiniApp operation middleware
+func (siw *ServerInterfaceWrapper) StopMiniApp(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StopMiniAppParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StopMiniApp(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListAlerts operation middleware
 func (siw *ServerInterfaceWrapper) ListAlerts(w http.ResponseWriter, r *http.Request) {
 
@@ -72430,6 +72800,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partners/{id}/settings", wrapper.SavePartnerSettings)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/banks", wrapper.ListBanks)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/banks/{id}", wrapper.SaveBank)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/mini-apps", wrapper.ListMiniApps)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/mini-apps/{id}", wrapper.SaveMiniApp)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/mini-apps/{id}/stop", wrapper.StopMiniApp)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/my-menus", wrapper.ListMyMenus)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/menus", wrapper.ListMenus)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/menus/{menu}", wrapper.GetMenu)
@@ -90605,6 +90978,140 @@ func (response SaveMessageKinddefaultApplicationProblemPlusJSONResponse) VisitSa
 	return err
 }
 
+type ListMiniAppsRequestObject struct {
+}
+
+type ListMiniAppsResponseObject interface {
+	VisitListMiniAppsResponse(w http.ResponseWriter) error
+}
+
+type ListMiniApps200JSONResponse MiniAppList
+
+func (response ListMiniApps200JSONResponse) VisitListMiniAppsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMiniAppsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListMiniAppsdefaultApplicationProblemPlusJSONResponse) VisitListMiniAppsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMiniAppRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveMiniAppParams
+	Body   *SaveMiniAppJSONRequestBody
+}
+
+type SaveMiniAppResponseObject interface {
+	VisitSaveMiniAppResponse(w http.ResponseWriter) error
+}
+
+type SaveMiniApp200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveMiniApp200JSONResponse) VisitSaveMiniAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMiniApp202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveMiniApp202JSONResponse) VisitSaveMiniAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMiniAppdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveMiniAppdefaultApplicationProblemPlusJSONResponse) VisitSaveMiniAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopMiniAppRequestObject struct {
+	Id     Id `json:"id"`
+	Params StopMiniAppParams
+	Body   *StopMiniAppJSONRequestBody
+}
+
+type StopMiniAppResponseObject interface {
+	VisitStopMiniAppResponse(w http.ResponseWriter) error
+}
+
+type StopMiniApp200JSONResponse struct{ SavedJSONResponse }
+
+func (response StopMiniApp200JSONResponse) VisitStopMiniAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopMiniAppdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response StopMiniAppdefaultApplicationProblemPlusJSONResponse) VisitStopMiniAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListAlertsRequestObject struct {
 	Params ListAlertsParams
 }
@@ -103097,6 +103604,15 @@ type StrictServerInterface interface {
 	// SaveMessageKind Change the texts and the ways of a kind of message
 	// (PUT /message-kinds/{kind})
 	SaveMessageKind(ctx context.Context, request SaveMessageKindRequestObject) (SaveMessageKindResponseObject, error)
+	// ListMiniApps Mini apps of other companies in the client app
+	// (GET /mini-apps)
+	ListMiniApps(ctx context.Context, request ListMiniAppsRequestObject) (ListMiniAppsResponseObject, error)
+	// SaveMiniApp Add a mini app or change it
+	// (PUT /mini-apps/{id})
+	SaveMiniApp(ctx context.Context, request SaveMiniAppRequestObject) (SaveMiniAppResponseObject, error)
+	// StopMiniApp Turn a mini app off at once
+	// (POST /mini-apps/{id}/stop)
+	StopMiniApp(ctx context.Context, request StopMiniAppRequestObject) (StopMiniAppResponseObject, error)
 	// ListAlerts What the rules found. Those to answer first come first
 	// (GET /monitoring/alerts)
 	ListAlerts(ctx context.Context, request ListAlertsRequestObject) (ListAlertsResponseObject, error)
@@ -115591,6 +116107,98 @@ func (sh *strictHandler) SaveMessageKind(w http.ResponseWriter, r *http.Request,
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveMessageKindResponseObject); ok {
 		if err := validResponse.VisitSaveMessageKindResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListMiniApps operation middleware
+func (sh *strictHandler) ListMiniApps(w http.ResponseWriter, r *http.Request) {
+	var request ListMiniAppsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListMiniApps(ctx, request.(ListMiniAppsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMiniApps")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListMiniAppsResponseObject); ok {
+		if err := validResponse.VisitListMiniAppsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveMiniApp operation middleware
+func (sh *strictHandler) SaveMiniApp(w http.ResponseWriter, r *http.Request, id Id, params SaveMiniAppParams) {
+	var request SaveMiniAppRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveMiniAppJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveMiniApp(ctx, request.(SaveMiniAppRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveMiniApp")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveMiniAppResponseObject); ok {
+		if err := validResponse.VisitSaveMiniAppResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StopMiniApp operation middleware
+func (sh *strictHandler) StopMiniApp(w http.ResponseWriter, r *http.Request, id Id, params StopMiniAppParams) {
+	var request StopMiniAppRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body StopMiniAppJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StopMiniApp(ctx, request.(StopMiniAppRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StopMiniApp")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StopMiniAppResponseObject); ok {
+		if err := validResponse.VisitStopMiniAppResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

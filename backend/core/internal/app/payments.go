@@ -15,6 +15,7 @@ import (
 	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/messages"
+	"binascore.local/backend/core/internal/miniapps"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/partners"
 	"binascore.local/backend/core/internal/payments"
@@ -373,6 +374,32 @@ func (a *App) partnerDoor(keys *inside.Keys) *inside.Door {
 			return inside.PartnerArrived{}, err
 		}
 		return a.payments.Returned(ctx, i, k, r.PathValue("partner"), in)
+	})
+	inside.Handle(d, "POST /asking/{partner}/people", func(ctx context.Context, i *program.Institution, r *http.Request, in inside.PartnerAsksPerson) (out inside.PartnerHearsPerson, err error) {
+		k, err := i.Keys(ctx)
+		if err != nil {
+			return out, err
+		}
+		id, err := a.payments.MiniAppsOf(ctx, i.Pool, r.PathValue("partner"), in.Test)
+		if err != nil || in.Test {
+			return inside.PartnerHearsPerson{Name: "Test Person", Phone: "+000000000"}, err
+		}
+		return miniapps.Who(ctx, i.Pool, k, id, in.Ticket)
+	})
+	inside.Handle(d, "POST /asking/{partner}/orders", func(ctx context.Context, i *program.Institution, r *http.Request, in inside.PartnerOrder) (out inside.PartnerOrderState, err error) {
+		k, err := i.Keys(ctx)
+		if err != nil {
+			return out, err
+		}
+		return a.payments.Order(ctx, i, k, r.PathValue("partner"), in)
+	})
+	inside.Handle(d, "GET /asking/{partner}/order", func(ctx context.Context, i *program.Institution, r *http.Request, _ struct{}) (out inside.PartnerOrderState, err error) {
+		k, err := i.Keys(ctx)
+		if err != nil {
+			return out, err
+		}
+		q := r.URL.Query()
+		return a.payments.OrderState(ctx, i, k, r.PathValue("partner"), q.Get("number"), q.Get("test") == "true")
 	})
 	inside.Handle(d, "GET /asking/{partner}/payment", func(ctx context.Context, i *program.Institution, r *http.Request, _ struct{}) (inside.PartnerArrived, error) {
 		return a.payments.StatusFor(ctx, i, r.PathValue("partner"), r.URL.Query().Get("reference"))

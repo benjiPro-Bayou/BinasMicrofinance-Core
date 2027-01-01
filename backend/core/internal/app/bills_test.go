@@ -50,6 +50,9 @@ func (x *billing) newBiller(code string, bills object) string {
 	s = partOf(partOf(s, "money", object{"out": "net", "accounts": accounts}), "fees", object{"steps": []object{{"until": "50000", "client": "5", "partner": "0"}}, "commission_percent": "1", "commission_kept": true, "payer": "receiver"})
 	s = with(s, object{"services": []object{list[0], service("bill", "debit", []string{"teller", "app", "web"}), x.status},
 		"bills": with(object{"arrives": "live", "number_name": "Meter number", "number_least": 8, "number_most": 10, "number_signs": "digits", "check_digit": "none", "amount": "exact", "late": "accept", "again_hours": 24, "proof": "reference"}, bills)})
+	if bills["arrives"] == "order" {
+		s = partOf(s, "access", object{"may": []string{"order", "status"}})
+	}
 	x.does(path+"/settings", object{"number": 0, "note": "First", "settings": s}, "")
 	for _, kind := range []struct{ name, result string }{{"name_check", inside.ResultPaid}, {"accepted", inside.ResultPaid}, {"refused", inside.ResultFailed}, {"no_answer", inside.ResultUnknown}} {
 		x.says(kind.result)

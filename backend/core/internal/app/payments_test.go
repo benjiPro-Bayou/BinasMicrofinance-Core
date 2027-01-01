@@ -563,8 +563,9 @@ func (s tester) partnerSamples() {
 	// Each size of screen settles with its own, so that they do not meet.
 	x.newPartner("NETA", object{}, status, reverse)
 	x.newPartner("NETB", object{}, status, reverse)
-	b := &billing{arriving: &arriving{sending: x}, owes: map[string]string{"amount": "1000"}}
+	b := &billing{arriving: &arriving{sending: x}, owes: map[string]string{"amount": "1000", "name": "Almaz Tesfaye"}}
 	b.newBiller("POWER", object{"amount": "part", "late": "charge", "late_charge": "20", "proof": "token"})
+	b.newBiller("RIDES", object{"arrives": "order"})
 	school := b.newBiller("SCHOOL", object{"number_name": "Student number", "number_least": 8, "number_most": 8})
 	x.put("/menu-forms/"+newID(), object{"version": 0, "name": "School fee", "partner_id": school, "titles": object{"en": "School fee"}, "confirm": object{"en": "Pay {amount} for student {student}, {year}?"}, "active": true, "fields": []object{
 		formField("student", "digits", "number", "Student number", object{"least": 8, "most": 8}),

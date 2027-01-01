@@ -1447,7 +1447,7 @@ Limits:
 
 - The menus of the client app, of online banking and for simple phones can be published, but the programs that show them come later.
   There is no contract for a short number (USSD) yet.
-- A mini app as the target of an item comes with 3H. Menus for agents and for companies come with their portals.
+- A mini app is not the target of an item: they have a list of their own (3H). Menus for agents and for companies come with their portals.
 - An item has a place in the list and an icon. Other layouts cannot be chosen.
 - A form does not choose what stands on the receipt, which shows everything that was filled in. A payment that repeats itself is not
   part of a form.
@@ -1563,3 +1563,27 @@ Limits:
 - An institution that runs already must choose the account "Cash for bills that came back" before visitors can pay bills.
 - The new texts in French, Amharic, Tigrigna, Oromic and Somali were written by a computer. A person who speaks the language must read
   them. Afar is missing.
+
+## 3H Mini apps
+
+Apps of other companies that open inside the client app and are paid on our own screen. Pages: Administration, Partners, Mini apps in
+the office portal, and Mini apps in the client app. How a company connects stands in contracts/partners/partner.yaml. Decision 57 says
+why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A24.1 it appears only after a second person approved it, and is gone within a minute after it was turned off | `TestMiniApps`, `mini-apps.spec.ts`, `miniapps.spec.ts` | |
+| A24.2 no money without the PIN on our own screen, and the amount shown is the amount taken | `TestMiniApps`, `miniapps.spec.ts` | With the fingerprint not tried on a real phone |
+| A24.3 the same order ten times is paid once, with the same answer | `TestMiniApps` | |
+| A24.4 limits, blocks and a blocked phone also stop it | `TestMiniApps`, `TestBlockedAndChangedPhones` | It is the same way as for every payment from the app |
+| A24.5 refunds never pass the first amount and go to the same account | `TestMiniApps` | |
+| A24.6 the settlement is the payments less refunds and fees | `TestMiniApps` | Matching with a file of the company is the one of 3A |
+| A24.7 the company gets no PIN, balance or phone, and a name or number only after a yes | `TestMiniApps`, `TestTheDoorForMiniApps`, `miniapps.spec.ts` | |
+
+Limits:
+
+- No contract with a company exists. The tests play a ride company, and nothing of it is live.
+- The page inside a real phone (Android or iPhone) was never tried. In the tests it stands in a frame of a browser.
+- A page cannot use the camera or the place of the phone.
+- Existing installations must give their roles the new rights for mini apps.
+- The menu builder cannot point to one mini app. The app shows them by the place that the office portal gives them.

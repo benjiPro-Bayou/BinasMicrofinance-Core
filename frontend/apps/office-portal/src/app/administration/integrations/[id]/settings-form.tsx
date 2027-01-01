@@ -180,7 +180,7 @@ function Bills({ of: b, set, at }: { of?: Schemas['PartnerBills']; set: (next?: 
       {at('bills') && <Note tone="bad">{at('bills')}</Note>}
       {b && (
         <Fields>
-          <SelectField label="How the bill arrives" value={b.arrives} onChange={(e) => change({ arrives: e.target.value as typeof b.arrives })} options={named({ live: 'Asked live', file: 'File every day', none: 'No bill, only a number and an amount' })} />
+          <SelectField label="How the bill arrives" value={b.arrives} onChange={(e) => change(e.target.value === 'order' ? { arrives: 'order', number_name: 'Order number', number_least: 1, number_most: 40, number_signs: 'letters_and_digits', check_digit: 'none', amount: 'exact', late: 'accept', again_hours: 0, proof: 'reference' } : { arrives: e.target.value as typeof b.arrives })} options={named({ live: 'Asked live', file: 'File every day', none: 'No bill, only a number and an amount', order: 'The company sends each order, for its mini app' })} />
           <TextField label="Name of the customer number" required maxLength={40} value={b.number_name} onChange={(e) => change({ number_name: e.target.value })} problem={at('bills.number_name')} hint="Such as Meter number" />
           <TextField label="Shortest number" {...number('number_least')} />
           <TextField label="Longest number" {...number('number_most')} />
@@ -199,7 +199,7 @@ function Bills({ of: b, set, at }: { of?: Schemas['PartnerBills']; set: (next?: 
   );
 }
 
-const asks: Record<Settings['access']['may'][number], string> = { name_check: 'Check an account name', send: 'Send money to our clients', status: 'Ask for the status of a payment', balance: 'Read the balance of its own deposit' };
+const asks: Record<Settings['access']['may'][number], string> = { name_check: 'Check an account name', send: 'Send money to our clients', status: 'Ask for the status of a payment', balance: 'Read the balance of its own deposit', order: 'Send orders of its mini app' };
 
 function Access({ of: a, change }: Omit<Props<'access'>, 'at'>) {
   return (

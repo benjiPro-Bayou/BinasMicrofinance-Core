@@ -13,7 +13,7 @@ import { fullDay } from '@binas/staff-web/parts';
 import { FetchFile } from '../fetch-file';
 import { home } from '../partner-settlement/partner-settlement';
 
-const ways: Record<Schemas['BillerState']['arrives'], string> = { live: 'Asked live', file: 'File every day', none: 'Only a number and an amount' };
+const ways: Record<Schemas['BillerState']['arrives'], string> = { live: 'Asked live', file: 'File every day', none: 'Only a number and an amount', order: 'Orders of its mini app' };
 
 /** Who gets money for bills, whether the file of the day is there, and what is open. */
 export function Billers() {

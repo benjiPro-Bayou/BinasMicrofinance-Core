@@ -219,6 +219,24 @@ func (e GuaranteeAnswer) Valid() bool {
 	}
 }
 
+// Defines values for MiniAppAsk.
+const (
+	AsksName  MiniAppAsk = "name"
+	AsksPhone MiniAppAsk = "phone"
+)
+
+// Valid indicates whether the value is a known member of the MiniAppAsk enum.
+func (e MiniAppAsk) Valid() bool {
+	switch e {
+	case AsksName:
+		return true
+	case AsksPhone:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PayCategory.
 const (
 	CategoryBills     PayCategory = "bills"
@@ -1227,6 +1245,48 @@ type Message struct {
 	Title string             `json:"title"`
 }
 
+// MiniApp defines model for MiniApp.
+type MiniApp struct {
+	Asks []MiniAppAsk `json:"asks"`
+
+	// Company Who gets the money
+	Company string `json:"company"`
+
+	// Decided The client said already what the company may know
+	Decided bool               `json:"decided"`
+	Icon    string             `json:"icon"`
+	Id      openapi_types.UUID `json:"id"`
+	Name    string             `json:"name"`
+	Shares  []MiniAppAsk       `json:"shares"`
+	Text    *string            `json:"text,omitempty"`
+}
+
+// MiniAppAsk defines model for MiniAppAsk.
+type MiniAppAsk string
+
+// MiniAppOpen defines model for MiniAppOpen.
+type MiniAppOpen struct {
+	Language string `json:"language"`
+
+	// Shares What the client agreed to now
+	Shares *[]MiniAppAsk `json:"shares,omitempty"`
+}
+
+// MiniAppOpened defines model for MiniAppOpened.
+type MiniAppOpened struct {
+	Address string `json:"address"`
+}
+
+// MiniAppShares defines model for MiniAppShares.
+type MiniAppShares struct {
+	Shares []MiniAppAsk `json:"shares"`
+}
+
+// MiniApps defines model for MiniApps.
+type MiniApps struct {
+	Items []MiniApp `json:"items"`
+}
+
 // MyData defines model for MyData.
 type MyData struct {
 	Address *string `json:"address,omitempty"`
@@ -1300,8 +1360,11 @@ type PayAsked struct {
 	AccountId openapi_types.UUID `json:"account_id"`
 
 	// Again An earlier question, asked once more with another account or amount
-	Again    *openapi_types.UUID `json:"again,omitempty"`
-	Amount   *string             `json:"amount,omitempty"`
+	Again  *openapi_types.UUID `json:"again,omitempty"`
+	Amount *string             `json:"amount,omitempty"`
+
+	// AppId The mini app whose order is paid; the number is that of the order
+	AppId    *openapi_types.UUID `json:"app_id,omitempty"`
 	BankId   *openapi_types.UUID `json:"bank_id,omitempty"`
 	BillerId *openapi_types.UUID `json:"biller_id,omitempty"`
 	FormId   *openapi_types.UUID `json:"form_id,omitempty"`
@@ -1924,6 +1987,11 @@ type ListMessagesParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
+// ListMiniAppsParams defines parameters for ListMiniApps.
+type ListMiniAppsParams struct {
+	Language string `form:"language" json:"language"`
+}
+
 // ListPayPlacesParams defines parameters for ListPayPlaces.
 type ListPayPlacesParams struct {
 	Language *string `form:"language,omitempty" json:"language,omitempty"`
@@ -1987,6 +2055,12 @@ type ChangeSecretJSONRequestBody = SecretInput
 
 // SaveSettingsJSONRequestBody defines body for SaveSettings for application/json ContentType.
 type SaveSettingsJSONRequestBody = Settings
+
+// OpenMiniAppJSONRequestBody defines body for OpenMiniApp for application/json ContentType.
+type OpenMiniAppJSONRequestBody = MiniAppOpen
+
+// ShareWithMiniAppJSONRequestBody defines body for ShareWithMiniApp for application/json ContentType.
+type ShareWithMiniAppJSONRequestBody = MiniAppShares
 
 // SavePermissionJSONRequestBody defines body for SavePermission for application/json ContentType.
 type SavePermissionJSONRequestBody = PermissionInput
@@ -2125,6 +2199,15 @@ type ServerInterface interface {
 	// SaveSettings The language and the look of the app. Messages come in this language too
 	// (PUT /me/settings)
 	SaveSettings(w http.ResponseWriter, r *http.Request)
+	// ListMiniApps Apps of other companies that can be opened here
+	// (GET /mini-apps)
+	ListMiniApps(w http.ResponseWriter, r *http.Request, params ListMiniAppsParams)
+	// OpenMiniApp Where a mini app begins, with a ticket that the company changes into a code for this client
+	// (POST /mini-apps/{id}/open)
+	OpenMiniApp(w http.ResponseWriter, r *http.Request, id Id)
+	// ShareWithMiniApp What a mini app may know, such as nothing any more
+	// (POST /mini-apps/{id}/shares)
+	ShareWithMiniApp(w http.ResponseWriter, r *http.Request, id Id)
 	// GetMyData What we know about the client
 	// (GET /my-data)
 	GetMyData(w http.ResponseWriter, r *http.Request)
@@ -2740,6 +2823,91 @@ func (siw *ServerInterfaceWrapper) SaveSettings(w http.ResponseWriter, r *http.R
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveSettings(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListMiniApps operation middleware
+func (siw *ServerInterfaceWrapper) ListMiniApps(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListMiniAppsParams
+
+	// ------------- Required query parameter "language" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "language", r.URL.Query(), &params.Language, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "language"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "language", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMiniApps(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// OpenMiniApp operation middleware
+func (siw *ServerInterfaceWrapper) OpenMiniApp(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.OpenMiniApp(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ShareWithMiniApp operation middleware
+func (siw *ServerInterfaceWrapper) ShareWithMiniApp(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ShareWithMiniApp(w, r, id)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -3540,6 +3708,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/pay/find", wrapper.FindReceiver)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/pay/ask", wrapper.AskPayment)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/pay", wrapper.MakePayment)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/mini-apps", wrapper.ListMiniApps)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/mini-apps/{id}/open", wrapper.OpenMiniApp)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/mini-apps/{id}/shares", wrapper.ShareWithMiniApp)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/payments", wrapper.ListPayments)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/payments/{id}", wrapper.GetPayment)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/payments/{id}/file", wrapper.MakeReceiptFile)
@@ -4645,6 +4816,125 @@ type SaveSettingsdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveSettingsdefaultApplicationProblemPlusJSONResponse) VisitSaveSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMiniAppsRequestObject struct {
+	Params ListMiniAppsParams
+}
+
+type ListMiniAppsResponseObject interface {
+	VisitListMiniAppsResponse(w http.ResponseWriter) error
+}
+
+type ListMiniApps200JSONResponse MiniApps
+
+func (response ListMiniApps200JSONResponse) VisitListMiniAppsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMiniAppsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListMiniAppsdefaultApplicationProblemPlusJSONResponse) VisitListMiniAppsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenMiniAppRequestObject struct {
+	Id   Id `json:"id"`
+	Body *OpenMiniAppJSONRequestBody
+}
+
+type OpenMiniAppResponseObject interface {
+	VisitOpenMiniAppResponse(w http.ResponseWriter) error
+}
+
+type OpenMiniApp200JSONResponse MiniAppOpened
+
+func (response OpenMiniApp200JSONResponse) VisitOpenMiniAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenMiniAppdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response OpenMiniAppdefaultApplicationProblemPlusJSONResponse) VisitOpenMiniAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ShareWithMiniAppRequestObject struct {
+	Id   Id `json:"id"`
+	Body *ShareWithMiniAppJSONRequestBody
+}
+
+type ShareWithMiniAppResponseObject interface {
+	VisitShareWithMiniAppResponse(w http.ResponseWriter) error
+}
+
+type ShareWithMiniApp200JSONResponse Done
+
+func (response ShareWithMiniApp200JSONResponse) VisitShareWithMiniAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ShareWithMiniAppdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ShareWithMiniAppdefaultApplicationProblemPlusJSONResponse) VisitShareWithMiniAppResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -6023,6 +6313,15 @@ type StrictServerInterface interface {
 	// SaveSettings The language and the look of the app. Messages come in this language too
 	// (PUT /me/settings)
 	SaveSettings(ctx context.Context, request SaveSettingsRequestObject) (SaveSettingsResponseObject, error)
+	// ListMiniApps Apps of other companies that can be opened here
+	// (GET /mini-apps)
+	ListMiniApps(ctx context.Context, request ListMiniAppsRequestObject) (ListMiniAppsResponseObject, error)
+	// OpenMiniApp Where a mini app begins, with a ticket that the company changes into a code for this client
+	// (POST /mini-apps/{id}/open)
+	OpenMiniApp(ctx context.Context, request OpenMiniAppRequestObject) (OpenMiniAppResponseObject, error)
+	// ShareWithMiniApp What a mini app may know, such as nothing any more
+	// (POST /mini-apps/{id}/shares)
+	ShareWithMiniApp(ctx context.Context, request ShareWithMiniAppRequestObject) (ShareWithMiniAppResponseObject, error)
 	// GetMyData What we know about the client
 	// (GET /my-data)
 	GetMyData(ctx context.Context, request GetMyDataRequestObject) (GetMyDataResponseObject, error)
@@ -6947,6 +7246,98 @@ func (sh *strictHandler) SaveSettings(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveSettingsResponseObject); ok {
 		if err := validResponse.VisitSaveSettingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListMiniApps operation middleware
+func (sh *strictHandler) ListMiniApps(w http.ResponseWriter, r *http.Request, params ListMiniAppsParams) {
+	var request ListMiniAppsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListMiniApps(ctx, request.(ListMiniAppsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMiniApps")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListMiniAppsResponseObject); ok {
+		if err := validResponse.VisitListMiniAppsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// OpenMiniApp operation middleware
+func (sh *strictHandler) OpenMiniApp(w http.ResponseWriter, r *http.Request, id Id) {
+	var request OpenMiniAppRequestObject
+
+	request.Id = id
+
+	var body OpenMiniAppJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.OpenMiniApp(ctx, request.(OpenMiniAppRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "OpenMiniApp")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(OpenMiniAppResponseObject); ok {
+		if err := validResponse.VisitOpenMiniAppResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ShareWithMiniApp operation middleware
+func (sh *strictHandler) ShareWithMiniApp(w http.ResponseWriter, r *http.Request, id Id) {
+	var request ShareWithMiniAppRequestObject
+
+	request.Id = id
+
+	var body ShareWithMiniAppJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ShareWithMiniApp(ctx, request.(ShareWithMiniAppRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ShareWithMiniApp")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ShareWithMiniAppResponseObject); ok {
+		if err := validResponse.VisitShareWithMiniAppResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

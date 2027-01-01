@@ -893,5 +893,21 @@
  "Number of this receipt": "Numéro de ce reçu",
  "Total": "Total",
  "Company": "Société",
- "Name on the bill": "Nom sur la facture"
+ "Name on the bill": "Nom sur la facture",
+ "Mini apps": "Mini applications",
+ "Your name": "Votre nom",
+ "Your phone number": "Votre numéro de téléphone",
+ "Other companies make these apps. You pay on our own page with your PIN. They never see your PIN or what you have.": "D’autres sociétés créent ces applications. Vous payez sur notre propre page avec votre PIN. Elles ne voient jamais votre PIN ni ce que vous avez.",
+ "What they know": "Ce qu’elles savent",
+ "Nothing about you": "Rien sur vous",
+ "There are no mini apps at the moment.": "Il n’y a pas de mini applications pour le moment.",
+ "{company} makes this app": "{company} crée cette application",
+ "The company asks for this": "La société demande ceci",
+ "You can open it without this, and change it later. It never gets your PIN, what you have, or which phone you use.": "Vous pouvez l’ouvrir sans cela et changer plus tard. Elle ne reçoit jamais votre PIN, ce que vous avez, ni quel téléphone vous utilisez.",
+ "Open {name}": "Ouvrir {name}",
+ "Not paid": "Non payé",
+ "This mini app is switched off now.": "Cette mini application est désactivée maintenant.",
+ "Order": "Commande",
+ "This order cannot be paid any more. Start again in the mini app.": "Cette commande ne peut plus être payée. Recommencez dans la mini application.",
+ "This order is for somebody else.": "Cette commande est pour quelqu’un d’autre."
 }

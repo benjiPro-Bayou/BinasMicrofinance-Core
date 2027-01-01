@@ -76,7 +76,7 @@ func Billers(ctx context.Context, q database.Querier, channel coreapi.PayChannel
 			return out, err
 		}
 		s, b := partners.Service(w.Settings, coreapi.ServiceBill), w.Settings.Bills
-		if s == nil || b == nil || !slices.Contains(s.Channels, channel) {
+		if s == nil || b == nil || b.Arrives == coreapi.BillsOrder || !slices.Contains(s.Channels, channel) {
 			continue
 		}
 		list, err := forms.Of(ctx, q, p.Id)
@@ -203,7 +203,7 @@ func (m *Module) FindBill(ctx context.Context, i *program.Institution, keys *per
 		return out, err
 	}
 	s := w.Settings.Bills
-	if s == nil || partners.Service(w.Settings, coreapi.ServiceBill) == nil {
+	if s == nil || partners.Service(w.Settings, coreapi.ServiceBill) == nil || s.Arrives == coreapi.BillsOrder && channel == coreapi.ChannelTeller {
 		return out, problem("partner_service_off", w.Partner.Name+" takes no bills here")
 	}
 	who, asked, err := customerOf(ctx, q, w, in.Number, in.FormId, in.Values)
@@ -226,6 +226,8 @@ func (m *Module) FindBill(ctx context.Context, i *program.Institution, keys *per
 		b, err = known(ctx, q, keys, w, in.CheckId, who)
 	case s.Arrives == coreapi.BillsFile:
 		b, err = fromFile(ctx, q, keys, w, who.number)
+	case s.Arrives == coreapi.BillsOrder:
+		b, err = fromOrder(ctx, q, w, who.number)
 	default:
 		b, out.Problem, out.Why, err = m.live(ctx, i, keys, w, who, currency, today)
 	}
@@ -351,6 +353,7 @@ func (b *bill) keep(ctx context.Context, q database.Querier, keys *personal.Keys
 	}
 	found := keys.SearchValue(billPlace, who.key())
 	switch {
+	case b.key != "": // an order
 	case b.reference != nil:
 		b.key = "bill " + *b.reference
 	case b.due != nil:
@@ -418,7 +421,7 @@ func (m *Module) payBill(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c 
 		return out, err
 	}
 	s := w.Settings.Bills
-	if s == nil || partners.Service(w.Settings, coreapi.ServiceBill) == nil {
+	if s == nil || partners.Service(w.Settings, coreapi.ServiceBill) == nil || s.Arrives == coreapi.BillsOrder && channel == coreapi.ChannelTeller {
 		return out, problem("partner_service_off", w.Partner.Name+" takes no bills here")
 	}
 	if guest != nil {

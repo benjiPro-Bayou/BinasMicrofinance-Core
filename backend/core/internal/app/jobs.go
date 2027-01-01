@@ -19,6 +19,7 @@ import (
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/matching"
+	"binascore.local/backend/core/internal/miniapps"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/paying"
 	"binascore.local/backend/core/internal/payments"
@@ -74,6 +75,7 @@ func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module) []jobs.J
 			{Name: "imports", Text: "Remove the rows of old import files", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return imports.Forget(ctx, tx) }},
 			{Name: "forms", Text: "Remove saved forms that nobody went on with", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return approvals.ForgetDrafts(ctx, tx) }},
 			{Name: "phones", Text: "End what clients did not finish with a phone, and delete phones that nobody uses", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return devices.Forget(ctx, tx) }},
+			{Name: "mini_apps", Text: "Remove old tickets of mini apps", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return miniapps.Forget(ctx, tx) }},
 			{Name: "aliases", Text: "Remove old searches for aliases", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return aliases.Forget(ctx, tx) }},
 			{Name: "paying", Text: "Remove what clients asked about payments and did not pay", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return paying.Forget(ctx, tx) }},
 			{Name: "payments", Text: "Remove old sums of payments", Whole: forgetPayments},
