@@ -572,7 +572,22 @@ func (s tester) partnerSamples() {
 	}}, "")
 	x.choose(x.partner, "")
 	x.loads(x.partner, "500000", "T-1", "")
+	// A national list of aliases, where nobody has those that end with 5.
+	listing := []object{status, reverse}
+	for _, name := range []string{"alias_find", "alias_add", "alias_change", "alias_remove", "alias_move"} {
+		listing = append(listing, service(name, "none", nil))
+	}
+	list := x.newPartner("LIST", object{}, listing...)
+	s.aliasRule(object{"partner_id": list, "kinds": kindsOf(s.read("/alias-rule"), "name", object{"wide": true})})
 	x.program.answer(func(c inside.PartnerCall) inside.PartnerResult {
+		if strings.HasPrefix(string(c.Service.Service), "alias_") {
+			if c.Service.Service != "alias_move" && strings.HasSuffix(c.Values["to_alias"], "5") {
+				return plays(c, inside.ResultFailed)
+			}
+			r := plays(c, inside.ResultPaid)
+			r.Found["number"], r.Found["bank"], r.Found["name"] = "100012345671", "SAMPETAA", "Dawit Bekele"
+			return r
+		}
 		number := c.Values["to_number"] + c.Values["bill_number"]
 		switch {
 		case strings.HasSuffix(number, "5") && c.Service.Service == "name_check", strings.HasSuffix(number, "7") && c.Service.Service != "name_check":

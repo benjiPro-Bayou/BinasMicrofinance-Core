@@ -75,6 +75,18 @@ func SaveBank(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in 
 	})
 }
 
+// BankCoded finds a bank in use by the code that partners know.
+func BankCoded(ctx context.Context, q database.Querier, code string) (b coreapi.Bank, there bool, err error) {
+	if code == "" {
+		return b, false, nil
+	}
+	list, err := banks(ctx, q, `b.code = $1 AND b.active`, code)
+	if err != nil || len(list) != 1 {
+		return b, false, err
+	}
+	return list[0], true, nil
+}
+
 func known(ctx context.Context, q database.Querier, field string, id uuid.UUID) error {
 	p, err := one(ctx, q, id)
 	if err == nil && p == nil {

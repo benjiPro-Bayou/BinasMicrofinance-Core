@@ -202,7 +202,7 @@
     {"screen":"/administration/menu-builder","name":"Menu builder","waits":"a later stage"},
     {"screen":"/administration/message-texts","name":"Message texts","sees":["messages.rule.view"]},
     {"screen":"/administration/account-numbers","name":"Account numbers","sees":["numbers.format.view"]},
-    {"screen":"/administration/alias","name":"Alias","waits":"a later stage"},
+    {"screen":"/administration/alias","name":"Alias","sees":["aliases.alias.view","aliases.rule.view"]},
     {"screen":"/administration/corporate-services","name":"Corporate services","waits":"a later stage"}
   ]},
   {"name":"Users","icon":"UserCog","pages":[

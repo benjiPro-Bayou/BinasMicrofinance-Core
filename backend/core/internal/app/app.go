@@ -14,6 +14,7 @@ import (
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/accounts"
+	"binascore.local/backend/core/internal/aliases"
 	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/authority"
 	"binascore.local/backend/core/internal/cash"
@@ -88,6 +89,7 @@ type App struct {
 	limits       limits.Module
 	loans        loans.Module
 	counter      counter.Module
+	aliases      aliases.Module
 	payments     payments.Module
 	committee    *committee.Module
 	complaints   complaints.Module
@@ -106,7 +108,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions(), aliases.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -167,6 +169,8 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.monitoring.Join(&a.clients, &a.accounts) // after the limits, which refuse for good
 	a.loans = loans.Module{Accounts: &a.accounts, Limits: &a.limits}
 	a.counter.Join(&a.accounts, &a.loans)
+	a.aliases.Messages = a.messages
+	a.aliases.Join(&a.clients, &a.accounts)
 	a.payments = payments.Module{Accounts: &a.accounts, Counter: &a.counter, Partner: inside.NewOther(cfg.Partner, inside.CorePartner()), Place: secrets.Places, TellClient: a.tellClient, TellStaff: a.access.TellAt}
 	a.payments.Join()
 	a.devices = devices.Module{Access: a.access, Messages: a.messages, Files: a.files, Tell: a.tellClient, Those: a.access.TellAt}

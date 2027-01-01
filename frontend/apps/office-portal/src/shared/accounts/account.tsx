@@ -11,7 +11,9 @@ import { placeOfClient } from '@binas/staff-web/clients/find';
 import { core } from '@binas/staff-web/core';
 import { correctedHere } from '@binas/staff-web/correcting';
 import { useLoad } from '@binas/staff-web/data';
+import { useRights } from '@binas/staff-web/me';
 import { fullDay, Loaded, SentForApproval } from '@binas/staff-web/parts';
+import { ExtraNumbers } from '../aliases/extra';
 import { Actions } from '../clients/actions';
 import { useAccountActions } from './actions';
 import { Blocks, Charges, Notices, Orders, Standings } from './items';
@@ -38,6 +40,7 @@ function tabOf(action: string, address: string) {
   if (action === 'accounts.notice.change' && address.endsWith('/end')) return 'Notices';
   if (action === 'accounts.payment_order.change' && /\/(end|signatures)$/.test(address)) return 'Signatures';
   if (action === 'accounts.instruction.change' && address.endsWith('/end')) return 'Standing instructions';
+  if (action === 'aliases.extra.save') return 'Extra numbers';
   return 'Actions';
 }
 
@@ -45,6 +48,7 @@ function One({ a, done }: Known) {
   const { account: h, term } = a;
   const known = { a, done };
   const actions = useAccountActions(known);
+  const { sees } = useRights();
   const deposit = h.kind !== 'savings';
   const tabs: { name: string; content: ReactNode }[] = [
     { name: 'Overview', content: <Overview {...known} /> },
@@ -55,6 +59,7 @@ function One({ a, done }: Known) {
     ...(a.notices.length ? [{ name: 'Notices', content: <Notices {...known} /> }] : []),
     ...(a.payment_orders.length ? [{ name: 'Signatures', content: <Orders {...known} /> }] : []),
     ...(!deposit || a.standing.length ? [{ name: 'Standing instructions', content: <Standings {...known} /> }] : []),
+    ...(!deposit && sees('aliases.extra.view') && h.client.kind === 'company' ? [{ name: 'Extra numbers', content: <ExtraNumbers id={h.id} open={h.status === 'active'} /> }] : []),
     ...(actions.length ? [{ name: 'Actions', content: <Actions items={actions} /> }] : []),
   ];
   const [at, setAt] = useState(() => { const back = correctedHere(); return back ? Math.max(0, tabs.findIndex((t) => t.name === tabOf(back.action, back.address))) : 0; });

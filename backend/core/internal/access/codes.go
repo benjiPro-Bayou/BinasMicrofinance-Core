@@ -36,13 +36,15 @@ const (
 	JoinCode     = "access.join_code"
 	NewPhoneCode = "access.new_phone_code"
 	ForgotCode   = "access.forgot_code"
+	// AliasCode proves that a phone or an email belongs to a client.
+	AliasCode = "access.alias_code"
 )
 
 // form gives the length and the life of a code. One that opens the choice of
 // a password needs no password beside it, so it is longer.
 func form(ctx context.Context, q database.Querier, kind string) (digits int, lives time.Duration, err error) {
 	switch kind {
-	case SignInCode, ConfirmCode, JoinCode, NewPhoneCode, ForgotCode:
+	case SignInCode, ConfirmCode, JoinCode, NewPhoneCode, ForgotCode, AliasCode:
 		return 6, 5 * time.Minute, nil
 	case ResetCode, FirstCode:
 		r, err := readRules(ctx, q)
@@ -143,6 +145,15 @@ func add(ctx context.Context, tx pgx.Tx, keys *personal.Keys, who Person, kind s
 // SendCode makes a new code and sends it to the registered phone. Every code
 // before it stops working.
 func SendCode(ctx context.Context, m *messages.Module, i *program.Institution, who Person, kind string, phone personal.Text, language string) (SentCode, error) {
+	return sendCode(ctx, m, i, who, kind, inside.Code{Phone: phone.Reveal(), Language: language})
+}
+
+// SendCodeByEmail does the same for an email address that is to be proved.
+func SendCodeByEmail(ctx context.Context, m *messages.Module, i *program.Institution, who Person, kind string, email personal.Text, language string) (SentCode, error) {
+	return sendCode(ctx, m, i, who, kind, inside.Code{Email: email.Reveal(), Language: language})
+}
+
+func sendCode(ctx context.Context, m *messages.Module, i *program.Institution, who Person, kind string, to inside.Code) (SentCode, error) {
 	keys, err := i.Keys(ctx)
 	if err != nil {
 		return SentCode{}, err
@@ -158,8 +169,8 @@ func SendCode(ctx context.Context, m *messages.Module, i *program.Institution, w
 	}); err != nil {
 		return SentCode{}, err
 	}
-	sent.TestCode, err = m.SendCode(ctx, i, inside.Code{ID: sent.ID, Kind: kind, Language: language,
-		Phone: phone.Reveal(), Code: code, EndsAt: sent.EndsAt})
+	to.ID, to.Kind, to.Code, to.EndsAt = sent.ID, kind, code, sent.EndsAt
+	sent.TestCode, err = m.SendCode(ctx, i, to)
 	if errors.Is(err, messages.ErrNoCode) {
 		_, stop := i.Pool.Exec(ctx, `UPDATE access.code SET state = 'not_sent' WHERE id = $1 AND state = 'open'`, sent.ID)
 		return SentCode{}, errors.Join(err, stop)

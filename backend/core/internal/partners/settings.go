@@ -38,6 +38,8 @@ var directions = map[coreapi.PartnerServiceName][]coreapi.PartnerDirection{
 	coreapi.ServiceStatement:  {coreapi.DirectionNone},
 	coreapi.ServiceBill:       {coreapi.DirectionDebit},
 	coreapi.ServiceQr:         {coreapi.DirectionDebit, coreapi.DirectionCredit, coreapi.DirectionBoth},
+	// What a list of aliases is asked and told.
+	coreapi.ServiceAliasFind: {coreapi.DirectionNone}, coreapi.ServiceAliasAdd: {coreapi.DirectionNone}, coreapi.ServiceAliasChange: {coreapi.DirectionNone}, coreapi.ServiceAliasRemove: {coreapi.DirectionNone}, coreapi.ServiceAliasMove: {coreapi.DirectionNone},
 }
 
 // directionOf joins the directions of all services that are on.

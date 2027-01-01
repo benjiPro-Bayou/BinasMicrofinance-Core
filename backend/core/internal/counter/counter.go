@@ -15,6 +15,7 @@ import (
 	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/accounts"
+	"binascore.local/backend/core/internal/aliases"
 	"binascore.local/backend/core/internal/cash"
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/loans"
@@ -25,6 +26,7 @@ import (
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/httpapi"
+	"binascore.local/backend/platform/personal"
 	"binascore.local/backend/platform/reach"
 	"binascore.local/backend/platform/record"
 )
@@ -208,28 +210,73 @@ func value[T any](p *T) (v T) {
 	return v
 }
 
-func (m *Module) Deposit(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.CounterDeposit) (out coreapi.CounterDone, err error) {
+// receiver finds who gets the money: the account that was chosen, or what a
+// search for an alias found. The receipt then shows the alias in place of the
+// account, and the owner of an extra number reads who paid.
+type receiver struct {
+	account uuid.UUID
+	through *string
+	note    *string
+	extra   *aliases.Extra
+}
+
+func receives(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record, field string, account, alias *uuid.UUID, note *string) (r receiver, err error) {
+	r.note = note
+	if (account == nil) == (alias == nil) {
+		return r, httpapi.Wrong(field, "field_missing", "choose an account or search for an alias")
+	}
+	if account != nil {
+		r.account = *account
+		return r, nil
+	}
+	f, err := aliases.Use(ctx, tx, keys, c.Actor.ID, *alias)
+	if err != nil {
+		return r, err
+	}
+	if f.Account == uuid.Nil {
+		return r, httpapi.Wrong("alias_id", "alias_other_bank", "this alias belongs to another bank; send a payment to another bank")
+	}
+	through := f.Through()
+	r.account, r.through = f.Account, &through
+	if r.extra, err = f.Extra(ctx, tx); err == nil && r.extra != nil {
+		r.note = r.extra.Note(note)
+	}
+	return r, err
+}
+
+func (r receiver) paid(ctx context.Context, tx pgx.Tx, c change.Record, entry uuid.UUID, amount decimal.Decimal) error {
+	if r.extra == nil {
+		return nil
+	}
+	return r.extra.Paid(ctx, tx, c, entry, amount)
+}
+
+func (m *Module) Deposit(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record, in coreapi.CounterDeposit) (out coreapi.CounterDone, err error) {
 	d, err := m.desk(ctx, tx, c)
 	if err != nil {
 		return out, err
 	}
-	return d.deposit(ctx, tx, c, in)
+	return d.deposit(ctx, tx, keys, c, in)
 }
 
-func (d at) deposit(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.CounterDeposit) (out coreapi.CounterDone, err error) {
+func (d at) deposit(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record, in coreapi.CounterDeposit) (out coreapi.CounterDone, err error) {
 	if err := words(map[string]**string{"person": &in.Person, "note": &in.Note}); err != nil {
 		return out, err
 	}
 	ctx = reach.Without(ctx) // every branch takes money for every client
-	b, err := d.serve(ctx, tx, in.AccountId)
+	to, err := receives(ctx, tx, keys, c, "account_id", in.AccountId, in.AliasId, in.Note)
 	if err != nil {
 		return out, err
 	}
-	p := payment{kind: coreapi.CounterPaidIn, brief: b, cash: in.Cheque == nil, person: in.Person, note: in.Note, cheque: in.Cheque}
+	b, err := d.serve(ctx, tx, to.account)
+	if err != nil {
+		return out, err
+	}
+	p := payment{kind: coreapi.CounterPaidIn, brief: b, cash: in.Cheque == nil, person: in.Person, note: to.note, cheque: in.Cheque, through: to.through}
 	if p.amount, err = wants(in.Amount); err != nil {
 		return out, err
 	}
-	form := coreapi.DepositInput{Amount: in.Amount, Note: in.Note}
+	form := coreapi.DepositInput{Amount: in.Amount, Note: to.note}
 	if in.Cheque == nil {
 		form.PaymentTypeId, err = cashType(ctx, tx)
 	} else {
@@ -240,6 +287,9 @@ func (d at) deposit(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.
 		return out, err
 	}
 	if p.booked, err = d.book.Deposit(ctx, tx, c, b.ID, form); err != nil {
+		return out, err
+	}
+	if err := to.paid(ctx, tx, c, p.booked.EntryId, p.amount); err != nil {
 		return out, err
 	}
 	return d.keep(ctx, tx, c, p)
@@ -282,7 +332,7 @@ func (m *Module) Withdraw(ctx context.Context, tx pgx.Tx, c change.Record, in co
 	return d.keep(ctx, tx, c, p)
 }
 
-func (m *Module) Transfer(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.CounterTransfer) (out coreapi.CounterDone, err error) {
+func (m *Module) Transfer(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record, in coreapi.CounterTransfer) (out coreapi.CounterDone, err error) {
 	d, err := m.desk(ctx, tx, c)
 	if err != nil {
 		return out, err
@@ -298,14 +348,21 @@ func (m *Module) Transfer(ctx context.Context, tx pgx.Tx, c change.Record, in co
 	if err != nil {
 		return out, err
 	}
-	p := payment{kind: coreapi.CounterMoved, brief: b, to: &in.ToId, note: in.Note, signed: value(in.SignedBy)}
+	to, err := receives(ctx, tx, keys, c, "to_id", in.ToId, in.AliasId, in.Note)
+	if err != nil {
+		return out, err
+	}
+	p := payment{kind: coreapi.CounterMoved, brief: b, to: &to.account, note: to.note, signed: value(in.SignedBy), through: to.through}
 	if p.amount, err = wants(in.Amount); err != nil {
 		return out, err
 	}
 	if _, err := d.goesOut(ctx, tx, c, b, p.amount); err != nil {
 		return out, err
 	}
-	if p.booked, err = d.book.Transfer(ctx, tx, c, b.ID, coreapi.TransferInput{Amount: in.Amount, ToId: in.ToId, Note: in.Note, OrderId: in.OrderId, SignedBy: in.SignedBy}); err != nil {
+	if p.booked, err = d.book.Transfer(ctx, tx, c, b.ID, coreapi.TransferInput{Amount: in.Amount, ToId: to.account, Note: to.note, OrderId: in.OrderId, SignedBy: in.SignedBy}); err != nil {
+		return out, err
+	}
+	if err := to.paid(ctx, tx, c, p.booked.EntryId, p.amount); err != nil {
 		return out, err
 	}
 	return d.keep(ctx, tx, c, p)

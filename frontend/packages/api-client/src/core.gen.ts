@@ -4273,6 +4273,196 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/alias-rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rules for aliases */
+        get: operations["getAliasRule"];
+        /** Change the rules for aliases */
+        put: operations["saveAliasRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alias-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the national list knows of our aliases */
+        get: operations["getAliasList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alias-search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find who gets the money behind an alias or an extra number. Each person can ask only so often in a day */
+        post: operations["searchAlias"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/aliases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Aliases of clients. The newest come first */
+        get: operations["listAliases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/aliases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One alias with its history */
+        get: operations["getAlias"];
+        /** Give a client an alias or change where it pays */
+        put: operations["saveAlias"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/aliases/{id}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause or open or delete an alias */
+        post: operations["setAliasState"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/aliases/{id}/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the client a code that proves the phone or the email */
+        post: operations["sendAliasCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/aliases/{id}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The client tells the code */
+        post: operations["proveAlias"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/aliases/{id}/listing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the national list once more */
+        post: operations["listAliasAgain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/extra-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Numbers that pay into this account */
+        get: operations["listExtraNumbers"];
+        put?: never;
+        /** Give more numbers that pay into this account */
+        post: operations["addExtraNumbers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/extra-numbers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change the name of an extra number or switch it off */
+        put: operations["saveExtraNumber"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/client-phones": {
         parameters: {
             query?: never;
@@ -13533,6 +13723,195 @@ export interface components {
             /** @description What was found */
             note: string;
         };
+        /** @enum {string} */
+        AliasKind: "phone" | "name" | "email" | "national_id" | "merchant" | "qr";
+        /**
+         * @description waiting: the client has not proved it yet
+         * @enum {string}
+         */
+        AliasState: "waiting" | "active" | "paused" | "deleted";
+        /** @enum {string} */
+        AliasListedState: "waiting" | "listed" | "problem" | "off";
+        AliasKindRule: {
+            kind: components["schemas"]["AliasKind"];
+            allowed: boolean;
+            /** @description So many can one client have */
+            most: number;
+            /** @description The national list may have them */
+            wide: boolean;
+        };
+        AliasRule: {
+            version: number;
+            kinds: components["schemas"]["AliasKindRule"][];
+            /** @description Signs of a chosen name */
+            shortest: number;
+            longest: number;
+            /** @description A chosen name can have points */
+            dot: boolean;
+            letter_first: boolean;
+            /** @description No chosen name has one of these words in it */
+            forbidden: string[];
+            /** @description So often can the account change in one day */
+            changes: number;
+            /** @description So long an alias stops after the phone number of the client changed */
+            pause_days: number;
+            /** @description After so many days somebody else can take a deleted alias */
+            free_days: number;
+            /**
+             * @description What a sender sees of a name
+             * @enum {string}
+             */
+            shown: "first_name" | "first_letters";
+            /** @description So often can a client search in one day */
+            searches_client: number;
+            searches_staff: number;
+            /**
+             * Format: uuid
+             * @description The partner that keeps the national list
+             */
+            partner_id?: string;
+        };
+        AliasAccount: {
+            account: components["schemas"]["CounterParty"];
+            currency: string;
+        };
+        AliasListed: {
+            state: components["schemas"]["AliasListedState"];
+            why?: string;
+            /** Format: date-time */
+            told_at?: string;
+            /** Format: date-time */
+            compared_at?: string;
+        };
+        Alias: {
+            /** Format: uuid */
+            id: string;
+            version: components["schemas"]["Version"];
+            kind: components["schemas"]["AliasKind"];
+            /** @description A phone, an email or an ID is partly hidden */
+            shown: string;
+            client: components["schemas"]["Named"];
+            office: components["schemas"]["Named"];
+            state: components["schemas"]["AliasState"];
+            proved: boolean;
+            reason?: string;
+            paused_until?: components["schemas"]["Day"];
+            /** @description One for each currency. The first is the main one */
+            accounts: components["schemas"]["AliasAccount"][];
+            /** @description The client agrees that other banks find it */
+            wide: boolean;
+            listed?: components["schemas"]["AliasListed"];
+            /** Format: date-time */
+            made_at: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        AliasList: {
+            items: components["schemas"]["Alias"][];
+            next?: string;
+        };
+        AliasStep: {
+            /** Format: date-time */
+            at: string;
+            /** @enum {string} */
+            what: "made" | "proved" | "accounts" | "paused" | "opened" | "deleted" | "wide" | "not_wide" | "listed" | "taken_off" | "not_listed" | "elsewhere";
+            about?: string;
+            by_client: boolean;
+        };
+        AliasFull: {
+            alias: components["schemas"]["Alias"];
+            steps: components["schemas"]["AliasStep"][];
+        };
+        AliasInput: {
+            version: number;
+            /** Format: uuid */
+            client_id: string;
+            kind: components["schemas"]["AliasKind"];
+            /** @description Only for a new one. Nobody gives one for a QR code */
+            value?: string;
+            accounts: string[];
+            wide: boolean;
+        };
+        AliasStateInput: {
+            version: components["schemas"]["Version"];
+            /** @enum {string} */
+            state: "active" | "paused" | "deleted";
+            reason: string;
+        };
+        AliasListing: {
+            version: components["schemas"]["Version"];
+            /** @description The client wants to take it over from another institution */
+            move: boolean;
+        };
+        AliasCodeSent: {
+            /** Format: date-time */
+            until: string;
+            /** @description Only in a test copy */
+            test_code?: string;
+        };
+        AliasProof: {
+            code: string;
+        };
+        AliasSearch: {
+            value: string;
+            currency: string;
+        };
+        AliasFound: {
+            /**
+             * Format: uuid
+             * @description A payment names it. It counts for 24 hours
+             */
+            id: string;
+            /** @description What was searched for */
+            shown: string;
+            /** @description Partly hidden */
+            name: string;
+            /** @description The account is in this institution */
+            here: boolean;
+            bank?: components["schemas"]["Named"];
+            /** @description For an extra number, who pays with it */
+            payer?: string;
+        };
+        AliasListState: {
+            partner?: components["schemas"]["Named"];
+            listed: number;
+            waiting: number;
+            problems: number;
+            /** Format: date-time */
+            compared_at?: string;
+        };
+        ExtraNumber: {
+            /** Format: uuid */
+            id: string;
+            version: components["schemas"]["Version"];
+            number: string;
+            /** @description The reference of who pays with it */
+            payer: string;
+            name?: string;
+            active: boolean;
+            /** @description How many payments came */
+            times: number;
+            paid: string;
+            last_on?: components["schemas"]["Day"];
+            waits?: components["schemas"]["Waits"];
+        };
+        ExtraNumberList: {
+            currency: string;
+            items: components["schemas"]["ExtraNumber"][];
+            next?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        ExtraNumbersInput: {
+            payers: {
+                /** @description Such as the number of a student */
+                payer: string;
+                name?: string;
+            }[];
+        };
+        ExtraNumberInput: {
+            version: components["schemas"]["Version"];
+            name?: string;
+            active: boolean;
+        };
         PhoneRule: {
             version: number;
             /** @description So many clients can use one phone */
@@ -17025,7 +17404,12 @@ export interface components {
         };
         CounterDeposit: {
             /** Format: uuid */
-            account_id: string;
+            account_id?: string;
+            /**
+             * Format: uuid
+             * @description What the search for an alias found, in place of the account
+             */
+            alias_id?: string;
             amount: components["schemas"]["Amount"];
             cheque?: components["schemas"]["CounterCheque"];
             /** @description Who brings it, when it is not the client */
@@ -17051,7 +17435,12 @@ export interface components {
             /** Format: uuid */
             account_id: string;
             /** Format: uuid */
-            to_id: string;
+            to_id?: string;
+            /**
+             * Format: uuid
+             * @description What the search for an alias found, in place of the account
+             */
+            alias_id?: string;
             amount: components["schemas"]["Amount"];
             /** @description The teller compared the ID paper and the signature */
             seen: boolean;
@@ -17106,6 +17495,8 @@ export interface components {
             receipt: string;
             person?: string;
             note?: string;
+            /** @description The alias or extra number with which the receiver was found */
+            through?: string;
             /** @description No second person looked at it */
             unchecked: boolean;
             elsewhere: boolean;
@@ -18517,7 +18908,7 @@ export interface components {
          */
         PartnerState: "set_up" | "waits_for_start" | "on" | "stopped";
         /** @enum {string} */
-        PartnerServiceName: "name_check" | "send" | "receive" | "status" | "reverse" | "ask_payment" | "balance" | "statement" | "bill" | "qr";
+        PartnerServiceName: "name_check" | "send" | "receive" | "status" | "reverse" | "ask_payment" | "balance" | "statement" | "bill" | "qr" | "alias_find" | "alias_add" | "alias_change" | "alias_remove" | "alias_move";
         /**
          * @description Seen from the account of our client. debit: money can only leave it; none: no money moves
          * @enum {string}
@@ -18591,7 +18982,7 @@ export interface components {
             length?: number;
         };
         /** @enum {string} */
-        PartnerOurField: "reference" | "first_reference" | "partner_reference" | "amount" | "currency" | "fee" | "from_number" | "from_name" | "to_number" | "to_name" | "to_alias" | "to_bank" | "note" | "time" | "date" | "service" | "bill_number" | "bill_reference" | "extra";
+        PartnerOurField: "reference" | "first_reference" | "partner_reference" | "amount" | "currency" | "fee" | "from_number" | "from_name" | "to_number" | "to_name" | "to_alias" | "alias_kind" | "to_bank" | "note" | "time" | "date" | "service" | "bill_number" | "bill_reference" | "extra";
         /**
          * @description no_point: 12.50 becomes 1250
          * @enum {string}
@@ -18599,7 +18990,7 @@ export interface components {
         PartnerFieldChange: "none" | "decimals" | "no_point" | "upper" | "digits" | "date_compact" | "time_compact";
         PartnerRead: {
             /** @enum {string} */
-            what: "code" | "partner_reference" | "name" | "amount" | "due_on" | "balance" | "token" | "text";
+            what: "code" | "partner_reference" | "name" | "amount" | "due_on" | "balance" | "token" | "text" | "bank" | "number";
             theirs: string;
         };
         PartnerAnswer: {
@@ -19376,8 +19767,13 @@ export interface components {
             /** Format: uuid */
             account_id: string;
             /** Format: uuid */
-            bank_id: string;
-            number: string;
+            bank_id?: string;
+            number?: string;
+            /**
+             * Format: uuid
+             * @description What the search for an alias found, in place of the bank and the number
+             */
+            alias_id?: string;
             amount: components["schemas"]["Amount"];
         };
         PartnerCost: {
@@ -19414,8 +19810,13 @@ export interface components {
             /** Format: uuid */
             account_id: string;
             /** Format: uuid */
-            bank_id: string;
-            number: string;
+            bank_id?: string;
+            number?: string;
+            /**
+             * Format: uuid
+             * @description What the search for an alias found, in place of the bank and the number
+             */
+            alias_id?: string;
             /** @description Only when the partner has no name check */
             name?: string;
             /** Format: uuid */
@@ -19591,6 +19992,8 @@ export interface components {
             number: string;
             /** @description Who gets it */
             name?: string;
+            /** @description With which the receiver was found */
+            alias?: string;
             note?: string;
             cost: components["schemas"]["PartnerCost"];
             /** @description The version of the settings with which it began */
@@ -19637,6 +20040,8 @@ export interface components {
             /** @description Only its last digits */
             from_number?: string;
             note?: string;
+            /** @description Who paid to an extra number */
+            payer?: string;
             /** @description The partner has paid it to us */
             settled: boolean;
             /** @description What went back or is on its way back */
@@ -27472,6 +27877,387 @@ export interface operations {
                     "application/json": components["schemas"]["Done"];
                 };
             };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAliasRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The rules for aliases */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AliasRule"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveAliasRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AliasRule"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAliasList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What the national list knows of our aliases */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AliasListState"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    searchAlias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AliasSearch"];
+            };
+        };
+        responses: {
+            /** @description Find who gets the money behind an alias or an extra number. Each person can ask only so often in a day */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AliasFound"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAliases: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description An alias or the name of a client */
+                text?: string;
+                /** @description Of one kind */
+                kind?: components["schemas"]["AliasKind"];
+                /** @description In one state. Deleted ones come only when they are asked for */
+                state?: components["schemas"]["AliasState"];
+                /** @description Of one client */
+                client?: string;
+                /** @description How the national list knows them */
+                listed?: components["schemas"]["AliasListedState"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Aliases of clients. The newest come first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AliasList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAlias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One alias with its history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AliasFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveAlias: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AliasInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    setAliasState: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AliasStateInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    sendAliasCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Send the client a code that proves the phone or the email */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AliasCodeSent"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    proveAlias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AliasProof"];
+            };
+        };
+        responses: {
+            /** @description The client tells the code */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAliasAgain: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AliasListing"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listExtraNumbers: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description A number or who pays with it */
+                text?: string;
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Numbers that pay into this account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtraNumberList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addExtraNumbers: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtraNumbersInput"];
+            };
+        };
+        responses: {
+            /** @description Give more numbers that pay into this account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveExtraNumber: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtraNumberInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };

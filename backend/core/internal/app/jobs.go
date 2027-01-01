@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/accounts"
+	"binascore.local/backend/core/internal/aliases"
 	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/authority"
 	"binascore.local/backend/core/internal/cash"
@@ -72,6 +73,7 @@ func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module) []jobs.J
 			{Name: "imports", Text: "Remove the rows of old import files", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return imports.Forget(ctx, tx) }},
 			{Name: "forms", Text: "Remove saved forms that nobody went on with", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return approvals.ForgetDrafts(ctx, tx) }},
 			{Name: "phones", Text: "End what clients did not finish with a phone, and delete phones that nobody uses", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return devices.Forget(ctx, tx) }},
+			{Name: "aliases", Text: "Remove old searches for aliases", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return aliases.Forget(ctx, tx) }},
 			{Name: "payments", Text: "Remove old sums of payments", Whole: forgetPayments},
 			{Name: "watch", Text: "Remove files of watch lists that nobody used", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return watch.Forget(ctx, tx) }},
 		}},

@@ -221,7 +221,7 @@ func (a *App) RegisterClient(ctx context.Context, r coreapi.RegisterClientReques
 
 func (a *App) SaveClient(ctx context.Context, r coreapi.SaveClientRequestObject) (coreapi.SaveClientResponseObject, error) {
 	s, err := sealedSave(ctx, a, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) (int, error) {
-		return clients.Save(ctx, tx, k, c, r.Id, *r.Body)
+		return a.clients.Save(ctx, tx, k, c, r.Id, *r.Body)
 	})
 	if err != nil {
 		return nil, err

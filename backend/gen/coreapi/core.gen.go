@@ -256,6 +256,171 @@ func (e AlertState) Valid() bool {
 	}
 }
 
+// Defines values for AliasKind.
+const (
+	AliasEmail      AliasKind = "email"
+	AliasMerchant   AliasKind = "merchant"
+	AliasName       AliasKind = "name"
+	AliasNationalId AliasKind = "national_id"
+	AliasPhone      AliasKind = "phone"
+	AliasQr         AliasKind = "qr"
+)
+
+// Valid indicates whether the value is a known member of the AliasKind enum.
+func (e AliasKind) Valid() bool {
+	switch e {
+	case AliasEmail:
+		return true
+	case AliasMerchant:
+		return true
+	case AliasName:
+		return true
+	case AliasNationalId:
+		return true
+	case AliasPhone:
+		return true
+	case AliasQr:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AliasListedState.
+const (
+	ListedNow     AliasListedState = "listed"
+	ListedOff     AliasListedState = "off"
+	ListedProblem AliasListedState = "problem"
+	ListedWaiting AliasListedState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the AliasListedState enum.
+func (e AliasListedState) Valid() bool {
+	switch e {
+	case ListedNow:
+		return true
+	case ListedOff:
+		return true
+	case ListedProblem:
+		return true
+	case ListedWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AliasRuleShown.
+const (
+	ShowFirstLetters AliasRuleShown = "first_letters"
+	ShowFirstName    AliasRuleShown = "first_name"
+)
+
+// Valid indicates whether the value is a known member of the AliasRuleShown enum.
+func (e AliasRuleShown) Valid() bool {
+	switch e {
+	case ShowFirstLetters:
+		return true
+	case ShowFirstName:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AliasState.
+const (
+	AliasActive  AliasState = "active"
+	AliasDeleted AliasState = "deleted"
+	AliasPaused  AliasState = "paused"
+	AliasWaiting AliasState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the AliasState enum.
+func (e AliasState) Valid() bool {
+	switch e {
+	case AliasActive:
+		return true
+	case AliasDeleted:
+		return true
+	case AliasPaused:
+		return true
+	case AliasWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AliasStateInputState.
+const (
+	AliasToActive  AliasStateInputState = "active"
+	AliasToDeleted AliasStateInputState = "deleted"
+	AliasToPaused  AliasStateInputState = "paused"
+)
+
+// Valid indicates whether the value is a known member of the AliasStateInputState enum.
+func (e AliasStateInputState) Valid() bool {
+	switch e {
+	case AliasToActive:
+		return true
+	case AliasToDeleted:
+		return true
+	case AliasToPaused:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AliasStepWhat.
+const (
+	AliasAccounts  AliasStepWhat = "accounts"
+	AliasElsewhere AliasStepWhat = "elsewhere"
+	AliasGone      AliasStepWhat = "deleted"
+	AliasListedNow AliasStepWhat = "listed"
+	AliasMade      AliasStepWhat = "made"
+	AliasNotListed AliasStepWhat = "not_listed"
+	AliasNotWide   AliasStepWhat = "not_wide"
+	AliasOpened    AliasStepWhat = "opened"
+	AliasProved    AliasStepWhat = "proved"
+	AliasStopped   AliasStepWhat = "paused"
+	AliasTakenOff  AliasStepWhat = "taken_off"
+	AliasWide      AliasStepWhat = "wide"
+)
+
+// Valid indicates whether the value is a known member of the AliasStepWhat enum.
+func (e AliasStepWhat) Valid() bool {
+	switch e {
+	case AliasAccounts:
+		return true
+	case AliasElsewhere:
+		return true
+	case AliasGone:
+		return true
+	case AliasListedNow:
+		return true
+	case AliasMade:
+		return true
+	case AliasNotListed:
+		return true
+	case AliasNotWide:
+		return true
+	case AliasOpened:
+		return true
+	case AliasProved:
+		return true
+	case AliasStopped:
+		return true
+	case AliasTakenOff:
+		return true
+	case AliasWide:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ApprovalAnswerInputAnswer.
 const (
 	ApprovalAnswerInputAnswerAbstain  ApprovalAnswerInputAnswer = "abstain"
@@ -5331,6 +5496,7 @@ func (e PartnerLevel) Valid() bool {
 
 // Defines values for PartnerOurField.
 const (
+	OursAliasKind        PartnerOurField = "alias_kind"
 	OursAmount           PartnerOurField = "amount"
 	OursBillNumber       PartnerOurField = "bill_number"
 	OursBillReference    PartnerOurField = "bill_reference"
@@ -5355,6 +5521,8 @@ const (
 // Valid indicates whether the value is a known member of the PartnerOurField enum.
 func (e PartnerOurField) Valid() bool {
 	switch e {
+	case OursAliasKind:
+		return true
 	case OursAmount:
 		return true
 	case OursBillNumber:
@@ -5528,9 +5696,11 @@ func (e PartnerQuoteProblem) Valid() bool {
 const (
 	ReadAmount           PartnerReadWhat = "amount"
 	ReadBalance          PartnerReadWhat = "balance"
+	ReadBank             PartnerReadWhat = "bank"
 	ReadCode             PartnerReadWhat = "code"
 	ReadDueOn            PartnerReadWhat = "due_on"
 	ReadName             PartnerReadWhat = "name"
+	ReadNumber           PartnerReadWhat = "number"
 	ReadPartnerReference PartnerReadWhat = "partner_reference"
 	ReadText             PartnerReadWhat = "text"
 	ReadToken            PartnerReadWhat = "token"
@@ -5543,11 +5713,15 @@ func (e PartnerReadWhat) Valid() bool {
 		return true
 	case ReadBalance:
 		return true
+	case ReadBank:
+		return true
 	case ReadCode:
 		return true
 	case ReadDueOn:
 		return true
 	case ReadName:
+		return true
+	case ReadNumber:
 		return true
 	case ReadPartnerReference:
 		return true
@@ -5586,21 +5760,36 @@ func (e PartnerResult) Valid() bool {
 
 // Defines values for PartnerServiceName.
 const (
-	ServiceAskPayment PartnerServiceName = "ask_payment"
-	ServiceBalance    PartnerServiceName = "balance"
-	ServiceBill       PartnerServiceName = "bill"
-	ServiceNameCheck  PartnerServiceName = "name_check"
-	ServiceQr         PartnerServiceName = "qr"
-	ServiceReceive    PartnerServiceName = "receive"
-	ServiceReverse    PartnerServiceName = "reverse"
-	ServiceSend       PartnerServiceName = "send"
-	ServiceStatement  PartnerServiceName = "statement"
-	ServiceStatus     PartnerServiceName = "status"
+	ServiceAliasAdd    PartnerServiceName = "alias_add"
+	ServiceAliasChange PartnerServiceName = "alias_change"
+	ServiceAliasFind   PartnerServiceName = "alias_find"
+	ServiceAliasMove   PartnerServiceName = "alias_move"
+	ServiceAliasRemove PartnerServiceName = "alias_remove"
+	ServiceAskPayment  PartnerServiceName = "ask_payment"
+	ServiceBalance     PartnerServiceName = "balance"
+	ServiceBill        PartnerServiceName = "bill"
+	ServiceNameCheck   PartnerServiceName = "name_check"
+	ServiceQr          PartnerServiceName = "qr"
+	ServiceReceive     PartnerServiceName = "receive"
+	ServiceReverse     PartnerServiceName = "reverse"
+	ServiceSend        PartnerServiceName = "send"
+	ServiceStatement   PartnerServiceName = "statement"
+	ServiceStatus      PartnerServiceName = "status"
 )
 
 // Valid indicates whether the value is a known member of the PartnerServiceName enum.
 func (e PartnerServiceName) Valid() bool {
 	switch e {
+	case ServiceAliasAdd:
+		return true
+	case ServiceAliasChange:
+		return true
+	case ServiceAliasFind:
+		return true
+	case ServiceAliasMove:
+		return true
+	case ServiceAliasRemove:
+		return true
 	case ServiceAskPayment:
 		return true
 	case ServiceBalance:
@@ -8998,6 +9187,215 @@ type AlertPayment struct {
 // AlertState nothing: nothing was wrong. case: it belongs to a case
 type AlertState string
 
+// Alias defines model for Alias.
+type Alias struct {
+	// Accounts One for each currency. The first is the main one
+	Accounts []AliasAccount     `json:"accounts"`
+	Client   Named              `json:"client"`
+	Id       openapi_types.UUID `json:"id"`
+	Kind     AliasKind          `json:"kind"`
+	Listed   *AliasListed       `json:"listed,omitempty"`
+	MadeAt   time.Time          `json:"made_at"`
+	Office   Named              `json:"office"`
+
+	// PausedUntil A day without a time, always in the Gregorian calendar
+	PausedUntil *Day    `json:"paused_until,omitempty"`
+	Proved      bool    `json:"proved"`
+	Reason      *string `json:"reason,omitempty"`
+
+	// Shown A phone, an email or an ID is partly hidden
+	Shown string `json:"shown"`
+
+	// State waiting: the client has not proved it yet
+	State AliasState `json:"state"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+	Waits   *Waits  `json:"waits,omitempty"`
+
+	// Wide The client agrees that other banks find it
+	Wide bool `json:"wide"`
+}
+
+// AliasAccount defines model for AliasAccount.
+type AliasAccount struct {
+	Account  CounterParty `json:"account"`
+	Currency string       `json:"currency"`
+}
+
+// AliasCodeSent defines model for AliasCodeSent.
+type AliasCodeSent struct {
+	// TestCode Only in a test copy
+	TestCode *string   `json:"test_code,omitempty"`
+	Until    time.Time `json:"until"`
+}
+
+// AliasFound defines model for AliasFound.
+type AliasFound struct {
+	Bank *Named `json:"bank,omitempty"`
+
+	// Here The account is in this institution
+	Here bool `json:"here"`
+
+	// Id A payment names it. It counts for 24 hours
+	Id openapi_types.UUID `json:"id"`
+
+	// Name Partly hidden
+	Name string `json:"name"`
+
+	// Payer For an extra number, who pays with it
+	Payer *string `json:"payer,omitempty"`
+
+	// Shown What was searched for
+	Shown string `json:"shown"`
+}
+
+// AliasFull defines model for AliasFull.
+type AliasFull struct {
+	Alias Alias       `json:"alias"`
+	Steps []AliasStep `json:"steps"`
+}
+
+// AliasInput defines model for AliasInput.
+type AliasInput struct {
+	Accounts []openapi_types.UUID `json:"accounts"`
+	ClientId openapi_types.UUID   `json:"client_id"`
+	Kind     AliasKind            `json:"kind"`
+
+	// Value Only for a new one. Nobody gives one for a QR code
+	Value   *string `json:"value,omitempty"`
+	Version int     `json:"version"`
+	Wide    bool    `json:"wide"`
+}
+
+// AliasKind defines model for AliasKind.
+type AliasKind string
+
+// AliasKindRule defines model for AliasKindRule.
+type AliasKindRule struct {
+	Allowed bool      `json:"allowed"`
+	Kind    AliasKind `json:"kind"`
+
+	// Most So many can one client have
+	Most int `json:"most"`
+
+	// Wide The national list may have them
+	Wide bool `json:"wide"`
+}
+
+// AliasList defines model for AliasList.
+type AliasList struct {
+	Items []Alias `json:"items"`
+	Next  *string `json:"next,omitempty"`
+}
+
+// AliasListState defines model for AliasListState.
+type AliasListState struct {
+	ComparedAt *time.Time `json:"compared_at,omitempty"`
+	Listed     int        `json:"listed"`
+	Partner    *Named     `json:"partner,omitempty"`
+	Problems   int        `json:"problems"`
+	Waiting    int        `json:"waiting"`
+}
+
+// AliasListed defines model for AliasListed.
+type AliasListed struct {
+	ComparedAt *time.Time       `json:"compared_at,omitempty"`
+	State      AliasListedState `json:"state"`
+	ToldAt     *time.Time       `json:"told_at,omitempty"`
+	Why        *string          `json:"why,omitempty"`
+}
+
+// AliasListedState defines model for AliasListedState.
+type AliasListedState string
+
+// AliasListing defines model for AliasListing.
+type AliasListing struct {
+	// Move The client wants to take it over from another institution
+	Move bool `json:"move"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// AliasProof defines model for AliasProof.
+type AliasProof struct {
+	Code string `json:"code"`
+}
+
+// AliasRule defines model for AliasRule.
+type AliasRule struct {
+	// Changes So often can the account change in one day
+	Changes int `json:"changes"`
+
+	// Dot A chosen name can have points
+	Dot bool `json:"dot"`
+
+	// Forbidden No chosen name has one of these words in it
+	Forbidden []string `json:"forbidden"`
+
+	// FreeDays After so many days somebody else can take a deleted alias
+	FreeDays    int             `json:"free_days"`
+	Kinds       []AliasKindRule `json:"kinds"`
+	LetterFirst bool            `json:"letter_first"`
+	Longest     int             `json:"longest"`
+
+	// PartnerId The partner that keeps the national list
+	PartnerId *openapi_types.UUID `json:"partner_id,omitempty"`
+
+	// PauseDays So long an alias stops after the phone number of the client changed
+	PauseDays int `json:"pause_days"`
+
+	// SearchesClient So often can a client search in one day
+	SearchesClient int `json:"searches_client"`
+	SearchesStaff  int `json:"searches_staff"`
+
+	// Shortest Signs of a chosen name
+	Shortest int `json:"shortest"`
+
+	// Shown What a sender sees of a name
+	Shown   AliasRuleShown `json:"shown"`
+	Version int            `json:"version"`
+}
+
+// AliasRuleShown What a sender sees of a name
+type AliasRuleShown string
+
+// AliasSearch defines model for AliasSearch.
+type AliasSearch struct {
+	Currency string `json:"currency"`
+	Value    string `json:"value"`
+}
+
+// AliasState waiting: the client has not proved it yet
+type AliasState string
+
+// AliasStateInput defines model for AliasStateInput.
+type AliasStateInput struct {
+	Reason string               `json:"reason"`
+	State  AliasStateInputState `json:"state"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// AliasStateInputState defines model for AliasStateInput.State.
+type AliasStateInputState string
+
+// AliasStep defines model for AliasStep.
+type AliasStep struct {
+	About    *string       `json:"about,omitempty"`
+	At       time.Time     `json:"at"`
+	ByClient bool          `json:"by_client"`
+	What     AliasStepWhat `json:"what"`
+}
+
+// AliasStepWhat defines model for AliasStep.What.
+type AliasStepWhat string
+
 // Amount defines model for Amount.
 type Amount = string
 
@@ -11980,10 +12378,13 @@ type CounterChoice struct {
 
 // CounterDeposit defines model for CounterDeposit.
 type CounterDeposit struct {
-	AccountId openapi_types.UUID `json:"account_id"`
-	Amount    Amount             `json:"amount"`
-	Cheque    *CounterCheque     `json:"cheque,omitempty"`
-	Note      *string            `json:"note,omitempty"`
+	AccountId *openapi_types.UUID `json:"account_id,omitempty"`
+
+	// AliasId What the search for an alias found, in place of the account
+	AliasId *openapi_types.UUID `json:"alias_id,omitempty"`
+	Amount  Amount              `json:"amount"`
+	Cheque  *CounterCheque      `json:"cheque,omitempty"`
+	Note    *string             `json:"note,omitempty"`
 
 	// Person Who brings it, when it is not the client
 	Person *string `json:"person,omitempty"`
@@ -12111,8 +12512,11 @@ type CounterPayment struct {
 	Receipt string      `json:"receipt"`
 
 	// Rounded How much of it is there only because no coin pays the last cents of a loan
-	Rounded *string       `json:"rounded,omitempty"`
-	Teller  Named         `json:"teller"`
+	Rounded *string `json:"rounded,omitempty"`
+	Teller  Named   `json:"teller"`
+
+	// Through The alias or extra number with which the receiver was found
+	Through *string       `json:"through,omitempty"`
 	To      *CounterParty `json:"to,omitempty"`
 
 	// Unchecked No second person looked at it
@@ -12184,15 +12588,18 @@ type CounterRuleList struct {
 
 // CounterTransfer defines model for CounterTransfer.
 type CounterTransfer struct {
-	AccountId openapi_types.UUID  `json:"account_id"`
-	Amount    Amount              `json:"amount"`
-	Note      *string             `json:"note,omitempty"`
-	OrderId   *openapi_types.UUID `json:"order_id,omitempty"`
+	AccountId openapi_types.UUID `json:"account_id"`
+
+	// AliasId What the search for an alias found, in place of the account
+	AliasId *openapi_types.UUID `json:"alias_id,omitempty"`
+	Amount  Amount              `json:"amount"`
+	Note    *string             `json:"note,omitempty"`
+	OrderId *openapi_types.UUID `json:"order_id,omitempty"`
 
 	// Seen The teller compared the ID paper and the signature
 	Seen     bool                  `json:"seen"`
 	SignedBy *[]openapi_types.UUID `json:"signed_by,omitempty"`
-	ToId     openapi_types.UUID    `json:"to_id"`
+	ToId     *openapi_types.UUID   `json:"to_id,omitempty"`
 }
 
 // CounterUndoing defines model for CounterUndoing.
@@ -12919,6 +13326,57 @@ type ExtraInput struct {
 	// Version 0 for a new record, otherwise the version that was read. When somebody
 	// else changed the record since, the change is refused.
 	Version Version `json:"version"`
+}
+
+// ExtraNumber defines model for ExtraNumber.
+type ExtraNumber struct {
+	Active bool               `json:"active"`
+	Id     openapi_types.UUID `json:"id"`
+
+	// LastOn A day without a time, always in the Gregorian calendar
+	LastOn *Day    `json:"last_on,omitempty"`
+	Name   *string `json:"name,omitempty"`
+	Number string  `json:"number"`
+	Paid   string  `json:"paid"`
+
+	// Payer The reference of who pays with it
+	Payer string `json:"payer"`
+
+	// Times How many payments came
+	Times int `json:"times"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+	Waits   *Waits  `json:"waits,omitempty"`
+}
+
+// ExtraNumberInput defines model for ExtraNumberInput.
+type ExtraNumberInput struct {
+	Active bool    `json:"active"`
+	Name   *string `json:"name,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ExtraNumberList defines model for ExtraNumberList.
+type ExtraNumberList struct {
+	Currency string        `json:"currency"`
+	Items    []ExtraNumber `json:"items"`
+	Next     *string       `json:"next,omitempty"`
+	Waits    *Waits        `json:"waits,omitempty"`
+}
+
+// ExtraNumbersInput defines model for ExtraNumbersInput.
+type ExtraNumbersInput struct {
+	Payers []struct {
+		Name *string `json:"name,omitempty"`
+
+		// Payer Such as the number of a student
+		Payer string `json:"payer"`
+	} `json:"payers"`
 }
 
 // ExtraRowValues defines model for ExtraRowValues.
@@ -17793,7 +18251,10 @@ type PartnerArrival struct {
 	Office           Named              `json:"office"`
 	Partner          Named              `json:"partner"`
 	PartnerReference string             `json:"partner_reference"`
-	Reference        string             `json:"reference"`
+
+	// Payer Who paid to an extra number
+	Payer     *string `json:"payer,omitempty"`
+	Reference string  `json:"reference"`
 
 	// Returned What went back or is on its way back
 	Returned string `json:"returned"`
@@ -18340,6 +18801,9 @@ type PartnerOurField string
 type PartnerPayment struct {
 	Account CounterParty `json:"account"`
 
+	// Alias With which the receiver was found
+	Alias *string `json:"alias,omitempty"`
+
 	// Arrival The money that came in and goes back with this payment
 	Arrival *openapi_types.UUID `json:"arrival,omitempty"`
 
@@ -18405,15 +18869,18 @@ type PartnerPaymentDecisionResult string
 
 // PartnerPaymentInput defines model for PartnerPaymentInput.
 type PartnerPaymentInput struct {
-	AccountId openapi_types.UUID  `json:"account_id"`
-	Amount    Amount              `json:"amount"`
-	BankId    openapi_types.UUID  `json:"bank_id"`
-	CheckId   *openapi_types.UUID `json:"check_id,omitempty"`
+	AccountId openapi_types.UUID `json:"account_id"`
+
+	// AliasId What the search for an alias found, in place of the bank and the number
+	AliasId *openapi_types.UUID `json:"alias_id,omitempty"`
+	Amount  Amount              `json:"amount"`
+	BankId  *openapi_types.UUID `json:"bank_id,omitempty"`
+	CheckId *openapi_types.UUID `json:"check_id,omitempty"`
 
 	// Name Only when the partner has no name check
 	Name   *string `json:"name,omitempty"`
 	Note   *string `json:"note,omitempty"`
-	Number string  `json:"number"`
+	Number *string `json:"number,omitempty"`
 
 	// Seen The teller compared the ID of the client
 	Seen     bool                  `json:"seen"`
@@ -18500,9 +18967,12 @@ type PartnerQuoteProblem string
 // PartnerQuoteInput defines model for PartnerQuoteInput.
 type PartnerQuoteInput struct {
 	AccountId openapi_types.UUID `json:"account_id"`
-	Amount    Amount             `json:"amount"`
-	BankId    openapi_types.UUID `json:"bank_id"`
-	Number    string             `json:"number"`
+
+	// AliasId What the search for an alias found, in place of the bank and the number
+	AliasId *openapi_types.UUID `json:"alias_id,omitempty"`
+	Amount  Amount              `json:"amount"`
+	BankId  *openapi_types.UUID `json:"bank_id,omitempty"`
+	Number  *string             `json:"number,omitempty"`
 }
 
 // PartnerRead defines model for PartnerRead.
@@ -22600,6 +23070,28 @@ type DepositMoneyParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListExtraNumbersParams defines parameters for ListExtraNumbers.
+type ListExtraNumbersParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Text A number or who pays with it
+	Text *string `form:"text,omitempty" json:"text,omitempty"`
+}
+
+// AddExtraNumbersParams defines parameters for AddExtraNumbers.
+type AddExtraNumbersParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // AddStandingInstructionParams defines parameters for AddStandingInstruction.
 type AddStandingInstructionParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -22805,6 +23297,76 @@ type TransferMoneyParams struct {
 
 // WithdrawMoneyParams defines parameters for WithdrawMoney.
 type WithdrawMoneyParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveAliasRuleParams defines parameters for SaveAliasRule.
+type SaveAliasRuleParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListAliasesParams defines parameters for ListAliases.
+type ListAliasesParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Text An alias or the name of a client
+	Text *string `form:"text,omitempty" json:"text,omitempty"`
+
+	// Kind Of one kind
+	Kind *AliasKind `form:"kind,omitempty" json:"kind,omitempty"`
+
+	// State In one state. Deleted ones come only when they are asked for
+	State *AliasState `form:"state,omitempty" json:"state,omitempty"`
+
+	// Client Of one client
+	Client *openapi_types.UUID `form:"client,omitempty" json:"client,omitempty"`
+
+	// Listed How the national list knows them
+	Listed *AliasListedState `form:"listed,omitempty" json:"listed,omitempty"`
+}
+
+// SaveAliasParams defines parameters for SaveAlias.
+type SaveAliasParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListAliasAgainParams defines parameters for ListAliasAgain.
+type ListAliasAgainParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SetAliasStateParams defines parameters for SetAliasState.
+type SetAliasStateParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 
@@ -24166,6 +24728,18 @@ type SaveEmployeeParams struct {
 
 // SaveEmployeeExtraFieldsParams defines parameters for SaveEmployeeExtraFields.
 type SaveEmployeeExtraFieldsParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveExtraNumberParams defines parameters for SaveExtraNumber.
+type SaveExtraNumberParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 
@@ -27287,6 +27861,9 @@ type EndAccountChargeJSONRequestBody = AccountChargeEnd
 // DepositMoneyJSONRequestBody defines body for DepositMoney for application/json ContentType.
 type DepositMoneyJSONRequestBody = DepositInput
 
+// AddExtraNumbersJSONRequestBody defines body for AddExtraNumbers for application/json ContentType.
+type AddExtraNumbersJSONRequestBody = ExtraNumbersInput
+
 // AddStandingInstructionJSONRequestBody defines body for AddStandingInstruction for application/json ContentType.
 type AddStandingInstructionJSONRequestBody = StandingInput
 
@@ -27337,6 +27914,24 @@ type TransferMoneyJSONRequestBody = TransferInput
 
 // WithdrawMoneyJSONRequestBody defines body for WithdrawMoney for application/json ContentType.
 type WithdrawMoneyJSONRequestBody = WithdrawalInput
+
+// SaveAliasRuleJSONRequestBody defines body for SaveAliasRule for application/json ContentType.
+type SaveAliasRuleJSONRequestBody = AliasRule
+
+// SearchAliasJSONRequestBody defines body for SearchAlias for application/json ContentType.
+type SearchAliasJSONRequestBody = AliasSearch
+
+// SaveAliasJSONRequestBody defines body for SaveAlias for application/json ContentType.
+type SaveAliasJSONRequestBody = AliasInput
+
+// ListAliasAgainJSONRequestBody defines body for ListAliasAgain for application/json ContentType.
+type ListAliasAgainJSONRequestBody = AliasListing
+
+// ProveAliasJSONRequestBody defines body for ProveAlias for application/json ContentType.
+type ProveAliasJSONRequestBody = AliasProof
+
+// SetAliasStateJSONRequestBody defines body for SetAliasState for application/json ContentType.
+type SetAliasStateJSONRequestBody = AliasStateInput
 
 // SaveApprovalRuleJSONRequestBody defines body for SaveApprovalRule for application/json ContentType.
 type SaveApprovalRuleJSONRequestBody = ApprovalRuleInput
@@ -27583,6 +28178,9 @@ type SaveEmployeeJSONRequestBody = EmployeeInput
 
 // SaveEmployeeExtraFieldsJSONRequestBody defines body for SaveEmployeeExtraFields for application/json ContentType.
 type SaveEmployeeExtraFieldsJSONRequestBody = ExtraInput
+
+// SaveExtraNumberJSONRequestBody defines body for SaveExtraNumber for application/json ContentType.
+type SaveExtraNumberJSONRequestBody = ExtraNumberInput
 
 // SaveFormItemJSONRequestBody defines body for SaveFormItem for application/json ContentType.
 type SaveFormItemJSONRequestBody = ItemInput
@@ -28207,6 +28805,12 @@ type ServerInterface interface {
 	// GetAccountEnding What the client gets when the account ends today, and at the end of its term
 	// (GET /accounts/{id}/ending)
 	GetAccountEnding(w http.ResponseWriter, r *http.Request, id Id)
+	// ListExtraNumbers Numbers that pay into this account
+	// (GET /accounts/{id}/extra-numbers)
+	ListExtraNumbers(w http.ResponseWriter, r *http.Request, id Id, params ListExtraNumbersParams)
+	// AddExtraNumbers Give more numbers that pay into this account
+	// (POST /accounts/{id}/extra-numbers)
+	AddExtraNumbers(w http.ResponseWriter, r *http.Request, id Id, params AddExtraNumbersParams)
 	// AddStandingInstruction Move money to another account again and again
 	// (PUT /accounts/{id}/instructions/{item})
 	AddStandingInstruction(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params AddStandingInstructionParams)
@@ -28261,6 +28865,39 @@ type ServerInterface interface {
 	// WithdrawMoney Take money out of an account
 	// (POST /accounts/{id}/withdrawals)
 	WithdrawMoney(w http.ResponseWriter, r *http.Request, id Id, params WithdrawMoneyParams)
+	// GetAliasList What the national list knows of our aliases
+	// (GET /alias-list)
+	GetAliasList(w http.ResponseWriter, r *http.Request)
+	// GetAliasRule The rules for aliases
+	// (GET /alias-rule)
+	GetAliasRule(w http.ResponseWriter, r *http.Request)
+	// SaveAliasRule Change the rules for aliases
+	// (PUT /alias-rule)
+	SaveAliasRule(w http.ResponseWriter, r *http.Request, params SaveAliasRuleParams)
+	// SearchAlias Find who gets the money behind an alias or an extra number. Each person can ask only so often in a day
+	// (POST /alias-search)
+	SearchAlias(w http.ResponseWriter, r *http.Request)
+	// ListAliases Aliases of clients. The newest come first
+	// (GET /aliases)
+	ListAliases(w http.ResponseWriter, r *http.Request, params ListAliasesParams)
+	// GetAlias One alias with its history
+	// (GET /aliases/{id})
+	GetAlias(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveAlias Give a client an alias or change where it pays
+	// (PUT /aliases/{id})
+	SaveAlias(w http.ResponseWriter, r *http.Request, id Id, params SaveAliasParams)
+	// SendAliasCode Send the client a code that proves the phone or the email
+	// (POST /aliases/{id}/code)
+	SendAliasCode(w http.ResponseWriter, r *http.Request, id Id)
+	// ListAliasAgain Ask the national list once more
+	// (POST /aliases/{id}/listing)
+	ListAliasAgain(w http.ResponseWriter, r *http.Request, id Id, params ListAliasAgainParams)
+	// ProveAlias The client tells the code
+	// (POST /aliases/{id}/proof)
+	ProveAlias(w http.ResponseWriter, r *http.Request, id Id)
+	// SetAliasState Pause or open or delete an alias
+	// (POST /aliases/{id}/state)
+	SetAliasState(w http.ResponseWriter, r *http.Request, id Id, params SetAliasStateParams)
 	// GetApprovalReport Who made and who checked
 	// (GET /approval-report)
 	GetApprovalReport(w http.ResponseWriter, r *http.Request, params GetApprovalReportParams)
@@ -28786,6 +29423,9 @@ type ServerInterface interface {
 	// SaveEmployeeExtraFields Fill in extra fields
 	// (PUT /employees/{id}/extra-fields/{table}/{row})
 	SaveEmployeeExtraFields(w http.ResponseWriter, r *http.Request, id Id, table ExtraTable, row ExtraRow, params SaveEmployeeExtraFieldsParams)
+	// SaveExtraNumber Change the name of an extra number or switch it off
+	// (PUT /extra-numbers/{id})
+	SaveExtraNumber(w http.ResponseWriter, r *http.Request, id Id, params SaveExtraNumberParams)
 	// UploadFile Keep a photo or a paper until a form that names it is sent
 	// (POST /files)
 	UploadFile(w http.ResponseWriter, r *http.Request, params UploadFileParams)
@@ -31155,6 +31795,166 @@ func (siw *ServerInterfaceWrapper) GetAccountEnding(w http.ResponseWriter, r *ht
 	handler.ServeHTTP(w, r)
 }
 
+// ListExtraNumbers operation middleware
+func (siw *ServerInterfaceWrapper) ListExtraNumbers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListExtraNumbersParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "text" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "text", r.URL.Query(), &params.Text, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "text"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "text", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListExtraNumbers(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AddExtraNumbers operation middleware
+func (siw *ServerInterfaceWrapper) AddExtraNumbers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AddExtraNumbersParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddExtraNumbers(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // AddStandingInstruction operation middleware
 func (siw *ServerInterfaceWrapper) AddStandingInstruction(w http.ResponseWriter, r *http.Request) {
 
@@ -32885,6 +33685,596 @@ func (siw *ServerInterfaceWrapper) WithdrawMoney(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.WithdrawMoney(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAliasList operation middleware
+func (siw *ServerInterfaceWrapper) GetAliasList(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAliasList(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAliasRule operation middleware
+func (siw *ServerInterfaceWrapper) GetAliasRule(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAliasRule(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveAliasRule operation middleware
+func (siw *ServerInterfaceWrapper) SaveAliasRule(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveAliasRuleParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveAliasRule(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SearchAlias operation middleware
+func (siw *ServerInterfaceWrapper) SearchAlias(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SearchAlias(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListAliases operation middleware
+func (siw *ServerInterfaceWrapper) ListAliases(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAliasesParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "text" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "text", r.URL.Query(), &params.Text, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "text"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "text", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "kind", r.URL.Query(), &params.Kind, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "kind"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "client" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "client", r.URL.Query(), &params.Client, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "client"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "client", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "listed" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "listed", r.URL.Query(), &params.Listed, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "listed"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "listed", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListAliases(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAlias operation middleware
+func (siw *ServerInterfaceWrapper) GetAlias(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAlias(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveAlias operation middleware
+func (siw *ServerInterfaceWrapper) SaveAlias(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveAliasParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveAlias(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SendAliasCode operation middleware
+func (siw *ServerInterfaceWrapper) SendAliasCode(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SendAliasCode(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListAliasAgain operation middleware
+func (siw *ServerInterfaceWrapper) ListAliasAgain(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAliasAgainParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListAliasAgain(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ProveAlias operation middleware
+func (siw *ServerInterfaceWrapper) ProveAlias(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ProveAlias(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetAliasState operation middleware
+func (siw *ServerInterfaceWrapper) SetAliasState(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SetAliasStateParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetAliasState(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -44007,6 +45397,98 @@ func (siw *ServerInterfaceWrapper) SaveEmployeeExtraFields(w http.ResponseWriter
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveEmployeeExtraFields(w, r, id, table, row, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveExtraNumber operation middleware
+func (siw *ServerInterfaceWrapper) SaveExtraNumber(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveExtraNumberParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveExtraNumber(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -69771,6 +71253,20 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/late-loans/{id}/decisions", wrapper.DecideLateLoan)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/{id}/phones", wrapper.ListClientPhones)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/app-access/reset", wrapper.ResetClientAccess)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/alias-rule", wrapper.GetAliasRule)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/alias-rule", wrapper.SaveAliasRule)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/alias-list", wrapper.GetAliasList)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/alias-search", wrapper.SearchAlias)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/aliases", wrapper.ListAliases)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/aliases/{id}", wrapper.GetAlias)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/aliases/{id}", wrapper.SaveAlias)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/aliases/{id}/state", wrapper.SetAliasState)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/aliases/{id}/code", wrapper.SendAliasCode)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/aliases/{id}/proof", wrapper.ProveAlias)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/aliases/{id}/listing", wrapper.ListAliasAgain)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/accounts/{id}/extra-numbers", wrapper.ListExtraNumbers)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/accounts/{id}/extra-numbers", wrapper.AddExtraNumbers)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/extra-numbers/{id}", wrapper.SaveExtraNumber)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-phones", wrapper.ListClientPhoneRegistrations)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-phones/numbers", wrapper.CountClientPhones)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-phones/rule", wrapper.GetPhoneRule)
@@ -70786,6 +72282,101 @@ func (response GetAccountEndingdefaultApplicationProblemPlusJSONResponse) VisitG
 	return err
 }
 
+type ListExtraNumbersRequestObject struct {
+	Id     Id `json:"id"`
+	Params ListExtraNumbersParams
+}
+
+type ListExtraNumbersResponseObject interface {
+	VisitListExtraNumbersResponse(w http.ResponseWriter) error
+}
+
+type ListExtraNumbers200JSONResponse ExtraNumberList
+
+func (response ListExtraNumbers200JSONResponse) VisitListExtraNumbersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListExtraNumbersdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListExtraNumbersdefaultApplicationProblemPlusJSONResponse) VisitListExtraNumbersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddExtraNumbersRequestObject struct {
+	Id     Id `json:"id"`
+	Params AddExtraNumbersParams
+	Body   *AddExtraNumbersJSONRequestBody
+}
+
+type AddExtraNumbersResponseObject interface {
+	VisitAddExtraNumbersResponse(w http.ResponseWriter) error
+}
+
+type AddExtraNumbers200JSONResponse Done
+
+func (response AddExtraNumbers200JSONResponse) VisitAddExtraNumbersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddExtraNumbers202JSONResponse struct{ WaitsJSONResponse }
+
+func (response AddExtraNumbers202JSONResponse) VisitAddExtraNumbersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddExtraNumbersdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AddExtraNumbersdefaultApplicationProblemPlusJSONResponse) VisitAddExtraNumbersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type AddStandingInstructionRequestObject struct {
 	Id     Id          `json:"id"`
 	Item   AccountItem `json:"item"`
@@ -71759,6 +73350,497 @@ type WithdrawMoneydefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response WithdrawMoneydefaultApplicationProblemPlusJSONResponse) VisitWithdrawMoneyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAliasListRequestObject struct {
+}
+
+type GetAliasListResponseObject interface {
+	VisitGetAliasListResponse(w http.ResponseWriter) error
+}
+
+type GetAliasList200JSONResponse AliasListState
+
+func (response GetAliasList200JSONResponse) VisitGetAliasListResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAliasListdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetAliasListdefaultApplicationProblemPlusJSONResponse) VisitGetAliasListResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAliasRuleRequestObject struct {
+}
+
+type GetAliasRuleResponseObject interface {
+	VisitGetAliasRuleResponse(w http.ResponseWriter) error
+}
+
+type GetAliasRule200JSONResponse AliasRule
+
+func (response GetAliasRule200JSONResponse) VisitGetAliasRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAliasRuledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetAliasRuledefaultApplicationProblemPlusJSONResponse) VisitGetAliasRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAliasRuleRequestObject struct {
+	Params SaveAliasRuleParams
+	Body   *SaveAliasRuleJSONRequestBody
+}
+
+type SaveAliasRuleResponseObject interface {
+	VisitSaveAliasRuleResponse(w http.ResponseWriter) error
+}
+
+type SaveAliasRule200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveAliasRule200JSONResponse) VisitSaveAliasRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAliasRule202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveAliasRule202JSONResponse) VisitSaveAliasRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAliasRuledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveAliasRuledefaultApplicationProblemPlusJSONResponse) VisitSaveAliasRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SearchAliasRequestObject struct {
+	Body *SearchAliasJSONRequestBody
+}
+
+type SearchAliasResponseObject interface {
+	VisitSearchAliasResponse(w http.ResponseWriter) error
+}
+
+type SearchAlias200JSONResponse AliasFound
+
+func (response SearchAlias200JSONResponse) VisitSearchAliasResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SearchAliasdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SearchAliasdefaultApplicationProblemPlusJSONResponse) VisitSearchAliasResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAliasesRequestObject struct {
+	Params ListAliasesParams
+}
+
+type ListAliasesResponseObject interface {
+	VisitListAliasesResponse(w http.ResponseWriter) error
+}
+
+type ListAliases200JSONResponse AliasList
+
+func (response ListAliases200JSONResponse) VisitListAliasesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAliasesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListAliasesdefaultApplicationProblemPlusJSONResponse) VisitListAliasesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAliasRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetAliasResponseObject interface {
+	VisitGetAliasResponse(w http.ResponseWriter) error
+}
+
+type GetAlias200JSONResponse AliasFull
+
+func (response GetAlias200JSONResponse) VisitGetAliasResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAliasdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetAliasdefaultApplicationProblemPlusJSONResponse) VisitGetAliasResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAliasRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveAliasParams
+	Body   *SaveAliasJSONRequestBody
+}
+
+type SaveAliasResponseObject interface {
+	VisitSaveAliasResponse(w http.ResponseWriter) error
+}
+
+type SaveAlias200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveAlias200JSONResponse) VisitSaveAliasResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAlias202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveAlias202JSONResponse) VisitSaveAliasResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAliasdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveAliasdefaultApplicationProblemPlusJSONResponse) VisitSaveAliasResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SendAliasCodeRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type SendAliasCodeResponseObject interface {
+	VisitSendAliasCodeResponse(w http.ResponseWriter) error
+}
+
+type SendAliasCode200JSONResponse AliasCodeSent
+
+func (response SendAliasCode200JSONResponse) VisitSendAliasCodeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SendAliasCodedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SendAliasCodedefaultApplicationProblemPlusJSONResponse) VisitSendAliasCodeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAliasAgainRequestObject struct {
+	Id     Id `json:"id"`
+	Params ListAliasAgainParams
+	Body   *ListAliasAgainJSONRequestBody
+}
+
+type ListAliasAgainResponseObject interface {
+	VisitListAliasAgainResponse(w http.ResponseWriter) error
+}
+
+type ListAliasAgain200JSONResponse struct{ SavedJSONResponse }
+
+func (response ListAliasAgain200JSONResponse) VisitListAliasAgainResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAliasAgain202JSONResponse struct{ WaitsJSONResponse }
+
+func (response ListAliasAgain202JSONResponse) VisitListAliasAgainResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAliasAgaindefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListAliasAgaindefaultApplicationProblemPlusJSONResponse) VisitListAliasAgainResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ProveAliasRequestObject struct {
+	Id   Id `json:"id"`
+	Body *ProveAliasJSONRequestBody
+}
+
+type ProveAliasResponseObject interface {
+	VisitProveAliasResponse(w http.ResponseWriter) error
+}
+
+type ProveAlias200JSONResponse Done
+
+func (response ProveAlias200JSONResponse) VisitProveAliasResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ProveAliasdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ProveAliasdefaultApplicationProblemPlusJSONResponse) VisitProveAliasResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetAliasStateRequestObject struct {
+	Id     Id `json:"id"`
+	Params SetAliasStateParams
+	Body   *SetAliasStateJSONRequestBody
+}
+
+type SetAliasStateResponseObject interface {
+	VisitSetAliasStateResponse(w http.ResponseWriter) error
+}
+
+type SetAliasState200JSONResponse struct{ SavedJSONResponse }
+
+func (response SetAliasState200JSONResponse) VisitSetAliasStateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetAliasState202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SetAliasState202JSONResponse) VisitSetAliasStateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetAliasStatedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SetAliasStatedefaultApplicationProblemPlusJSONResponse) VisitSetAliasStateResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -79685,6 +81767,61 @@ type SaveEmployeeExtraFieldsdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveEmployeeExtraFieldsdefaultApplicationProblemPlusJSONResponse) VisitSaveEmployeeExtraFieldsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveExtraNumberRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveExtraNumberParams
+	Body   *SaveExtraNumberJSONRequestBody
+}
+
+type SaveExtraNumberResponseObject interface {
+	VisitSaveExtraNumberResponse(w http.ResponseWriter) error
+}
+
+type SaveExtraNumber200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveExtraNumber200JSONResponse) VisitSaveExtraNumberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveExtraNumber202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveExtraNumber202JSONResponse) VisitSaveExtraNumberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveExtraNumberdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveExtraNumberdefaultApplicationProblemPlusJSONResponse) VisitSaveExtraNumberResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -98629,6 +100766,12 @@ type StrictServerInterface interface {
 	// GetAccountEnding What the client gets when the account ends today, and at the end of its term
 	// (GET /accounts/{id}/ending)
 	GetAccountEnding(ctx context.Context, request GetAccountEndingRequestObject) (GetAccountEndingResponseObject, error)
+	// ListExtraNumbers Numbers that pay into this account
+	// (GET /accounts/{id}/extra-numbers)
+	ListExtraNumbers(ctx context.Context, request ListExtraNumbersRequestObject) (ListExtraNumbersResponseObject, error)
+	// AddExtraNumbers Give more numbers that pay into this account
+	// (POST /accounts/{id}/extra-numbers)
+	AddExtraNumbers(ctx context.Context, request AddExtraNumbersRequestObject) (AddExtraNumbersResponseObject, error)
 	// AddStandingInstruction Move money to another account again and again
 	// (PUT /accounts/{id}/instructions/{item})
 	AddStandingInstruction(ctx context.Context, request AddStandingInstructionRequestObject) (AddStandingInstructionResponseObject, error)
@@ -98683,6 +100826,39 @@ type StrictServerInterface interface {
 	// WithdrawMoney Take money out of an account
 	// (POST /accounts/{id}/withdrawals)
 	WithdrawMoney(ctx context.Context, request WithdrawMoneyRequestObject) (WithdrawMoneyResponseObject, error)
+	// GetAliasList What the national list knows of our aliases
+	// (GET /alias-list)
+	GetAliasList(ctx context.Context, request GetAliasListRequestObject) (GetAliasListResponseObject, error)
+	// GetAliasRule The rules for aliases
+	// (GET /alias-rule)
+	GetAliasRule(ctx context.Context, request GetAliasRuleRequestObject) (GetAliasRuleResponseObject, error)
+	// SaveAliasRule Change the rules for aliases
+	// (PUT /alias-rule)
+	SaveAliasRule(ctx context.Context, request SaveAliasRuleRequestObject) (SaveAliasRuleResponseObject, error)
+	// SearchAlias Find who gets the money behind an alias or an extra number. Each person can ask only so often in a day
+	// (POST /alias-search)
+	SearchAlias(ctx context.Context, request SearchAliasRequestObject) (SearchAliasResponseObject, error)
+	// ListAliases Aliases of clients. The newest come first
+	// (GET /aliases)
+	ListAliases(ctx context.Context, request ListAliasesRequestObject) (ListAliasesResponseObject, error)
+	// GetAlias One alias with its history
+	// (GET /aliases/{id})
+	GetAlias(ctx context.Context, request GetAliasRequestObject) (GetAliasResponseObject, error)
+	// SaveAlias Give a client an alias or change where it pays
+	// (PUT /aliases/{id})
+	SaveAlias(ctx context.Context, request SaveAliasRequestObject) (SaveAliasResponseObject, error)
+	// SendAliasCode Send the client a code that proves the phone or the email
+	// (POST /aliases/{id}/code)
+	SendAliasCode(ctx context.Context, request SendAliasCodeRequestObject) (SendAliasCodeResponseObject, error)
+	// ListAliasAgain Ask the national list once more
+	// (POST /aliases/{id}/listing)
+	ListAliasAgain(ctx context.Context, request ListAliasAgainRequestObject) (ListAliasAgainResponseObject, error)
+	// ProveAlias The client tells the code
+	// (POST /aliases/{id}/proof)
+	ProveAlias(ctx context.Context, request ProveAliasRequestObject) (ProveAliasResponseObject, error)
+	// SetAliasState Pause or open or delete an alias
+	// (POST /aliases/{id}/state)
+	SetAliasState(ctx context.Context, request SetAliasStateRequestObject) (SetAliasStateResponseObject, error)
 	// GetApprovalReport Who made and who checked
 	// (GET /approval-report)
 	GetApprovalReport(ctx context.Context, request GetApprovalReportRequestObject) (GetApprovalReportResponseObject, error)
@@ -99208,6 +101384,9 @@ type StrictServerInterface interface {
 	// SaveEmployeeExtraFields Fill in extra fields
 	// (PUT /employees/{id}/extra-fields/{table}/{row})
 	SaveEmployeeExtraFields(ctx context.Context, request SaveEmployeeExtraFieldsRequestObject) (SaveEmployeeExtraFieldsResponseObject, error)
+	// SaveExtraNumber Change the name of an extra number or switch it off
+	// (PUT /extra-numbers/{id})
+	SaveExtraNumber(ctx context.Context, request SaveExtraNumberRequestObject) (SaveExtraNumberResponseObject, error)
 	// UploadFile Keep a photo or a paper until a form that names it is sent
 	// (POST /files)
 	UploadFile(ctx context.Context, request UploadFileRequestObject) (UploadFileResponseObject, error)
@@ -100922,6 +103101,67 @@ func (sh *strictHandler) GetAccountEnding(w http.ResponseWriter, r *http.Request
 	}
 }
 
+// ListExtraNumbers operation middleware
+func (sh *strictHandler) ListExtraNumbers(w http.ResponseWriter, r *http.Request, id Id, params ListExtraNumbersParams) {
+	var request ListExtraNumbersRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListExtraNumbers(ctx, request.(ListExtraNumbersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListExtraNumbers")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListExtraNumbersResponseObject); ok {
+		if err := validResponse.VisitListExtraNumbersResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AddExtraNumbers operation middleware
+func (sh *strictHandler) AddExtraNumbers(w http.ResponseWriter, r *http.Request, id Id, params AddExtraNumbersParams) {
+	var request AddExtraNumbersRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body AddExtraNumbersJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AddExtraNumbers(ctx, request.(AddExtraNumbersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddExtraNumbers")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AddExtraNumbersResponseObject); ok {
+		if err := validResponse.VisitAddExtraNumbersResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // AddStandingInstruction operation middleware
 func (sh *strictHandler) AddStandingInstruction(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params AddStandingInstructionParams) {
 	var request AddStandingInstructionRequestObject
@@ -101529,6 +103769,331 @@ func (sh *strictHandler) WithdrawMoney(w http.ResponseWriter, r *http.Request, i
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(WithdrawMoneyResponseObject); ok {
 		if err := validResponse.VisitWithdrawMoneyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetAliasList operation middleware
+func (sh *strictHandler) GetAliasList(w http.ResponseWriter, r *http.Request) {
+	var request GetAliasListRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAliasList(ctx, request.(GetAliasListRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAliasList")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAliasListResponseObject); ok {
+		if err := validResponse.VisitGetAliasListResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetAliasRule operation middleware
+func (sh *strictHandler) GetAliasRule(w http.ResponseWriter, r *http.Request) {
+	var request GetAliasRuleRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAliasRule(ctx, request.(GetAliasRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAliasRule")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAliasRuleResponseObject); ok {
+		if err := validResponse.VisitGetAliasRuleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveAliasRule operation middleware
+func (sh *strictHandler) SaveAliasRule(w http.ResponseWriter, r *http.Request, params SaveAliasRuleParams) {
+	var request SaveAliasRuleRequestObject
+
+	request.Params = params
+
+	var body SaveAliasRuleJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveAliasRule(ctx, request.(SaveAliasRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveAliasRule")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveAliasRuleResponseObject); ok {
+		if err := validResponse.VisitSaveAliasRuleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SearchAlias operation middleware
+func (sh *strictHandler) SearchAlias(w http.ResponseWriter, r *http.Request) {
+	var request SearchAliasRequestObject
+
+	var body SearchAliasJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SearchAlias(ctx, request.(SearchAliasRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SearchAlias")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SearchAliasResponseObject); ok {
+		if err := validResponse.VisitSearchAliasResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListAliases operation middleware
+func (sh *strictHandler) ListAliases(w http.ResponseWriter, r *http.Request, params ListAliasesParams) {
+	var request ListAliasesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListAliases(ctx, request.(ListAliasesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAliases")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListAliasesResponseObject); ok {
+		if err := validResponse.VisitListAliasesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetAlias operation middleware
+func (sh *strictHandler) GetAlias(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetAliasRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAlias(ctx, request.(GetAliasRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAlias")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAliasResponseObject); ok {
+		if err := validResponse.VisitGetAliasResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveAlias operation middleware
+func (sh *strictHandler) SaveAlias(w http.ResponseWriter, r *http.Request, id Id, params SaveAliasParams) {
+	var request SaveAliasRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveAliasJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveAlias(ctx, request.(SaveAliasRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveAlias")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveAliasResponseObject); ok {
+		if err := validResponse.VisitSaveAliasResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SendAliasCode operation middleware
+func (sh *strictHandler) SendAliasCode(w http.ResponseWriter, r *http.Request, id Id) {
+	var request SendAliasCodeRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SendAliasCode(ctx, request.(SendAliasCodeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SendAliasCode")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SendAliasCodeResponseObject); ok {
+		if err := validResponse.VisitSendAliasCodeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListAliasAgain operation middleware
+func (sh *strictHandler) ListAliasAgain(w http.ResponseWriter, r *http.Request, id Id, params ListAliasAgainParams) {
+	var request ListAliasAgainRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body ListAliasAgainJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListAliasAgain(ctx, request.(ListAliasAgainRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAliasAgain")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListAliasAgainResponseObject); ok {
+		if err := validResponse.VisitListAliasAgainResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ProveAlias operation middleware
+func (sh *strictHandler) ProveAlias(w http.ResponseWriter, r *http.Request, id Id) {
+	var request ProveAliasRequestObject
+
+	request.Id = id
+
+	var body ProveAliasJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ProveAlias(ctx, request.(ProveAliasRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ProveAlias")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ProveAliasResponseObject); ok {
+		if err := validResponse.VisitProveAliasResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SetAliasState operation middleware
+func (sh *strictHandler) SetAliasState(w http.ResponseWriter, r *http.Request, id Id, params SetAliasStateParams) {
+	var request SetAliasStateRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SetAliasStateJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SetAliasState(ctx, request.(SetAliasStateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetAliasState")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SetAliasStateResponseObject); ok {
+		if err := validResponse.VisitSetAliasStateResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -106700,6 +109265,40 @@ func (sh *strictHandler) SaveEmployeeExtraFields(w http.ResponseWriter, r *http.
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveEmployeeExtraFieldsResponseObject); ok {
 		if err := validResponse.VisitSaveEmployeeExtraFieldsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveExtraNumber operation middleware
+func (sh *strictHandler) SaveExtraNumber(w http.ResponseWriter, r *http.Request, id Id, params SaveExtraNumberParams) {
+	var request SaveExtraNumberRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveExtraNumberJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveExtraNumber(ctx, request.(SaveExtraNumberRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveExtraNumber")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveExtraNumberResponseObject); ok {
+		if err := validResponse.VisitSaveExtraNumberResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

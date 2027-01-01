@@ -17,13 +17,15 @@ export const usePayment = (id: string) => useLoad(`payment ${id}`, (signal) => c
 
 /** The facts of a payment, on paper and on the screen. */
 export function Facts({ of: p, page }: { of: Payment; page: (id: string) => string }) {
+  // Who pays to an alias does not learn the whole name, the account or its balance.
+  const hidden = p.kind === 'deposit' && p.through;
   const rows: [string, ReactNode][] = [
-    ['Receipt', <span key="r" className="num">{p.receipt}</span>], ['Day', fullDay(p.day)], ['Time', fullTime(p.at)], ['Client', p.account.name], [p.kind === 'loan' ? 'Loan' : 'Account', <span key="a" className="num">{p.account.number}</span>],
-    ...(p.to ? [['To', `${p.to.name}, ${p.to.number}`] as [string, string]] : []),
+    ['Receipt', <span key="r" className="num">{p.receipt}</span>], ['Day', fullDay(p.day)], ['Time', fullTime(p.at)], ...(hidden ? [['To', hidden] as [string, string]] : [['Client', p.account.name], [p.kind === 'loan' ? 'Loan' : 'Account', <span key="a" className="num">{p.account.number}</span>]] as [string, ReactNode][]),
+    ...(p.to ? [['To', p.through ?? `${p.to.name}, ${p.to.number}`] as [string, string]] : []),
     ...(p.cheque ? [['Cheque', p.cheque] as [string, string]] : []),
     ...(isNothing(p.charges) ? [] : [['Charges and tax', sum(p.currency, p.charges)] as [string, string]]),
     ...(p.rounded ? [['Of it rounded up, no coin is smaller', sum(p.currency, p.rounded)] as [string, string]] : []),
-    [p.kind === 'loan' ? 'Principal left after it' : 'Balance after it', sum(p.currency, p.balance)],
+    ...(hidden ? [] : [[p.kind === 'loan' ? 'Principal left after it' : 'Balance after it', sum(p.currency, p.balance)] as [string, string]]),
     ...(p.person ? [['Paid in by', p.person] as [string, string]] : []), ...(p.note ? [['Note', p.note] as [string, string]] : []),
     ['Served by', `${p.teller.name}${p.drawer ? `, ${p.drawer}` : ''}`], ['Office', p.office.name],
     ...(p.undoes ? [['Takes back the receipt', <Link key="u" className="num" href={page(p.undoes.id)}>{p.undoes.receipt ?? 'of the back office'}</Link>] as [string, ReactNode]] : []),

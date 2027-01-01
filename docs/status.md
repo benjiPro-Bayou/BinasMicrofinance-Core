@@ -1452,3 +1452,27 @@ Limits:
 - A form does not choose what stands on the receipt, which shows everything that was filled in. A payment that repeats itself is not
   part of a form.
 - Roles of an institution that runs already do not get the new rights alone. An administrator gives them in the role matrix.
+
+## 3C Alias and extra numbers
+
+In the office portal: the tab Aliases of a client, the page of one alias, the tab Extra numbers of the savings account of a
+company, and Administration, Partners, Alias with the rules, all aliases and the national list. In the branch portal a teller
+sends a transfer, a deposit or a payment to another bank to an alias. Decision 52 says why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A21.4 money for an extra number enters the real account with the reference of the payer | `TestExtraNumbers`, `aliases.spec.ts`, `cash.spec.ts` | |
+| A21.5 an alias that is too short, too long, forbidden or used is refused with a reason | `TestAliasRules`, `aliases.spec.ts` | |
+| A21.6 it works only after the proof, pauses when the phone number changes, and its account can be changed at any time | `TestPhoneAlias`, `TestAliasesInTheApp` | The screens of the app come with 3E to 3G |
+| A21.7 the sender sees a partly hidden name and no account number, and too many searches are stopped | `TestPhoneAlias`, `cash.spec.ts` | |
+| A21.8 the national list gets nothing without a yes, and a removed alias stops there too | `TestNationalList` | Tried with a partner that we play ourselves. There is no contract with a national list |
+| A21.9 a private name is seen only by the client who made it | `TestAliasesInTheApp` | The screens of the app come with 3E to 3G |
+
+Limits:
+
+- About 20 aliases are compared with the list every 5 seconds, which is about 345,000 in a day. An institution with more aliases
+  on the list needs several days for one round.
+- A QR code of an alias is made by the core, but the picture of it comes with the client app.
+- Cash cannot go to an alias of another bank.
+- The list must answer one question for each alias. A file with all aliases is not built.
+- Roles of an institution that runs already do not get the new rights alone. An administrator gives them in the role matrix.

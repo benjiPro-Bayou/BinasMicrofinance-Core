@@ -13,12 +13,14 @@ import (
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
+	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/inside"
 	"binascore.local/backend/platform/personal"
 	"binascore.local/backend/platform/program"
+	"binascore.local/backend/platform/reach"
 )
 
 const (
@@ -432,6 +434,32 @@ func (m *Module) AskPIN(ctx context.Context, i *program.Institution, registratio
 		return err
 	}
 	return m.pin(ctx, i, k, r.client, r.PhoneId, &r.Id, pin)
+}
+
+// Changes runs a change that whoever is signed in makes in another part of the
+// program. With a PIN it asks for that first.
+func (m *Module) Changes(ctx context.Context, i *program.Institution, token string, pin *string, name action.Name, work func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) error) error {
+	me, err := session(ctx, i.Pool, token)
+	if err != nil {
+		return err
+	}
+	k, err := i.Keys(ctx)
+	if err != nil {
+		return err
+	}
+	if pin != nil {
+		if err := m.pin(ctx, i, k, me.client, me.PhoneId, &me.Id, *pin); err != nil {
+			return err
+		}
+	}
+	ctx = reach.Without(ctx) // the work looks only at what is the client's own
+	return pgx.BeginFunc(ctx, i.Pool, func(tx pgx.Tx) error {
+		c, err := clientChange(ctx, tx, *me, name)
+		if err != nil {
+			return err
+		}
+		return work(ctx, tx, k, c)
+	})
 }
 
 // Mine are the phones of who is signed in.

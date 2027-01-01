@@ -1,6 +1,7 @@
 package clients
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -380,7 +381,7 @@ func lost(before, now []coreapi.ClientMissing) (out []coreapi.ClientMissing) {
 }
 
 // Save changes the data of a person or a company.
-func Save(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, id uuid.UUID, in coreapi.ClientInput) (int, error) {
+func (m *Module) Save(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, id uuid.UUID, in coreapi.ClientInput) (int, error) {
 	x, before, err := load(ctx, tx, r, id, in.Version)
 	switch {
 	case err != nil:
@@ -414,8 +415,15 @@ func Save(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, id 
 		}
 	}
 	x.derive(f.rules, f.risk)
-	err = x.save(ctx, tx, r, k, &before)
-	return x.version, err
+	if err := x.save(ctx, tx, r, k, &before); err != nil || before.mobileSearch == nil || bytes.Equal(before.mobileSearch, x.mobileSearch) {
+		return x.version, err
+	}
+	for _, hears := range m.Called {
+		if err := hears(ctx, tx, k, r, id); err != nil {
+			return 0, err
+		}
+	}
+	return x.version, nil
 }
 
 // SavePaper adds or changes a paper, a photo or a signature. A new photo or

@@ -1,7 +1,7 @@
 import { newRequestNumber } from '@binas/api-client';
 import type { Page } from '@playwright/test';
 import { addAccount, addSavings, plainSavings, get } from '../../../tests/accounts';
-import { addPerson, branch, open, pick } from '../../../tests/clients';
+import { addCompany, addPerson, branch, newFamily, open, pick } from '../../../tests/clients';
 import { addPapers, closeDrawer, openDrawer } from '../../../tests/counter';
 import { ownBranch } from '../../../tests/limits';
 import { runs } from '../../../tests/loans';
@@ -727,5 +727,81 @@ test('money goes to another bank, comes back, and waits on hold when the bank is
 
   await page.goto('/branch/teller/other-bank');
   await expect(page.getByRole('table', { name: 'Payments to other banks' })).toContainText('Sample Bank');
+  await closeDrawer(page);
+});
+
+test('money goes to an alias and to an extra number, and nobody learns the account', async ({ page }) => {
+  test.slow();
+  const office = await ownBranch(page, 16);
+  const sender = await addPerson(page, 'Sending', undefined, { office: office.id });
+  await addPapers(page, sender.id);
+  const from = await addAccount(page, sender.id, await plainSavings(page), '9000');
+  const friend = await addPerson(page, 'Abebech', undefined, { office: office.id });
+  const to = await addAccount(page, friend.id, await plainSavings(page), '100');
+  const short = `${newFamily().toLowerCase()}a`;
+  await put(page, `/aliases/${newRequestNumber()}`, { version: 0, client_id: friend.id, kind: 'name', value: short, accounts: [to.id], wide: false });
+  const school = await addCompany(page, 'School', office.id);
+  const fees = await addAccount(page, school.id, await plainSavings(page), '100');
+  await put(page, `/accounts/${fees.id}/extra-numbers`, { payers: [{ payer: 'S-7', name: 'Hanna Ayele' }] }, 'POST');
+  const { items } = await get<{ items: { number: string }[] }>(page, `/accounts/${fees.id}/extra-numbers`);
+  const number = items[0]!.number;
+  await openDrawer(page, office, 20);
+  const agreed = async () => {
+    await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+    await approve((await page.getByRole('link', { name: 'Look at it or take it back' }).getAttribute('href'))!.split('/').at(-1)!);
+    await page.getByRole('link', { name: 'Receipt', exact: true }).click();
+  };
+  const balance = async (id: string) => (await get<{ account: { balance: string } }>(page, `/accounts/${id}`)).account.balance;
+  const receipt = page.getByRole('table', { name: /^(Receipt|Payment)$/ });
+
+  await page.goto('/branch/teller/transfer');
+  await pick(page, 'Client or account', from.number, sender.name);
+  await page.getByRole('button', { name: 'To an alias' }).click();
+  await page.getByRole('textbox', { name: /^Alias/ }).fill(`${short}5`);
+  await page.getByRole('button', { name: 'Find who gets it' }).click();
+  await expect(page.getByRole('textbox', { name: /^Alias/ })).toHaveAttribute('aria-invalid', 'true');
+  await page.getByRole('textbox', { name: /^Alias/ }).fill(short);
+  await page.getByRole('button', { name: 'Find who gets it' }).click();
+  await expect(page.getByText(/^Abebech .•+$/)).toBeVisible();
+  await expect(page.getByText(to.number)).toHaveCount(0);
+  await readable(page);
+  await page.getByLabel(/^Amount in ETB/).fill('250');
+  await page.getByLabel(/^I compared/).check();
+  await agreed();
+  await expect(receipt).toContainText(short);
+  await expect(receipt).not.toContainText(to.number);
+  expect(await balance(to.id)).toBe('350.00');
+
+  await page.goto('/branch/teller/deposit');
+  await page.getByRole('button', { name: 'To an alias or extra number' }).click();
+  await page.getByRole('textbox', { name: /^Alias or extra number/ }).fill(number);
+  await page.getByRole('button', { name: 'Find who gets it' }).click();
+  await expect(page.getByText('S-7, Hanna Ayele')).toBeVisible();
+  await page.getByLabel(/^Amount in ETB/).fill('400');
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  await expect(page.getByLabel(/^Paid in by/)).toHaveAttribute('aria-invalid', 'true');
+  await page.getByLabel(/^Paid in by/).fill('Dawit Ayele');
+  await readable(page);
+  await agreed();
+  await expect(receipt).toContainText(number);
+  await expect(receipt).not.toContainText(fees.number);
+  await readable(page);
+  expect(await balance(fees.id)).toBe('500.00');
+
+  // Nobody here has this one, but the national list knows it at another bank.
+  await page.goto('/branch/teller/other-bank/send');
+  await pick(page, 'Client or account', from.number, sender.name);
+  await page.getByRole('button', { name: 'To an alias' }).click();
+  await page.getByRole('textbox', { name: /^Alias/ }).fill(newFamily().toLowerCase());
+  await page.getByRole('button', { name: 'Find who gets it' }).click();
+  await page.getByLabel(/^Amount in ETB/).fill('700');
+  await page.getByRole('button', { name: 'Ask for the fee' }).click();
+  await expect(page.getByText('ETB 705.45').first()).toBeVisible();
+  await expect(page.getByText(/^Dawit B•+$/)).toBeVisible();
+  await readable(page);
+  await page.getByLabel(/^The client said yes/).check();
+  await agreed();
+  await expect(page.getByText('Paid', { exact: true })).toBeVisible();
+  await expect(receipt).toContainText('Alias');
   await closeDrawer(page);
 });

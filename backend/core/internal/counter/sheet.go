@@ -56,7 +56,7 @@ func (m *Module) TakeSheet(ctx context.Context, tx pgx.Tx, c change.Record, pers
 		if l.Loan != nil {
 			done, err = m.payLoan(ctx, tx, c, d, coreapi.CounterLoanPayment{LoanId: *l.Loan, What: coreapi.LoanPays, Amount: l.Amount, Person: &person, Note: &note})
 		} else {
-			done, err = d.deposit(ctx, tx, c, coreapi.CounterDeposit{AccountId: *l.Into, Amount: l.Amount, Person: &person, Note: &note})
+			done, err = d.deposit(ctx, tx, nil, c, coreapi.CounterDeposit{AccountId: l.Into, Amount: l.Amount, Person: &person, Note: &note})
 		}
 		var why httpapi.Problem
 		if errors.As(err, &why) {

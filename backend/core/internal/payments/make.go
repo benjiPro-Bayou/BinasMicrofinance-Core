@@ -12,6 +12,7 @@ import (
 	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/accounts"
+	"binascore.local/backend/core/internal/aliases"
 	"binascore.local/backend/core/internal/counter"
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/organisation"
@@ -71,8 +72,30 @@ func wants(ctx context.Context, q database.Querier, client uuid.UUID, currency, 
 	return a, to, a.setClock(ctx, q)
 }
 
+// goesTo finds the bank and the number, which the client gave or a search for an
+// alias found. The name of the second is known already.
+func goesTo(ctx context.Context, q database.Querier, keys *personal.Keys, who uuid.UUID, bank, alias *uuid.UUID, number *string) (to uuid.UUID, at string, f *aliases.Found, err error) {
+	if alias == nil {
+		if bank == nil {
+			return to, "", nil, httpapi.Wrong("bank_id", "field_missing", "choose a bank or search for an alias")
+		}
+		return *bank, value(number), nil, nil
+	}
+	if bank != nil || number != nil {
+		return to, "", nil, httpapi.Wrong("alias_id", "field_wrong", "a payment goes to an alias or to a number, not to both")
+	}
+	found, err := aliases.Use(ctx, q, keys, who, *alias)
+	if err != nil {
+		return to, "", nil, err
+	}
+	if found.Bank == uuid.Nil {
+		return to, "", nil, httpapi.Wrong("alias_id", "alias_here", "this is a client of ours; move the money to the account instead")
+	}
+	return found.Bank, found.Number, &found, nil
+}
+
 // Quote says what a payment costs and who would get it. No money moves.
-func (m *Module) Quote(ctx context.Context, i *program.Institution, keys *personal.Keys, channel coreapi.PayChannel, in coreapi.PartnerQuoteInput) (out coreapi.PartnerQuote, err error) {
+func (m *Module) Quote(ctx context.Context, i *program.Institution, keys *personal.Keys, who uuid.UUID, channel coreapi.PayChannel, in coreapi.PartnerQuoteInput) (out coreapi.PartnerQuote, err error) {
 	q := i.Pool
 	found, err := accounts.Briefs(ctx, q, []uuid.UUID{in.AccountId})
 	if err != nil {
@@ -86,7 +109,11 @@ func (m *Module) Quote(ctx context.Context, i *program.Institution, keys *person
 	if err != nil {
 		return out, err
 	}
-	a, number, err := wants(ctx, q, from.Client, from.Currency, in.Amount, in.BankId, in.Number, channel, today)
+	bank, at, alias, err := goesTo(ctx, q, keys, who, in.BankId, in.AliasId, in.Number)
+	if err != nil {
+		return out, err
+	}
+	a, number, err := wants(ctx, q, from.Client, from.Currency, in.Amount, bank, at, channel, today)
 	if err != nil {
 		return out, err
 	}
@@ -96,6 +123,10 @@ func (m *Module) Quote(ctx context.Context, i *program.Institution, keys *person
 	}
 	last := o.way.Settings.Limits.LastTime
 	out = coreapi.PartnerQuote{Cost: o.cost.shown(), Partner: o.way.Partner.Name, SameDay: last == nil || a.clock <= *last}
+	if alias != nil {
+		out.Name = &alias.Name
+		return out, nil
+	}
 	s := partners.Service(o.way.Settings, coreapi.ServiceNameCheck)
 	if s == nil {
 		return out, nil
@@ -215,7 +246,11 @@ func (m *Module) Make(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 }
 
 func (m *Module) make(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record, desk counter.Place, from accounts.Brief, in coreapi.PartnerPaymentInput) (out coreapi.PartnerPaymentMade, err error) {
-	a, number, err := wants(ctx, tx, from.Client, from.Currency, in.Amount, in.BankId, in.Number, coreapi.ChannelTeller, c.BusinessDate)
+	bank, at, alias, err := goesTo(ctx, tx, keys, c.Actor.ID, in.BankId, in.AliasId, in.Number)
+	if err != nil {
+		return out, err
+	}
+	a, number, err := wants(ctx, tx, from.Client, from.Currency, in.Amount, bank, at, coreapi.ChannelTeller, c.BusinessDate)
 	if err != nil {
 		return out, err
 	}
@@ -224,14 +259,17 @@ func (m *Module) make(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 		return out, err
 	}
 	name := value(in.Name)
-	if partners.Service(o.way.Settings, coreapi.ServiceNameCheck) != nil {
+	var shown *string
+	if alias != nil {
+		name, shown = alias.Name, &alias.Shown
+	} else if partners.Service(o.way.Settings, coreapi.ServiceNameCheck) != nil {
 		if name, err = checked(ctx, tx, keys, in.CheckId, a.bank.Id, number); err != nil {
 			return out, err
 		}
 	} else if name == "" {
 		return out, httpapi.Wrong("name", "field_missing", "who gets the money?")
 	}
-	return m.place(ctx, tx, keys, c, desk, from, a, o, goal{number: number, name: name, title: a.bank.Name, total: in.Total, note: in.Note, signed: in.SignedBy})
+	return m.place(ctx, tx, keys, c, desk, from, a, o, goal{number: number, name: name, title: a.bank.Name, total: in.Total, note: in.Note, signed: in.SignedBy, alias: shown})
 }
 
 // goal is where a payment goes.
@@ -242,7 +280,8 @@ type goal struct {
 	note         *string
 	signed       *[]uuid.UUID
 	bill         *bill
-	filled       payer // for a bill
+	filled       payer   // for a bill
+	alias        *string // with which the receiver was found
 }
 
 // place books a payment and hands it to the background work.
@@ -288,10 +327,10 @@ func (m *Module) place(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c ch
 		return out, err
 	}
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO payments.payment (id, reference, state, partner_id, settings_number, service, bank_id, channel, office_id, home_id, user_id, account_id, client_id, currency, amount, arrives, fee, tax, partner_fee, number, number_end, name, note, next_at, entry_id, business_date, change_id, request_id, bill_key, bill_reference, bill_period, bill_due, late_charge, number_found, filled_in)
-		VALUES ($1, $2, 'approved', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, now(), $23, $24, $25, (SELECT approval_id FROM platform.change WHERE id = $25), $26, $27, $28, $29, $30, $31, $32)`,
+		INSERT INTO payments.payment (id, reference, state, partner_id, settings_number, service, bank_id, channel, office_id, home_id, user_id, account_id, client_id, currency, amount, arrives, fee, tax, partner_fee, number, number_end, name, note, next_at, entry_id, business_date, change_id, request_id, bill_key, bill_reference, bill_period, bill_due, late_charge, number_found, filled_in, alias)
+		VALUES ($1, $2, 'approved', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, now(), $23, $24, $25, (SELECT approval_id FROM platform.change WHERE id = $25), $26, $27, $28, $29, $30, $31, $32, $33)`,
 		out.Id, out.Reference, o.way.Partner.Id, o.way.Number, a.service, bank, a.channel, desk.Office, from.Office, c.Actor.ID, from.ID, from.Client, from.Currency, a.amount, o.cost.arrives, o.cost.fee, o.cost.tax, o.cost.partner,
-		sealed, end, g.name, g.note, b.ID, c.BusinessDate, c.ID, orNone(paper.key), paper.reference, paper.period, paper.due, paper.charge, found, filled); err != nil {
+		sealed, end, g.name, g.note, b.ID, c.BusinessDate, c.ID, orNone(paper.key), paper.reference, paper.period, paper.due, paper.charge, found, filled, g.alias); err != nil {
 		return out, err
 	}
 	if err := note(ctx, tx, out.Id, o.way.Partner.Id, coreapi.StepBooked, ""); err != nil {
@@ -306,6 +345,9 @@ func (m *Module) place(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c ch
 	}
 	told := map[string]any{"name": known[from.ID].Name, "account": from.Number, "amount": from.Currency + " " + o.cost.text(a.amount), "fee": from.Currency + " " + o.cost.text(o.cost.fee.Add(o.cost.tax)), "total": from.Currency + " " + o.cost.text(o.cost.total()),
 		"to": g.title + ", ••" + end, "receiver": g.name, "partner": o.way.Partner.Name, "reference": out.Reference, "identity": "The teller compared the ID and the signature"}
+	if g.alias != nil { // the sender does not know the number, and nobody else has to
+		told["to"] = g.title + ", " + *g.alias
+	}
 	if g.note != nil {
 		told["note"] = *g.note
 	}

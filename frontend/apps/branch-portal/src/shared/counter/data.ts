@@ -35,7 +35,7 @@ export const loanChoice = ({ loan: l, elsewhere }: Schemas['CounterLoanChoice'])
 });
 
 /** What was sent before, with the names of its accounts, when a request comes back to be corrected. */
-export function useSentBefore<T extends { account_id: string }>(right: string) {
+export function useSentBefore<T extends { account_id?: string }>(right: string) {
   return useLoad('sent before', async () => {
     const sent = corrected(right)?.content as (T & { to_id?: string }) | undefined;
     const [from, to] = await Promise.all([sent?.account_id, sent?.to_id].map(async (id) => (await readAccount(id)).data));

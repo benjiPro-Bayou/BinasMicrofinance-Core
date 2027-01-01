@@ -29,7 +29,7 @@ func away(err error) error {
 func samples(s coreapi.PartnerService, currency string) map[string]string {
 	v := values("700112345678", currency, "100.00", "1000123456789", coreapi.Bank{Code: "SAMPLE"}, s.Service)
 	for name, text := range map[coreapi.PartnerOurField]string{coreapi.OursFirstReference: "700112345670", coreapi.OursPartnerReference: "SAMPLE-1", coreapi.OursFee: "2.00", coreapi.OursFromNumber: "0001010000014", coreapi.OursFromName: "Almaz Tesfaye",
-		coreapi.OursToName: "Dawit Bekele", coreapi.OursToAlias: "0911000000", coreapi.OursNote: "School fee", coreapi.OursBillNumber: "4400012345", coreapi.OursBillReference: "SAMPLE-BILL", coreapi.OursExtra: "0000"} {
+		coreapi.OursToName: "Dawit Bekele", coreapi.OursToAlias: "0911000000", coreapi.OursAliasKind: "phone", coreapi.OursNote: "School fee", coreapi.OursBillNumber: "4400012345", coreapi.OursBillReference: "SAMPLE-BILL", coreapi.OursExtra: "0000"} {
 		v[string(name)] = text
 	}
 	return v

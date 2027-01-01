@@ -130,6 +130,8 @@ func TestEveryOperationAsksForARight(t *testing.T) {
 var ofEverybody = map[string]bool{
 	"/access-review":           true, // when, and how many answers; its users are kept apart
 	"/deliveries":              true, // with hidden receivers, and the text only in a test
+	"/alias-list":              true, // only how many, and the partner
+	"/alias-rule":              true,
 	"/approval-rules":          true,
 	"/approval-times":          true,
 	"/block-rules":             true,

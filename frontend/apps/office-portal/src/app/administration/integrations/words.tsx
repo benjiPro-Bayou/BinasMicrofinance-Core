@@ -21,10 +21,12 @@ export const connections: Record<Schemas['PartnerConnectionType'], string> = {
 export const signIns: Record<Schemas['PartnerSignIn'], string> = { certificate: 'Certificate', key: 'API key', password: 'User and password', oauth2: 'OAuth 2', none: 'None' };
 export const services: Record<Service['service'], string> = {
   name_check: 'Check receiver name', send: 'Send money', receive: 'Receive money', ask_payment: 'Ask for payment', qr: 'QR payment', bill: 'Bill payment', status: 'Payment status', reverse: 'Return a payment', balance: 'Balance with partner', statement: 'Statement of partner',
+  alias_find: 'Find an alias', alias_add: 'Add an alias', alias_change: 'Change an alias', alias_remove: 'Remove an alias', alias_move: 'Take an alias over',
 };
 /** The ways money can go in each service. The first one is taken for a new one. */
 export const ways: Record<Service['service'], Service['direction'][]> = {
   name_check: ['none'], send: ['debit'], receive: ['credit'], ask_payment: ['credit'], qr: ['both', 'debit', 'credit'], bill: ['debit'], status: ['none'], reverse: ['none'], balance: ['none'], statement: ['none'],
+  alias_find: ['none'], alias_add: ['none'], alias_change: ['none'], alias_remove: ['none'], alias_move: ['none'],
 };
 export const channels: Partial<Record<Schemas['PayChannel'], string>> = { app: 'Client app', web: 'Online banking', teller: 'Teller', field: 'Field officer', agent: 'Agent', standing: 'Standing orders' };
 export const uses: Record<Schemas['PartnerAccountName'], string> = {
@@ -37,13 +39,13 @@ export const useKinds: Record<Schemas['PartnerAccountName'], Schemas['LedgerKind
 };
 export const ours: Record<Schemas['PartnerOurField'], string> = {
   reference: 'Reference', first_reference: 'Reference of the first payment', partner_reference: 'Reference of the partner', amount: 'Amount', currency: 'Currency', fee: 'Fee', from_number: 'From account', from_name: 'Name of the sender',
-  to_number: 'Receiver account', to_name: 'Name of the receiver', to_alias: 'Receiver alias', to_bank: 'Receiver bank', note: 'Note', time: 'Time', date: 'Date', service: 'Service', bill_number: 'Customer number', bill_reference: 'Bill number', extra: 'Extra fields of a form',
+  to_number: 'Receiver account', to_name: 'Name of the receiver', to_alias: 'Receiver alias', alias_kind: 'Kind of alias', to_bank: 'Receiver bank', note: 'Note', time: 'Time', date: 'Date', service: 'Service', bill_number: 'Customer number', bill_reference: 'Bill number', extra: 'Extra fields of a form',
 };
 export const changes: Record<Schemas['PartnerFieldChange'], string> = {
   none: 'None', decimals: 'Always with decimals', no_point: 'Without the point', upper: 'Capital letters', digits: 'Digits only', date_compact: 'Date without dashes', time_compact: 'Time without signs',
 };
 export const reads: Record<Schemas['PartnerRead']['what'], string> = {
-  code: 'Answer code', partner_reference: 'Reference of the partner', name: 'Name of the receiver', amount: 'Amount', due_on: 'Due date', balance: 'Balance', token: 'Token', text: 'Text for us',
+  code: 'Answer code', partner_reference: 'Reference of the partner', name: 'Name of the receiver', bank: 'Code of the receiver bank', number: 'Receiver account', amount: 'Amount', due_on: 'Due date', balance: 'Balance', token: 'Token', text: 'Text for us',
 };
 export const results: Record<Schemas['PartnerAnswer']['result'], string> = { paid: 'Paid', failed: 'Failed', unknown: 'Unknown, we ask again' };
 export const missing: Record<Schemas['PartnerFull']['missing'][number], string> = {
