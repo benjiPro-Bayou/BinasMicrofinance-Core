@@ -160,6 +160,7 @@ var ofEverybody = map[string]bool{
 	"/my-drawer":               true,
 	"/number-formats":          true,
 	"/office-names":            true,
+	"/online-banking/rule":     true,
 	"/offices":                 true,
 	"/payment-types":           true,
 	"/provisions/rule":         true,
