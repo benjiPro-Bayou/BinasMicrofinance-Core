@@ -1,0 +1,91 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+import { Button, Card, Chip, Details, Note, PageHead, Table, Tabs } from '@binas/ui-web';
+import type { Schemas } from '@binas/api-client';
+import { core } from '@binas/staff-web/core';
+import { corrected } from '@binas/staff-web/correcting';
+import { useFresh, useLoad } from '@binas/staff-web/data';
+import { useChart, useCurrencies } from '@binas/staff-web/ledger';
+import { useRights } from '@binas/staff-web/me';
+import { fullDay, fullTime, Loaded, SentForApproval } from '@binas/staff-web/parts';
+import { PartnerForm } from '../partner-form';
+import { begin, connections, directions, home, missing, settlements, types } from '../words';
+import { SettingsForm } from './settings-form';
+
+type Full = Schemas['PartnerFull'];
+const right = 'partners.settings.save';
+
+/** One partner: who it is, its settings, and all versions of them. */
+export function OnePartner({ id }: { id: string }) {
+  const [version, setVersion] = useState<number>();
+  const [tab, setTab] = useState(() => (corrected(right) ? 1 : 0));
+  const [edit, setEdit] = useState(() => !!corrected('partners.partner.save'));
+  const { makes } = useRights();
+  const full = useLoad(`partner ${id} ${version ?? ''}`, (signal) => core.GET('/partners/{id}', { params: { path: { id }, query: { settings: version } }, signal }));
+  useFresh(full.again);
+  const chart = useChart();
+  const currencies = useCurrencies();
+  return (
+    <Loaded from={full}>{(all) => {
+      const { partner: p, settings: s } = all;
+      const newest = all.versions[0]?.number ?? 0;
+      const start = s ?? (currencies.items[0] && begin(currencies.items[0].code));
+      return (
+        <>
+          <PageHead title={p.name} crumb={<Link href={home}>Partner integrations</Link>}>
+            {makes('partners.partner.save') && !edit && <Button onClick={() => { setEdit(true); setTab(0); }}>Change who it is</Button>}
+          </PageHead>
+          {/* A form that was just sent says so itself. */}
+          {p.waits && tab !== 1 && !edit && <Note tone="wait"><SentForApproval of={p.waits} /></Note>}
+          <Tabs label="About this partner" open={tab} onOpen={setTab} items={[
+            { name: 'Overview', content: edit ? <PartnerForm of={p} done={() => { setEdit(false); full.again(); }} cancel={() => setEdit(false)} /> : <Overview of={all} /> },
+            { name: 'Settings', content: (
+              <>
+                {version && version !== newest && <Note tone="wait">These are the settings of version {version}. When you send them, they become version {newest + 1}.</Note>}
+                <Loaded from={chart}>{({ items }) => start ? <SettingsForm key={`${all.settings_number ?? 0} ${newest}`} id={id} of={start} newest={newest} accounts={items} currencies={currencies} done={() => { setVersion(undefined); full.again(); }} /> : null}</Loaded>
+              </>
+            ) },
+            { name: 'Versions', content: <Versions of={all} open={(n) => { setVersion(n); setTab(1); }} /> },
+          ]} />
+        </>
+      );
+    }}</Loaded>
+  );
+}
+
+function Overview({ of: { partner: p, missing: open } }: { of: Full }) {
+  return (
+    <>
+      <Card title="Partner" right={<Chip tone="off">Being set up</Chip>}>
+        <Details items={[
+          ['Code', p.code], ['Type', types[p.type]], ['Country', p.country],
+          ['Contract', p.contract_from ? `${fullDay(p.contract_from)}${p.contract_until ? ` until ${fullDay(p.contract_until)}` : ', no end'}` : 'Not filled in'],
+          ['Contact for technical questions', p.contact_technical], ['Contact for money', p.contact_money],
+          ['Connection', p.connection ? connections[p.connection] : 'Not set'], ['Direction', p.direction ? directions[p.direction] : 'Not set'], ['Currency', p.currency ?? 'Not set'],
+          ['Money out settles by', p.out ? settlements[p.out] : 'Not set'], ['Money in settles by', p.in ? settlements[p.in] : 'Not set'],
+          ['Settings that count now', p.settings ? `Version ${p.settings}` : 'None yet'],
+        ]} />
+      </Card>
+      <Card title="Before tests can begin">
+        {open.length ? <ul>{open.map((m) => <li key={m}>{missing[m]}</li>)}</ul> : <Note tone="good">Everything is filled in.</Note>}
+      </Card>
+    </>
+  );
+}
+
+function Versions({ of: { versions }, open }: { of: Full; open: (number: number) => void }) {
+  return (
+    <>
+      <Table label="Versions of the settings" rows={versions} rowKey={(v) => String(v.number)} empty="No settings yet." columns={[
+        { name: 'Version', cell: (v) => v.number },
+        { name: 'Counts from', cell: (v) => fullTime(v.starts_at) },
+        { name: 'What changed', cell: (v) => v.note },
+        { name: 'State', cell: (v) => v.now ? <Chip tone="good">Now</Chip> : new Date(v.starts_at) > new Date() ? <Chip tone="wait">Later</Chip> : <Chip tone="off">Before</Chip> },
+        { name: '', cell: (v) => <Button aria-label={`Open version ${v.number}`} onClick={() => open(v.number)}>Open</Button> },
+      ]} />
+      <Note>To go back, open an older version and send it again. Payments on the way finish with the settings with which they began.</Note>
+    </>
+  );
+}

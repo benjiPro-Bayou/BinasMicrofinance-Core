@@ -9653,6 +9653,134 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /partners:
+    get:
+      operationId: listPartners
+      summary: Partners for payments
+      x-action: partners.partner.view
+      responses:
+        "200":
+          description: Partners for payments
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}:
+    get:
+      operationId: getPartner
+      summary: A partner with its settings
+      x-action: partners.partner.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: settings, in: query, schema: { type: integer, minimum: 1 }, description: An older version of the settings }
+      responses:
+        "200":
+          description: A partner with its settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: savePartner
+      summary: Write a partner down or change who it is
+      x-action: partners.partner.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}/settings:
+    post:
+      operationId: savePartnerSettings
+      summary: Give a partner new settings from a time on
+      description: |
+        Also to go back to an older version: send its content again. Payments on
+        the way finish with the settings with which they began.
+      x-action: partners.settings.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerSettingsInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /banks:
+    get:
+      operationId: listBanks
+      summary: Banks and wallets that clients can pay to
+      x-action: partners.bank.view
+      responses:
+        "200":
+          description: Banks and wallets that clients can pay to
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BankList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /banks/{id}:
+    put:
+      operationId: saveBank
+      summary: Add a bank or wallet or change it
+      x-action: partners.bank.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BankInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partner-choices:
+    get:
+      operationId: getPartnerChoices
+      summary: Which partner is used for what
+      x-action: partners.choice.view
+      responses:
+        "200":
+          description: Which partner is used for what
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerChoices" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: savePartnerChoices
+      summary: Change which partner is used for what
+      x-action: partners.choice.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerChoices" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+
 components:
   parameters:
     WhichFile:
@@ -18907,3 +19035,313 @@ components:
         items: { type: array, items: { $ref: "#/components/schemas/PossibleDebtSum" } }
         total: { type: string }
         before: { type: string }
+    PartnerType:
+      type: string
+      enum: [bank, national_switch, payment_gateway, mobile_money, biller, card, money_transfer, government, other]
+      x-enum-varnames: [PartnerBank, PartnerSwitch, PartnerGateway, PartnerMobileMoney, PartnerBiller, PartnerCard, PartnerMoneyTransfer, PartnerGovernment, PartnerOther]
+    PartnerState:
+      type: string
+      enum: [set_up]
+      x-enum-varnames: [PartnerSetUp]
+      description: "set_up: written down, and no payment goes through it"
+    PartnerServiceName:
+      type: string
+      enum: [name_check, send, receive, status, reverse, ask_payment, balance, statement, bill, qr]
+      x-enum-varnames: [ServiceNameCheck, ServiceSend, ServiceReceive, ServiceStatus, ServiceReverse, ServiceAskPayment, ServiceBalance, ServiceStatement, ServiceBill, ServiceQr]
+    PartnerDirection:
+      type: string
+      enum: [debit, credit, both, none]
+      x-enum-varnames: [DirectionDebit, DirectionCredit, DirectionBoth, DirectionNone]
+      description: "Seen from the account of our client. debit: money can only leave it; none: no money moves"
+    PartnerConnectionType:
+      type: string
+      enum: [json, xml, iso20022, iso8583, files, simulator]
+      x-enum-varnames: [ConnectJson, ConnectXml, ConnectIso20022, ConnectIso8583, ConnectFiles, ConnectSimulator]
+      description: "simulator: a partner that we play ourselves. The live system refuses it"
+    PartnerSignIn:
+      type: string
+      enum: [none, key, password, oauth2, certificate]
+      x-enum-varnames: [SignInNone, SignInKey, SignInPassword, SignInOauth2, SignInCertificate]
+    PartnerConnection:
+      type: object
+      required: [type, joined, test_address, live_address, sign_in, wait_seconds, check_tries, allowed_addresses, signed]
+      properties:
+        type: { $ref: "#/components/schemas/PartnerConnectionType" }
+        joined: { type: string, enum: [direct, sponsor], x-enum-varnames: [JoinedDirect, JoinedSponsor] }
+        sponsor: { type: string, maxLength: 100, description: The bank through which we take part }
+        test_address: { type: string, maxLength: 300 }
+        live_address: { type: string, maxLength: 300 }
+        sign_in: { $ref: "#/components/schemas/PartnerSignIn" }
+        key_header: { type: string, maxLength: 60, pattern: "^[A-Za-z0-9-]*$", description: "The header for the key, Authorization when it is empty" }
+        token_path: { type: string, maxLength: 300, description: Where OAuth 2 gives its tokens }
+        host_key: { type: string, maxLength: 1000, description: The public key of the server for files }
+        wait_seconds: { type: integer, minimum: 2, maximum: 120 }
+        check_tries: { type: integer, minimum: 1, maximum: 5, description: "How often a question is asked that moves no money" }
+        allowed_addresses: { type: array, maxItems: 20, items: { type: string, maxLength: 50 }, description: Networks from which the partner may ask us }
+        signed: { type: boolean, description: We sign what we send with a key that both know }
+    PartnerField:
+      type: object
+      required: [theirs]
+      properties:
+        ours: { $ref: "#/components/schemas/PartnerOurField" }
+        fixed: { type: string, maxLength: 200, description: The same value in every message }
+        theirs: { type: string, minLength: 1, maxLength: 200, description: "Where it stands at the partner, such as payment.amount, CdtTrfTxInf/Amt/@Ccy, or the number of a field" }
+        change: { $ref: "#/components/schemas/PartnerFieldChange" }
+        length: { type: integer, minimum: 1, maximum: 500, description: Longer texts are cut }
+    PartnerOurField:
+      type: string
+      enum: [reference, first_reference, partner_reference, amount, currency, fee, from_number, from_name, to_number, to_name, to_alias, to_bank, note, time, date, service, bill_number, bill_reference, extra]
+      x-enum-varnames: [OursReference, OursFirstReference, OursPartnerReference, OursAmount, OursCurrency, OursFee, OursFromNumber, OursFromName, OursToNumber, OursToName, OursToAlias, OursToBank, OursNote, OursTime, OursDate, OursService, OursBillNumber, OursBillReference, OursExtra]
+    PartnerFieldChange:
+      type: string
+      enum: [none, decimals, no_point, upper, digits, date_compact, time_compact]
+      x-enum-varnames: [ChangeNone, ChangeDecimals, ChangeNoPoint, ChangeUpper, ChangeDigits, ChangeDateCompact, ChangeTimeCompact]
+      description: "no_point: 12.50 becomes 1250"
+    PartnerRead:
+      type: object
+      required: [what, theirs]
+      properties:
+        what: { type: string, enum: [code, partner_reference, name, amount, due_on, balance, token, text], x-enum-varnames: [ReadCode, ReadPartnerReference, ReadName, ReadAmount, ReadDueOn, ReadBalance, ReadToken, ReadText] }
+        theirs: { type: string, minLength: 1, maxLength: 200 }
+    PartnerAnswer:
+      type: object
+      required: [theirs, result]
+      properties:
+        theirs: { type: string, minLength: 1, maxLength: 60 }
+        result: { type: string, enum: [paid, failed, unknown], x-enum-varnames: [AnswerPaid, AnswerFailed, AnswerUnknown] }
+        why: { type: string, maxLength: 100, description: What the client sees }
+    PartnerService:
+      type: object
+      required: [service, on, direction, channels, method, path, fields, reads, answers]
+      properties:
+        service: { $ref: "#/components/schemas/PartnerServiceName" }
+        "on": { type: boolean, x-go-name: IsOn }
+        direction: { $ref: "#/components/schemas/PartnerDirection" }
+        channels: { type: array, items: { $ref: "#/components/schemas/PayChannel" } }
+        method: { type: string, maxLength: 12, description: "GET or POST; the kind of message for the card form" }
+        path: { type: string, maxLength: 200, description: "Added to the address; {reference} and other fields of ours can stand in it" }
+        fields: { type: array, maxItems: 60, items: { $ref: "#/components/schemas/PartnerField" } }
+        reads: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/PartnerRead" } }
+        answers: { type: array, maxItems: 100, items: { $ref: "#/components/schemas/PartnerAnswer" }, description: Any other code is unknown and gives an alert }
+    PartnerSettlement:
+      type: string
+      enum: [with_partner, with_us, net, each]
+      x-enum-varnames: [SettleWithPartner, SettleWithUs, SettleNet, SettleEach]
+      description: "with_partner: we load money there first; with_us: the partner loads money here first; net: one sum at set times; each: every payment alone"
+    PartnerAccountName:
+      type: string
+      enum: [clearing_out, clearing_in, with_partner, partner_deposit, bank, fee_income, commission_income, commission_cost, partner_to_pay, tax_to_pay, differences]
+      x-enum-varnames: [AccountClearingOut, AccountClearingIn, AccountWithPartner, AccountPartnerDeposit, AccountBank, AccountFeeIncome, AccountCommissionIncome, AccountCommissionCost, AccountPartnerToPay, AccountTaxToPay, AccountDifferences]
+    PartnerMoney:
+      type: object
+      required: [currency, out, in, largest_open, settle_at, accounts]
+      properties:
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        out: { $ref: "#/components/schemas/PartnerSettlement" }
+        in: { $ref: "#/components/schemas/PartnerSettlement" }
+        largest_open: { $ref: "#/components/schemas/Amount" }
+        settle_at: { type: array, maxItems: 12, items: { $ref: "#/components/schemas/ClockTime" } }
+        warn_at: { $ref: "#/components/schemas/Amount" }
+        load_at: { $ref: "#/components/schemas/Amount" }
+        stop_at: { $ref: "#/components/schemas/Amount" }
+        accounts:
+          type: array
+          maxItems: 11
+          items:
+            type: object
+            required: [name, account_id]
+            properties:
+              name: { $ref: "#/components/schemas/PartnerAccountName" }
+              account_id: { type: string, format: uuid }
+    ClockTime: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
+    PartnerLimits:
+      type: object
+      required: [least, most, client_day, partner_day, from, until, stop_after]
+      properties:
+        least: { $ref: "#/components/schemas/Amount" }
+        most: { $ref: "#/components/schemas/Amount" }
+        client_day: { $ref: "#/components/schemas/Amount" }
+        partner_day: { $ref: "#/components/schemas/Amount" }
+        from: { $ref: "#/components/schemas/ClockTime" }
+        until: { $ref: "#/components/schemas/ClockTime" }
+        last_time: { $ref: "#/components/schemas/ClockTime" }
+        stop_after: { type: integer, minimum: 1, maximum: 1000, description: Failures in a row }
+    PartnerFeeStep:
+      type: object
+      required: [until, client, partner]
+      properties:
+        until: { $ref: "#/components/schemas/Amount" }
+        client: { $ref: "#/components/schemas/Amount" }
+        partner: { $ref: "#/components/schemas/Amount" }
+    PartnerFees:
+      type: object
+      required: [steps, payer, if_failed, tax_percent, commission_percent, commission_kept]
+      properties:
+        steps: { type: array, maxItems: 30, items: { $ref: "#/components/schemas/PartnerFeeStep" }, description: By the amount of the payment; the last step counts for all above }
+        payer: { type: string, enum: [sender, receiver, shared], x-enum-varnames: [PayerSender, PayerReceiver, PayerShared] }
+        if_failed: { type: string, enum: [give_back, keep], x-enum-varnames: [FeeGiveBack, FeeKeep] }
+        tax_percent: { type: string, pattern: "^[0-9]{1,2}([.][0-9]{1,4})?$", description: On our part of the fee }
+        commission_percent: { type: string, pattern: "^[0-9]{1,2}([.][0-9]{1,4})?$", description: What the biller leaves to us }
+        commission_kept: { type: boolean, description: Kept at the settlement; else the biller pays it apart }
+    PartnerBills:
+      type: object
+      required: [arrives, number_name, number_least, number_most, number_signs, check_digit, amount, late, again_hours, proof]
+      properties:
+        arrives: { type: string, enum: [live, file, none], x-enum-varnames: [BillsLive, BillsFile, BillsNone], description: "none: only a customer number and an amount" }
+        number_name: { type: string, minLength: 1, maxLength: 40, example: Meter number }
+        number_least: { type: integer, minimum: 1, maximum: 40 }
+        number_most: { type: integer, minimum: 1, maximum: 40 }
+        number_signs: { $ref: "#/components/schemas/NumberSigns" }
+        check_digit: { $ref: "#/components/schemas/BankCheckDigit" }
+        amount: { type: string, enum: [exact, part, more, any], x-enum-varnames: [BillExact, BillPart, BillMore, BillAny] }
+        least: { $ref: "#/components/schemas/Amount" }
+        most: { $ref: "#/components/schemas/Amount" }
+        late: { type: string, enum: [accept, charge, refuse], x-enum-varnames: [LateAccept, LateCharge, LateRefuse] }
+        late_charge: { $ref: "#/components/schemas/Amount" }
+        again_hours: { type: integer, minimum: 0, maximum: 720, description: Warn when the same amount is paid again within this time }
+        proof: { type: string, enum: [reference, token], x-enum-varnames: [ProofReference, ProofToken] }
+    NumberSigns: { type: string, enum: [digits, letters_and_digits], x-enum-varnames: [SignsDigits, SignsBoth] }
+    BankCheckDigit: { type: string, enum: [none, luhn, mod97], x-enum-varnames: [BankCheckNone, BankCheckLuhn, BankCheckMod97] }
+    PartnerAccess:
+      type: object
+      required: [may, requests_a_minute]
+      properties:
+        may: { type: array, maxItems: 4, items: { type: string, enum: [name_check, send, status, balance], x-enum-varnames: [MayNameCheck, MaySend, MayStatus, MayBalance] } }
+        requests_a_minute: { type: integer, minimum: 1, maximum: 10000 }
+    PartnerSettings:
+      type: object
+      required: [connection, services, money, limits, fees, access]
+      properties:
+        connection: { $ref: "#/components/schemas/PartnerConnection" }
+        services: { type: array, maxItems: 10, items: { $ref: "#/components/schemas/PartnerService" } }
+        money: { $ref: "#/components/schemas/PartnerMoney" }
+        limits: { $ref: "#/components/schemas/PartnerLimits" }
+        fees: { $ref: "#/components/schemas/PartnerFees" }
+        bills: { $ref: "#/components/schemas/PartnerBills" }
+        access: { $ref: "#/components/schemas/PartnerAccess" }
+    Partner:
+      type: object
+      required: [id, version, code, name, type, country, contact_technical, contact_money, state]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        code: { type: string }
+        name: { type: string }
+        type: { $ref: "#/components/schemas/PartnerType" }
+        country: { type: string }
+        contact_technical: { type: string }
+        contact_money: { type: string }
+        contract_from: { $ref: "#/components/schemas/Day" }
+        contract_until: { $ref: "#/components/schemas/Day" }
+        state: { $ref: "#/components/schemas/PartnerState" }
+        direction: { $ref: "#/components/schemas/PartnerDirection" }
+        currency: { type: string }
+        connection: { $ref: "#/components/schemas/PartnerConnectionType" }
+        out: { $ref: "#/components/schemas/PartnerSettlement" }
+        in: { $ref: "#/components/schemas/PartnerSettlement" }
+        settings: { type: integer, description: The version of the settings that counts now }
+        waits: { $ref: "#/components/schemas/Waits" }
+    PartnerList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Partner" } }
+    PartnerVersion:
+      type: object
+      required: [number, starts_at, note, made_at, now]
+      properties:
+        number: { type: integer }
+        starts_at: { type: string, format: date-time }
+        note: { type: string }
+        made_at: { type: string, format: date-time }
+        now: { type: boolean }
+    PartnerFull:
+      type: object
+      required: [partner, versions, missing]
+      properties:
+        partner: { $ref: "#/components/schemas/Partner" }
+        settings: { $ref: "#/components/schemas/PartnerSettings" }
+        settings_number: { type: integer }
+        versions: { type: array, items: { $ref: "#/components/schemas/PartnerVersion" } }
+        missing: { type: array, items: { type: string, enum: [contract, settings, address, services, accounts, codes], x-enum-varnames: [MissContract, MissSettings, MissAddress, MissServices, MissAccounts, MissCodes] }, description: What must still be filled in before tests can begin }
+    PartnerInput:
+      type: object
+      required: [version, code, name, type, country, contact_technical, contact_money]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        code: { type: string, pattern: "^[A-Z0-9]{2,12}$" }
+        name: { type: string, maxLength: 100 }
+        type: { $ref: "#/components/schemas/PartnerType" }
+        country: { type: string, pattern: "^[A-Z]{2}$" }
+        contact_technical: { type: string, maxLength: 200 }
+        contact_money: { type: string, maxLength: 200 }
+        contract_from: { $ref: "#/components/schemas/Day" }
+        contract_until: { $ref: "#/components/schemas/Day" }
+    PartnerSettingsInput:
+      type: object
+      required: [number, note, settings]
+      properties:
+        number: { type: integer, minimum: 0, description: The newest version that was read }
+        starts_at: { type: string, format: date-time, description: At once when it is missing }
+        note: { type: string, maxLength: 300, description: What changes and why }
+        settings: { $ref: "#/components/schemas/PartnerSettings" }
+    BankKind: { type: string, enum: [bank, wallet, microfinance], x-enum-varnames: [KindBank, KindWallet, KindMicrofinance] }
+    Bank:
+      type: object
+      required: [id, version, name, short_name, kind, code, country, number_least, number_most, number_signs, check_digit, alias, active]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string }
+        short_name: { type: string }
+        kind: { $ref: "#/components/schemas/BankKind" }
+        code: { type: string }
+        country: { type: string }
+        number_least: { type: integer }
+        number_most: { type: integer }
+        number_signs: { $ref: "#/components/schemas/NumberSigns" }
+        check_digit: { $ref: "#/components/schemas/BankCheckDigit" }
+        alias: { type: boolean }
+        partner: { $ref: "#/components/schemas/Named" }
+        active: { type: boolean }
+        waits: { $ref: "#/components/schemas/Waits" }
+    BankList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Bank" } }
+    BankInput:
+      type: object
+      required: [version, name, short_name, kind, code, country, number_least, number_most, number_signs, check_digit, alias, active]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, maxLength: 100 }
+        short_name: { type: string, maxLength: 30 }
+        kind: { $ref: "#/components/schemas/BankKind" }
+        code: { type: string, pattern: "^[A-Z0-9]{2,20}$", description: Such as the BIC }
+        country: { type: string, pattern: "^[A-Z]{2}$" }
+        number_least: { type: integer, minimum: 1, maximum: 40 }
+        number_most: { type: integer, minimum: 1, maximum: 40 }
+        number_signs: { $ref: "#/components/schemas/NumberSigns" }
+        check_digit: { $ref: "#/components/schemas/BankCheckDigit" }
+        alias: { type: boolean, description: It finds accounts by a phone number or a name }
+        partner_id: { type: string, format: uuid, description: The only partner that reaches it }
+        active: { type: boolean }
+    PartnerChoice:
+      type: object
+      required: [service, to, first]
+      properties:
+        service: { type: string, enum: [send, bill, qr], x-enum-varnames: [ChoiceSend, ChoiceBill, ChoiceQr] }
+        to: { type: string, enum: [banks, wallets, one], x-enum-varnames: [ToBanks, ToWallets, ToOne] }
+        bank_id: { type: string, format: uuid }
+        above: { $ref: "#/components/schemas/Amount" }
+        up_to: { $ref: "#/components/schemas/Amount" }
+        first: { type: string, format: uuid }
+        second: { type: string, format: uuid }
+    PartnerChoices:
+      type: object
+      required: [version, items]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        items: { type: array, maxItems: 200, items: { $ref: "#/components/schemas/PartnerChoice" } }
+        waits: { $ref: "#/components/schemas/Waits" }

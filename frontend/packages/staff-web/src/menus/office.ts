@@ -121,7 +121,7 @@ export const office: Workspace[] = [
       { name: 'All', path: '/administration/all-organization', sees: ['organisation.fund.view', 'organisation.payment_type.view', 'organisation.holiday.view', 'access.setting.view', 'imports.file.view'] },
     ] },
     { name: 'Partners', icon: Plug, pages: [
-      { name: 'Integrations', path: '/administration/integrations', waits: later },
+      { name: 'Integrations', path: '/administration/integrations', sees: ['partners.partner.view', 'partners.bank.view'] },
       { name: 'Menu builder', path: '/administration/menu-builder', waits: later },
       { name: 'Message texts', path: '/administration/message-texts', sees: ['messages.rule.view'] },
       { name: 'Account numbers', path: '/administration/account-numbers', sees: ['numbers.format.view'] },

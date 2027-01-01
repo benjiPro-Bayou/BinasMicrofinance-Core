@@ -8529,6 +8529,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/partners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Partners for payments */
+        get: operations["listPartners"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partners/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A partner with its settings */
+        get: operations["getPartner"];
+        /** Write a partner down or change who it is */
+        put: operations["savePartner"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partners/{id}/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give a partner new settings from a time on
+         * @description Also to go back to an older version: send its content again. Payments on
+         *     the way finish with the settings with which they began.
+         */
+        post: operations["savePartnerSettings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/banks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Banks and wallets that clients can pay to */
+        get: operations["listBanks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/banks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add a bank or wallet or change it */
+        put: operations["saveBank"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner-choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which partner is used for what */
+        get: operations["getPartnerChoices"];
+        /** Change which partner is used for what */
+        put: operations["savePartnerChoices"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -17219,6 +17327,315 @@ export interface components {
             items: components["schemas"]["PossibleDebtSum"][];
             total: string;
             before?: string;
+        };
+        /** @enum {string} */
+        PartnerType: "bank" | "national_switch" | "payment_gateway" | "mobile_money" | "biller" | "card" | "money_transfer" | "government" | "other";
+        /**
+         * @description set_up: written down, and no payment goes through it
+         * @enum {string}
+         */
+        PartnerState: "set_up";
+        /** @enum {string} */
+        PartnerServiceName: "name_check" | "send" | "receive" | "status" | "reverse" | "ask_payment" | "balance" | "statement" | "bill" | "qr";
+        /**
+         * @description Seen from the account of our client. debit: money can only leave it; none: no money moves
+         * @enum {string}
+         */
+        PartnerDirection: "debit" | "credit" | "both" | "none";
+        /**
+         * @description simulator: a partner that we play ourselves. The live system refuses it
+         * @enum {string}
+         */
+        PartnerConnectionType: "json" | "xml" | "iso20022" | "iso8583" | "files" | "simulator";
+        /** @enum {string} */
+        PartnerSignIn: "none" | "key" | "password" | "oauth2" | "certificate";
+        PartnerConnection: {
+            type: components["schemas"]["PartnerConnectionType"];
+            /** @enum {string} */
+            joined: "direct" | "sponsor";
+            /** @description The bank through which we take part */
+            sponsor?: string;
+            test_address: string;
+            live_address: string;
+            sign_in: components["schemas"]["PartnerSignIn"];
+            /** @description The header for the key, Authorization when it is empty */
+            key_header?: string;
+            /** @description Where OAuth 2 gives its tokens */
+            token_path?: string;
+            /** @description The public key of the server for files */
+            host_key?: string;
+            wait_seconds: number;
+            /** @description How often a question is asked that moves no money */
+            check_tries: number;
+            /** @description Networks from which the partner may ask us */
+            allowed_addresses: string[];
+            /** @description We sign what we send with a key that both know */
+            signed: boolean;
+        };
+        PartnerField: {
+            ours?: components["schemas"]["PartnerOurField"];
+            /** @description The same value in every message */
+            fixed?: string;
+            /** @description Where it stands at the partner, such as payment.amount, CdtTrfTxInf/Amt/@Ccy, or the number of a field */
+            theirs: string;
+            change?: components["schemas"]["PartnerFieldChange"];
+            /** @description Longer texts are cut */
+            length?: number;
+        };
+        /** @enum {string} */
+        PartnerOurField: "reference" | "first_reference" | "partner_reference" | "amount" | "currency" | "fee" | "from_number" | "from_name" | "to_number" | "to_name" | "to_alias" | "to_bank" | "note" | "time" | "date" | "service" | "bill_number" | "bill_reference" | "extra";
+        /**
+         * @description no_point: 12.50 becomes 1250
+         * @enum {string}
+         */
+        PartnerFieldChange: "none" | "decimals" | "no_point" | "upper" | "digits" | "date_compact" | "time_compact";
+        PartnerRead: {
+            /** @enum {string} */
+            what: "code" | "partner_reference" | "name" | "amount" | "due_on" | "balance" | "token" | "text";
+            theirs: string;
+        };
+        PartnerAnswer: {
+            theirs: string;
+            /** @enum {string} */
+            result: "paid" | "failed" | "unknown";
+            /** @description What the client sees */
+            why?: string;
+        };
+        PartnerService: {
+            service: components["schemas"]["PartnerServiceName"];
+            on: boolean;
+            direction: components["schemas"]["PartnerDirection"];
+            channels: components["schemas"]["PayChannel"][];
+            /** @description GET or POST; the kind of message for the card form */
+            method: string;
+            /** @description Added to the address; {reference} and other fields of ours can stand in it */
+            path: string;
+            fields: components["schemas"]["PartnerField"][];
+            reads: components["schemas"]["PartnerRead"][];
+            /** @description Any other code is unknown and gives an alert */
+            answers: components["schemas"]["PartnerAnswer"][];
+        };
+        /**
+         * @description with_partner: we load money there first; with_us: the partner loads money here first; net: one sum at set times; each: every payment alone
+         * @enum {string}
+         */
+        PartnerSettlement: "with_partner" | "with_us" | "net" | "each";
+        /** @enum {string} */
+        PartnerAccountName: "clearing_out" | "clearing_in" | "with_partner" | "partner_deposit" | "bank" | "fee_income" | "commission_income" | "commission_cost" | "partner_to_pay" | "tax_to_pay" | "differences";
+        PartnerMoney: {
+            currency: string;
+            out: components["schemas"]["PartnerSettlement"];
+            in: components["schemas"]["PartnerSettlement"];
+            largest_open: components["schemas"]["Amount"];
+            settle_at: components["schemas"]["ClockTime"][];
+            warn_at?: components["schemas"]["Amount"];
+            load_at?: components["schemas"]["Amount"];
+            stop_at?: components["schemas"]["Amount"];
+            accounts: {
+                name: components["schemas"]["PartnerAccountName"];
+                /** Format: uuid */
+                account_id: string;
+            }[];
+        };
+        ClockTime: string;
+        PartnerLimits: {
+            least: components["schemas"]["Amount"];
+            most: components["schemas"]["Amount"];
+            client_day: components["schemas"]["Amount"];
+            partner_day: components["schemas"]["Amount"];
+            from: components["schemas"]["ClockTime"];
+            until: components["schemas"]["ClockTime"];
+            last_time?: components["schemas"]["ClockTime"];
+            /** @description Failures in a row */
+            stop_after: number;
+        };
+        PartnerFeeStep: {
+            until: components["schemas"]["Amount"];
+            client: components["schemas"]["Amount"];
+            partner: components["schemas"]["Amount"];
+        };
+        PartnerFees: {
+            /** @description By the amount of the payment; the last step counts for all above */
+            steps: components["schemas"]["PartnerFeeStep"][];
+            /** @enum {string} */
+            payer: "sender" | "receiver" | "shared";
+            /** @enum {string} */
+            if_failed: "give_back" | "keep";
+            /** @description On our part of the fee */
+            tax_percent: string;
+            /** @description What the biller leaves to us */
+            commission_percent: string;
+            /** @description Kept at the settlement; else the biller pays it apart */
+            commission_kept: boolean;
+        };
+        PartnerBills: {
+            /**
+             * @description none: only a customer number and an amount
+             * @enum {string}
+             */
+            arrives: "live" | "file" | "none";
+            /** @example Meter number */
+            number_name: string;
+            number_least: number;
+            number_most: number;
+            number_signs: components["schemas"]["NumberSigns"];
+            check_digit: components["schemas"]["BankCheckDigit"];
+            /** @enum {string} */
+            amount: "exact" | "part" | "more" | "any";
+            least?: components["schemas"]["Amount"];
+            most?: components["schemas"]["Amount"];
+            /** @enum {string} */
+            late: "accept" | "charge" | "refuse";
+            late_charge?: components["schemas"]["Amount"];
+            /** @description Warn when the same amount is paid again within this time */
+            again_hours: number;
+            /** @enum {string} */
+            proof: "reference" | "token";
+        };
+        /** @enum {string} */
+        NumberSigns: "digits" | "letters_and_digits";
+        /** @enum {string} */
+        BankCheckDigit: "none" | "luhn" | "mod97";
+        PartnerAccess: {
+            may: ("name_check" | "send" | "status" | "balance")[];
+            requests_a_minute: number;
+        };
+        PartnerSettings: {
+            connection: components["schemas"]["PartnerConnection"];
+            services: components["schemas"]["PartnerService"][];
+            money: components["schemas"]["PartnerMoney"];
+            limits: components["schemas"]["PartnerLimits"];
+            fees: components["schemas"]["PartnerFees"];
+            bills?: components["schemas"]["PartnerBills"];
+            access: components["schemas"]["PartnerAccess"];
+        };
+        Partner: {
+            /** Format: uuid */
+            id: string;
+            version: components["schemas"]["Version"];
+            code: string;
+            name: string;
+            type: components["schemas"]["PartnerType"];
+            country: string;
+            contact_technical: string;
+            contact_money: string;
+            contract_from?: components["schemas"]["Day"];
+            contract_until?: components["schemas"]["Day"];
+            state: components["schemas"]["PartnerState"];
+            direction?: components["schemas"]["PartnerDirection"];
+            currency?: string;
+            connection?: components["schemas"]["PartnerConnectionType"];
+            out?: components["schemas"]["PartnerSettlement"];
+            in?: components["schemas"]["PartnerSettlement"];
+            /** @description The version of the settings that counts now */
+            settings?: number;
+            waits?: components["schemas"]["Waits"];
+        };
+        PartnerList: {
+            items: components["schemas"]["Partner"][];
+        };
+        PartnerVersion: {
+            number: number;
+            /** Format: date-time */
+            starts_at: string;
+            note: string;
+            /** Format: date-time */
+            made_at: string;
+            now: boolean;
+        };
+        PartnerFull: {
+            partner: components["schemas"]["Partner"];
+            settings?: components["schemas"]["PartnerSettings"];
+            settings_number?: number;
+            versions: components["schemas"]["PartnerVersion"][];
+            /** @description What must still be filled in before tests can begin */
+            missing: ("contract" | "settings" | "address" | "services" | "accounts" | "codes")[];
+        };
+        PartnerInput: {
+            version: components["schemas"]["Version"];
+            code: string;
+            name: string;
+            type: components["schemas"]["PartnerType"];
+            country: string;
+            contact_technical: string;
+            contact_money: string;
+            contract_from?: components["schemas"]["Day"];
+            contract_until?: components["schemas"]["Day"];
+        };
+        PartnerSettingsInput: {
+            /** @description The newest version that was read */
+            number: number;
+            /**
+             * Format: date-time
+             * @description At once when it is missing
+             */
+            starts_at?: string;
+            /** @description What changes and why */
+            note: string;
+            settings: components["schemas"]["PartnerSettings"];
+        };
+        /** @enum {string} */
+        BankKind: "bank" | "wallet" | "microfinance";
+        Bank: {
+            /** Format: uuid */
+            id: string;
+            version: components["schemas"]["Version"];
+            name: string;
+            short_name: string;
+            kind: components["schemas"]["BankKind"];
+            code: string;
+            country: string;
+            number_least: number;
+            number_most: number;
+            number_signs: components["schemas"]["NumberSigns"];
+            check_digit: components["schemas"]["BankCheckDigit"];
+            alias: boolean;
+            partner?: components["schemas"]["Named"];
+            active: boolean;
+            waits?: components["schemas"]["Waits"];
+        };
+        BankList: {
+            items: components["schemas"]["Bank"][];
+        };
+        BankInput: {
+            version: components["schemas"]["Version"];
+            name: string;
+            short_name: string;
+            kind: components["schemas"]["BankKind"];
+            /** @description Such as the BIC */
+            code: string;
+            country: string;
+            number_least: number;
+            number_most: number;
+            number_signs: components["schemas"]["NumberSigns"];
+            check_digit: components["schemas"]["BankCheckDigit"];
+            /** @description It finds accounts by a phone number or a name */
+            alias: boolean;
+            /**
+             * Format: uuid
+             * @description The only partner that reaches it
+             */
+            partner_id?: string;
+            active: boolean;
+        };
+        PartnerChoice: {
+            /** @enum {string} */
+            service: "send" | "bill" | "qr";
+            /** @enum {string} */
+            to: "banks" | "wallets" | "one";
+            /** Format: uuid */
+            bank_id?: string;
+            above?: components["schemas"]["Amount"];
+            up_to?: components["schemas"]["Amount"];
+            /** Format: uuid */
+            first: string;
+            /** Format: uuid */
+            second?: string;
+        };
+        PartnerChoices: {
+            version: components["schemas"]["Version"];
+            items: components["schemas"]["PartnerChoice"][];
+            waits?: components["schemas"]["Waits"];
         };
     };
     responses: {
@@ -32608,6 +33025,205 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PossibleDebtEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPartners: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Partners for payments */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPartner: {
+        parameters: {
+            query?: {
+                /** @description An older version of the settings */
+                settings?: number;
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A partner with its settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    savePartner: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    savePartnerSettings: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerSettingsInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listBanks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Banks and wallets that clients can pay to */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveBank: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPartnerChoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Which partner is used for what */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerChoices"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    savePartnerChoices: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerChoices"];
             };
         };
         responses: {

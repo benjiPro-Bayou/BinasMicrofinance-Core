@@ -36,6 +36,7 @@ const pages: Record<string, [path: string, own?: boolean]> = {
   'imports.file': ['all-organization/bulk-import/files', true], 'imports.money': ['all-organization/bulk-import/files', true],
   'secrets.secret': ['secrets-vault'], 'secrets.key': ['secrets-vault'],
   'setup.step': ['setup-wizard'],
+  'partners.partner': ['integrations', true], 'partners.settings': ['integrations', true], 'partners.bank': ['integrations/banks'], 'partners.choice': ['integrations/partner-choice'],
   'numbers.format': ['account-numbers'], 'numbers.office_code': ['offices', true],
 };
 
@@ -148,6 +149,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
   if (/^(accounts|shares)\./.test(action)) return placeOfMoney(action, record ?? '', address);
   if (action.startsWith('products.') && typeof kind === 'string') return `${placeOfKind(kind)}/${fresh || !record ? 'new' : record}`;
   if (action === 'possible.debt.save' && fresh) return '/accounting/possible-debts/new';
+  if (action === 'partners.partner.save' && fresh) return '/administration/integrations/new';
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
   if (action === 'counter.payment.undo' || action === 'counter.cheque.end') return `${cash[action]}/${address?.match(/\/(?:payments|cheques)\/([^/?]+)/)?.[1] ?? record ?? ''}`;
   if (action.startsWith('remittances.')) return placeOfRemittances(action, record ?? '', address);
