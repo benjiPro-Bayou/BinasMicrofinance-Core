@@ -139,10 +139,19 @@ function placeOfCompliance(action: string, record: string, address = '') {
   return `/compliance/cases/${thing === 'alert' ? 'alerts/' : thing === 'large' ? 'large-cash/' : ''}${id}`;
 }
 
+/** Phones of clients. Everybody at a branch works with the phone of one client, and the head office with all of them. */
+function placeOfPhones(action: string, record: string, address = '') {
+  const id = (word: string) => address.match(new RegExp(`/${word}/([^/?]+)`))?.[1] ?? record;
+  if (action === 'devices.access.reset') return `/back-office/clients/${id('clients')}`;
+  if (action.startsWith('devices.registration.')) return `/back-office/clients/phones/${id('phone-registrations')}`;
+  return `/administration/client-phones${action === 'devices.phone.block' ? `/${id('client-phones')}` : ''}`;
+}
+
 /** Where the maker made a request, to correct it there. */
 export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string, client?: unknown) {
   if (action === 'clients.officer.change') return '/branch-manager/move-clients';
   if (action.startsWith('complaints.')) return `/back-office/complaints${action === 'complaints.rule.save' ? '' : `/${record}`}`;
+  if (action.startsWith('devices.')) return placeOfPhones(action, record ?? '', address);
   if (action.startsWith('deaths.')) return `/back-office/deaths/${address?.endsWith('/record') ? 'new' : record}`;
   if (/^(monitoring|authority)\./.test(action)) return placeOfCompliance(action, fresh ? 'new' : record ?? '', address);
   if (action.startsWith('recovery.')) return `/back-office/late-loans${action === 'recovery.rule.save' ? '' : `/${address?.match(/\/late-loans\/([^/?]+)/)?.[1] ?? record}`}`;

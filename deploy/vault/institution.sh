@@ -35,7 +35,7 @@ fi
 
 # The keys of the doors between the core and the other programs. A new one goes
 # in as "key" with the old one as "previous", then the old one is taken out.
-for door in core-message core-report core-partner; do
+for door in core-message core-report core-partner core-client; do
   in_vault sh -ec 'vault kv get -mount=secret "$1" > /dev/null 2>&1 ||
   head -c 32 /dev/urandom | base64 | tr -d "\n" | vault kv put -mount=secret "$1" key=- > /dev/null' sh "inside-$institution/$door"
 done

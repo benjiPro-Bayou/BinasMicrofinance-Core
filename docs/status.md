@@ -1396,3 +1396,34 @@ Limits:
 - Files are CSV with one line of headings. Signed or encrypted files (PGP) are not built.
 - Nobody is reminded that a file of the day has not come. The Billers page shows the last day.
 - While tests run, the test server of the partner must answer within the waiting time of the settings.
+
+## 3D Registered phones of clients
+
+The core knows the phone of each client, and a door for the program of the client app, which comes with 3E. Pages in the office
+portal: the tab Phones of a client, the page of one phone, and Administration, Client phones with alerts, all phones and rules.
+Decision 50 says why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A23.1 after the first sign in the phone is kept with number, model, versions and time | `TestClientJoinsWithAPhone` | What is recorded and why is told in the app (3E) |
+| A23.2 each sign in, payment and change can be followed to one phone | `TestPINOfAClient`, `TestBlockedAndChangedPhones` | Payments from the app come with 3G. The record for them is there |
+| A23.3 a new phone with password, code and PIN alone sees nothing and sends nothing | `TestNewPhoneOfAClient` | |
+| A23.4 the old phone hears of a new one and can stop it | `TestNewPhoneOfAClient` | By SMS and a question in the app. Push messages come with 3E |
+| A23.5 the lower limit holds also for several payments | `TestNewPhoneOfAClient` | |
+| A23.6 a second phone signs the first one out, and too many clients on one phone wait for a check | `TestNewPhoneOfAClient`, `TestManyClientsOnOnePhone` | |
+| A23.7, A23.8 a blocked phone is out, money still comes in, and it opens only after an identity check | `TestBlockedAndChangedPhones`, `phones.spec.ts` | |
+| A23.9 a copied number does not open the account | `TestClientJoinsWithAPhone` | |
+| A23.10 a changed system does what the settings say, with an alert | `TestBlockedAndChangedPhones`, `phones.spec.ts` | The app says it itself. The check by Google and Apple comes with 3E |
+| A23.11 staff see the last 4 signs, and a look at the whole number is in the trail | `TestClientJoinsWithAPhone`, `phones.spec.ts` | |
+| A23.12 old phones are deleted after the set time | `TestManyClientsOnOnePhone` | What the app asks of the phone is checked in 3E |
+| A23.13, A23.14 joint and company accounts never open in the app | `TestClientJoinsWithAPhone` | |
+| A10.5, A10.15 six digit PIN, locks, and a session that ends | `TestPINOfAClient` | |
+
+Limits:
+
+- There is no app yet that uses the door. The tests play the phone.
+- How many tries one internet address may make is limited by the program for clients (3E).
+- Phones of the staff for the field app come with 3L.
+- Staff compare the face with the ID by eye. No program does it.
+- Roles of an institution that runs already do not get the new rights alone. An administrator gives them in the role matrix.
+- Alerts are shown on the page and as a number there. Nobody gets an SMS about them.

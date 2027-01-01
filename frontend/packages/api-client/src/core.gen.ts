@@ -4239,6 +4239,262 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/clients/{id}/phones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Phones with which a client uses the app. The one in use comes first */
+        get: operations["listClientPhones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/app-access/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the user name and the password and the PIN of a client away. The client joins again with ID */
+        post: operations["resetClientAccess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-phones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Phones of all clients. The newest come first */
+        get: operations["listClientPhoneRegistrations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-phones/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many phones are in use and wait and were blocked */
+        get: operations["countClientPhones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-phones/rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rules for phones of clients */
+        get: operations["getPhoneRule"];
+        /** Change the rules for phones of clients */
+        put: operations["savePhoneRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-phones/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What happened with phones and needs a look. The newest come first */
+        get: operations["listPhoneAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-phones/alerts/{id}/look": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say that an alert was looked at */
+        post: operations["lookAtPhoneAlert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-phones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One phone with all its clients */
+        get: operations["getClientPhone"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-phones/{id}/number": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The whole number of a phone. The audit trail keeps who looked */
+        get: operations["getClientPhoneNumber"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-phones/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Block a phone for all its clients */
+        post: operations["blockClientPhone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-registrations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The phone of one client and what was done with it */
+        get: operations["getPhoneRegistration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-registrations/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A picture of an ID or a face. The audit trail keeps who looked */
+        get: operations["getPhoneRegistrationFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-registrations/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Block the phone of a client at once. A second person looks at it afterwards */
+        post: operations["blockPhoneRegistration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-registrations/{id}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open a blocked phone again after the client showed an ID */
+        post: operations["openPhoneRegistration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-registrations/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide about a phone that waits */
+        post: operations["decidePhoneRegistration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/complaints": {
         parameters: {
             query?: never;
@@ -12939,6 +13195,216 @@ export interface components {
             members: string[];
             note?: string;
             state: components["schemas"]["CommitteeMeetingState"];
+        };
+        /**
+         * @description A phone of a client waits for a proof or is in use or was blocked or replaced or refused
+         * @enum {string}
+         */
+        PhoneState: "started" | "waiting" | "active" | "blocked" | "removed" | "refused";
+        /**
+         * @description How a client proved a phone
+         * @enum {string}
+         */
+        PhoneProofKind: "old_phone" | "papers" | "branch";
+        /**
+         * @description Why a phone is not in use any more
+         * @enum {string}
+         */
+        PhoneEnd: "lost" | "stolen" | "sold" | "not_me" | "fraud" | "by_client" | "replaced" | "old_phone_said_no" | "not_finished" | "decided" | "reset" | "joined";
+        PhoneRegistration: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            phone_id: string;
+            /** @description The last signs of the number of the phone */
+            last4: string;
+            model: string;
+            client: components["schemas"]["Named"];
+            office: components["schemas"]["Named"];
+            /** @enum {string} */
+            kind: "join" | "new_phone";
+            state: components["schemas"]["PhoneState"];
+            proof?: components["schemas"]["PhoneProofKind"];
+            /** @description More clients use this phone than the rule allows */
+            crowded: boolean;
+            /** @description The client was asked to come to a branch */
+            visit: boolean;
+            /** Format: date-time */
+            started_at: string;
+            /** Format: date-time */
+            active_at?: string;
+            /** Format: date-time */
+            ended_at?: string;
+            /** Format: date-time */
+            last_at: string;
+            reason?: components["schemas"]["PhoneEnd"];
+            changed_system: boolean;
+            changed_app: boolean;
+            version: number;
+            waits?: components["schemas"]["Waits"];
+        };
+        PhoneRegistrationList: {
+            items: components["schemas"]["PhoneRegistration"][];
+            next?: string;
+        };
+        ClientPhones: {
+            /** @description How the client signs in. Missing when the client does not use the app */
+            access?: {
+                username: string;
+                /** Format: date-time */
+                set_at: string;
+                pin_locked: boolean;
+                pin_must_change: boolean;
+                password_locked: boolean;
+            };
+            items: components["schemas"]["PhoneRegistration"][];
+            waits?: components["schemas"]["Waits"];
+        };
+        PhoneUse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            /** @enum {string} */
+            what: "join" | "new_phone" | "sign_in" | "sign_out" | "change" | "payment" | "answer" | "forgot";
+            /** @enum {string} */
+            result: "done" | "wrong" | "locked" | "refused";
+            text?: string;
+            amount?: string;
+            currency?: string;
+        };
+        PhoneRegistrationFull: {
+            registration: components["schemas"]["PhoneRegistration"];
+            system: string;
+            system_version: string;
+            app_version: string;
+            /** Format: date-time */
+            first_at: string;
+            /** @description How many clients use this phone now */
+            clients: number;
+            lower_until?: components["schemas"]["Day"];
+            checked_by?: components["schemas"]["PhoneChecked"];
+            note?: string;
+            decided_by?: components["schemas"]["Named"];
+            files: components["schemas"]["File"][];
+            uses: components["schemas"]["PhoneUse"][];
+            /** @description Another registration of this client is probably the same phone with the app installed again */
+            perhaps_same: boolean;
+        };
+        /**
+         * @description How staff knew that it was the client
+         * @enum {string}
+         */
+        PhoneChecked: "questions" | "id_at_branch";
+        PhoneBlock: {
+            version: number;
+            /** @enum {string} */
+            reason: "lost" | "stolen" | "sold" | "not_me" | "fraud";
+            checked_by: components["schemas"]["PhoneChecked"];
+            note?: string;
+        };
+        PhoneOpen: {
+            version: number;
+            /** @description Pictures of the ID and of the client */
+            files: string[];
+            note?: string;
+        };
+        PhoneDecision: {
+            version: number;
+            /** @enum {string} */
+            decision: "allow" | "refuse" | "visit";
+            /** @description Pictures of the ID and of the client. Needed when the client sent none */
+            files?: string[];
+            note: string;
+        };
+        ClientAccessReset: {
+            /** @description Why */
+            note: string;
+        };
+        PhoneBlockAll: {
+            /** @enum {string} */
+            reason: "lost" | "stolen" | "sold" | "not_me" | "fraud";
+            note: string;
+        };
+        PhoneNumbers: {
+            active: number;
+            new_this_week: number;
+            waiting: number;
+            blocked: number;
+            alerts: number;
+        };
+        PhoneFull: {
+            /** Format: uuid */
+            id: string;
+            last4: string;
+            model: string;
+            system: string;
+            system_version: string;
+            app_version: string;
+            /** Format: date-time */
+            first_at: string;
+            /** Format: date-time */
+            last_at: string;
+            changed_system: boolean;
+            changed_app: boolean;
+            /** @description What was known of this phone was deleted after the set time */
+            erased: boolean;
+            /** @description So many clients the rule allows on one phone */
+            most: number;
+            items: components["schemas"]["PhoneRegistration"][];
+            waits?: components["schemas"]["Waits"];
+        };
+        PhoneWholeNumber: {
+            number: string;
+        };
+        PhoneAlert: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "many_clients" | "changed_system" | "changed_app" | "stopped_by_client" | "pin_locked";
+            /** Format: uuid */
+            phone_id: string;
+            /** Format: uuid */
+            registration_id?: string;
+            last4: string;
+            model: string;
+            clients: number;
+            client?: components["schemas"]["Named"];
+            /** @enum {string} */
+            happened: "waits" | "refused" | "lower_limit" | "nothing" | "locked";
+            /** Format: date-time */
+            at: string;
+            looked: boolean;
+            looked_by?: components["schemas"]["Named"];
+            note?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        PhoneAlertList: {
+            items: components["schemas"]["PhoneAlert"][];
+            next?: string;
+        };
+        PhoneAlertLook: {
+            /** @description What was found */
+            note: string;
+        };
+        PhoneRule: {
+            version: number;
+            /** @description So many clients can use one phone */
+            clients: number;
+            /** @description A new phone is proved only at a branch */
+            branch_only: boolean;
+            /** @description Most that leaves in one day from a new phone */
+            day_most: string;
+            /** @description The currency of the institution. It is told and cannot be set here */
+            currency?: string;
+            lower_days: number;
+            /** @enum {string} */
+            changed_system: "refuse" | "lower" | "alert";
+            /** @enum {string} */
+            changed_app: "refuse" | "alert";
+            oldest_app: string;
+            /** @description After so many months a phone that is not used is deleted */
+            keep_months: number;
         };
         /** @enum {string} */
         ComplaintAbout: "payment" | "loan" | "fee" | "account" | "person" | "other";
@@ -26531,6 +26997,443 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["LateDecisionInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listClientPhones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Phones with which a client uses the app. The one in use comes first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientPhones"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    resetClientAccess: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientAccessReset"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listClientPhoneRegistrations: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description In which state */
+                state?: components["schemas"]["PhoneState"];
+                /** @description Of an office and those below it */
+                office?: string;
+                /** @description The name of the client or the last signs of the number of the phone */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Phones of all clients. The newest come first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneRegistrationList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    countClientPhones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How many phones are in use and wait and were blocked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneNumbers"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPhoneRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The rules for phones of clients */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneRule"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    savePhoneRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneRule"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPhoneAlerts: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description Those that somebody looked at already */
+                looked?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What happened with phones and needs a look. The newest come first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneAlertList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    lookAtPhoneAlert: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneAlertLook"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientPhone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One phone with all its clients */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientPhoneNumber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The whole number of a phone. The audit trail keeps who looked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneWholeNumber"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    blockClientPhone: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneBlockAll"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPhoneRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The phone of one client and what was done with it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneRegistrationFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPhoneRegistrationFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The content of the file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    blockPhoneRegistration: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneBlock"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    openPhoneRegistration: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneOpen"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    decidePhoneRegistration: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneDecision"];
             };
         };
         responses: {

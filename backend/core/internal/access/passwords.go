@@ -30,26 +30,32 @@ const (
 	hashLength = 32
 )
 
+const ofPassword = "access.password"
+
 // hashing keeps the number of slow calculations at a time small, so that many
 // tries at once do not fill the memory of the server.
 type hashing chan struct{}
 
-func (h hashing) slow(ctx context.Context, keys *personal.Keys, password string, salt []byte) ([]byte, error) {
+func (h hashing) slow(ctx context.Context, keys *personal.Keys, what, password string, salt []byte) ([]byte, error) {
 	select {
 	case h <- struct{}{}:
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
 	defer func() { <-h }()
-	return argon2.IDKey(keys.SearchValue("access.password", password), salt, hashRounds, hashMemory, 1, hashLength), nil
+	return argon2.IDKey(keys.SearchValue(what, password), salt, hashRounds, hashMemory, 1, hashLength), nil
 }
 
 func (h hashing) make(ctx context.Context, keys *personal.Keys, password string) (string, error) {
+	return h.makeFor(ctx, keys, ofPassword, password)
+}
+
+func (h hashing) makeFor(ctx context.Context, keys *personal.Keys, what, password string) (string, error) {
 	salt := make([]byte, saltLength)
 	if _, err := rand.Read(salt); err != nil {
 		return "", err
 	}
-	sum, err := h.slow(ctx, keys, password, salt)
+	sum, err := h.slow(ctx, keys, what, password, salt)
 	if err != nil {
 		return "", err
 	}
@@ -60,6 +66,10 @@ func (h hashing) make(ctx context.Context, keys *personal.Keys, password string)
 // fits also calculates when there is no saved password, so that the time of
 // the answer does not tell whether a user name exists.
 func (h hashing) fits(ctx context.Context, keys *personal.Keys, password, saved string) (bool, error) {
+	return h.fitsFor(ctx, keys, ofPassword, password, saved)
+}
+
+func (h hashing) fitsFor(ctx context.Context, keys *personal.Keys, what, password, saved string) (bool, error) {
 	salt, want := make([]byte, saltLength), []byte(nil)
 	if saved != "" {
 		parts := strings.Split(saved, "$")
@@ -73,7 +83,7 @@ func (h hashing) fits(ctx context.Context, keys *personal.Keys, password, saved 
 			return false, err
 		}
 	}
-	got, err := h.slow(ctx, keys, password, salt)
+	got, err := h.slow(ctx, keys, what, password, salt)
 	return err == nil && len(want) == hashLength && subtle.ConstantTimeCompare(got, want) == 1, err
 }
 
@@ -139,4 +149,20 @@ func checkPassword(rules coreapi.PasswordRules, password string, names ...string
 		}
 	}
 	return nil
+}
+
+// Slow gives the slow form of a secret of somebody who is no user, such as the
+// PIN of a client. What it is for goes in, so that one never fits as another.
+func (m *Module) Slow(ctx context.Context, keys *personal.Keys, what, secret string) (string, error) {
+	return m.hashing.makeFor(ctx, keys, what, secret)
+}
+
+// Fits compares a secret with its slow form. It takes as long without one.
+func (m *Module) Fits(ctx context.Context, keys *personal.Keys, what, secret, saved string) (bool, error) {
+	return m.hashing.fitsFor(ctx, keys, what, secret, saved)
+}
+
+// PasswordOfClient checks the password that a client chooses.
+func PasswordOfClient(password string, names ...string) error {
+	return checkPassword(coreapi.PasswordRules{Shortest: 8}, password, names...)
 }

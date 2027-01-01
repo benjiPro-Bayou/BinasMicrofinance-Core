@@ -24,6 +24,7 @@ import (
 	"binascore.local/backend/core/internal/complaints"
 	"binascore.local/backend/core/internal/counter"
 	"binascore.local/backend/core/internal/deaths"
+	"binascore.local/backend/core/internal/devices"
 	"binascore.local/backend/core/internal/files"
 	"binascore.local/backend/core/internal/groups"
 	"binascore.local/backend/core/internal/imports"
@@ -91,6 +92,7 @@ type App struct {
 	recovery     recovery.Module
 	collections  collections.Module
 	deaths       deaths.Module
+	devices      devices.Module
 	monitoring   monitoring.Module
 	authority    authority.Module
 	catalogue    *action.Catalogue
@@ -102,7 +104,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -113,7 +115,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		return nil, err
 	}
 	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}, message: inside.NewOther(cfg.Message, inside.CoreMessage())}
-	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), complaints.Messages(), recovery.Messages(), remittances.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages(), monitoring.Messages(), authority.Messages(), payments.Messages())
+	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), complaints.Messages(), recovery.Messages(), remittances.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages(), monitoring.Messages(), authority.Messages(), payments.Messages(), devices.Messages())
 	if err != nil {
 		return nil, err
 	}
@@ -165,6 +167,8 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.counter.Join(&a.accounts, &a.loans)
 	a.payments = payments.Module{Accounts: &a.accounts, Counter: &a.counter, Partner: inside.NewOther(cfg.Partner, inside.CorePartner()), Place: secrets.Places, TellClient: a.tellClient, TellStaff: a.access.TellAt}
 	a.payments.Join()
+	a.devices = devices.Module{Access: a.access, Messages: a.messages, Files: a.files, Tell: a.tellClient, Those: a.access.TellAt}
+	a.devices.Join(&a.clients, &a.accounts)
 	collateral.Join(&a.clients)
 	possible.Join(&a.clients)
 	surveys.Join(&a.clients)
@@ -185,6 +189,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	doors := http.NewServeMux()
 	doors.Handle("/inside/", a.door(inside.CoreMessage()))
 	doors.Handle("/inside/{institution}/asking/", partner)
+	doors.Handle("/inside/{institution}/phones/", a.clientDoor(inside.CoreClient()))
 	a.inside = doors
 	notReadable := func(w http.ResponseWriter, r *http.Request, err error) {
 		var header *coreapi.RequiredHeaderError

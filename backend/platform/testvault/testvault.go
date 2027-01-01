@@ -57,7 +57,7 @@ func For(t testing.TB, program, institution, database string) Vault {
 	}
 	Call(t, "POST", "transit/keys/"+v.DataKey, map[string]string{"type": "aes256-gcm96"})
 	Call(t, "POST", "transit/keys/"+v.AuditKey, map[string]string{"type": "ed25519"})
-	for _, door := range []string{"core-message", "core-report", "core-partner"} {
+	for _, door := range []string{"core-message", "core-report", "core-partner", "core-client"} {
 		Call(t, "POST", "secret/data/inside-"+institution+"/"+door, map[string]any{"data": map[string]string{"key": InsideKey}})
 	}
 	if database != "" {

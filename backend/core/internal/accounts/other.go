@@ -129,6 +129,17 @@ func Savings(ctx context.Context, q database.Querier, client uuid.UUID) ([]Brief
 	return briefs(ctx, q, list)
 }
 
+// Alone gives the savings accounts that only this client owns. What belongs to
+// somebody else as well stays out, from the moment the other owner is there.
+func Alone(ctx context.Context, q database.Querier, client uuid.UUID) ([]Brief, error) {
+	list, err := read(ctx, q, `WHERE a.client_id = $1 AND a.kind = 'savings' AND a.status = 'active'
+		AND NOT EXISTS (SELECT FROM accounts.person p WHERE p.account_id = a.id AND p.role = 'owner' AND p.until_on IS NULL) ORDER BY a.id LIMIT 100`, client)
+	if err != nil {
+		return nil, err
+	}
+	return briefs(ctx, q, list)
+}
+
 // SavingsOf gives the savings accounts of some clients that are in use.
 func SavingsOf(ctx context.Context, q database.Querier, who []uuid.UUID, currency string) ([]Brief, error) {
 	list, err := read(ctx, q, `WHERE a.client_id = ANY($1) AND a.kind = 'savings' AND a.status = 'active' AND a.currency = $2 ORDER BY a.id LIMIT 5000`, who, currency)

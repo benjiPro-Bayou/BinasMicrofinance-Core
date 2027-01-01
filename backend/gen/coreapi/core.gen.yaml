@@ -4744,6 +4744,277 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/phones:
+    get:
+      operationId: listClientPhones
+      summary: Phones with which a client uses the app. The one in use comes first
+      x-action: devices.registration.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: Phones with which a client uses the app. The one in use comes first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientPhones" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/app-access/reset:
+    post:
+      operationId: resetClientAccess
+      summary: Take the user name and the password and the PIN of a client away. The client joins again with ID
+      x-action: devices.access.reset
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientAccessReset" }
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-phones:
+    get:
+      operationId: listClientPhoneRegistrations
+      summary: Phones of all clients. The newest come first
+      x-action: devices.phone.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: state, in: query, description: In which state, schema: { $ref: "#/components/schemas/PhoneState" } }
+        - { name: office, in: query, description: Of an office and those below it, schema: { type: string, format: uuid } }
+        - { name: search, in: query, description: The name of the client or the last signs of the number of the phone, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: Phones of all clients. The newest come first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PhoneRegistrationList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-phones/numbers:
+    get:
+      operationId: countClientPhones
+      summary: How many phones are in use and wait and were blocked
+      x-action: devices.phone.view
+      responses:
+        "200":
+          description: How many phones are in use and wait and were blocked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PhoneNumbers" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-phones/rule:
+    get:
+      operationId: getPhoneRule
+      summary: The rules for phones of clients
+      x-action: devices.rule.view
+      responses:
+        "200":
+          description: The rules for phones of clients
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PhoneRule" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: savePhoneRule
+      summary: Change the rules for phones of clients
+      x-action: devices.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PhoneRule" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-phones/alerts:
+    get:
+      operationId: listPhoneAlerts
+      summary: What happened with phones and needs a look. The newest come first
+      x-action: devices.phone.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: looked, in: query, description: Those that somebody looked at already, schema: { type: boolean, default: false } }
+      responses:
+        "200":
+          description: What happened with phones and needs a look. The newest come first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PhoneAlertList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-phones/alerts/{id}/look:
+    post:
+      operationId: lookAtPhoneAlert
+      summary: Say that an alert was looked at
+      x-action: devices.alert.look
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PhoneAlertLook" }
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-phones/{id}:
+    get:
+      operationId: getClientPhone
+      summary: One phone with all its clients
+      x-action: devices.phone.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One phone with all its clients
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PhoneFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-phones/{id}/number:
+    get:
+      operationId: getClientPhoneNumber
+      summary: The whole number of a phone. The audit trail keeps who looked
+      x-action: devices.phone.number
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The whole number of a phone. The audit trail keeps who looked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PhoneWholeNumber" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-phones/{id}/block:
+    post:
+      operationId: blockClientPhone
+      summary: Block a phone for all its clients
+      x-action: devices.phone.block
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PhoneBlockAll" }
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /phone-registrations/{id}:
+    get:
+      operationId: getPhoneRegistration
+      summary: The phone of one client and what was done with it
+      x-action: devices.registration.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The phone of one client and what was done with it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PhoneRegistrationFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /phone-registrations/{id}/files/{file}:
+    get:
+      operationId: getPhoneRegistrationFile
+      summary: A picture of an ID or a face. The audit trail keeps who looked
+      x-action: devices.registration.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichFile" }
+      responses:
+        "200":
+          description: The content of the file
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /phone-registrations/{id}/block:
+    post:
+      operationId: blockPhoneRegistration
+      summary: Block the phone of a client at once. A second person looks at it afterwards
+      x-action: devices.registration.block
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PhoneBlock" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /phone-registrations/{id}/open:
+    post:
+      operationId: openPhoneRegistration
+      summary: Open a blocked phone again after the client showed an ID
+      x-action: devices.registration.open
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PhoneOpen" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /phone-registrations/{id}/decision:
+    post:
+      operationId: decidePhoneRegistration
+      summary: Decide about a phone that waits
+      x-action: devices.registration.decide
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PhoneDecision" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /complaints:
     get:
       operationId: listComplaints
@@ -14881,6 +15152,209 @@ components:
         members: { type: array, minItems: 2, maxItems: 20, items: { type: string, format: uuid }, description: Users who may vote }
         note: { type: string, maxLength: 2000 }
         state: { $ref: "#/components/schemas/CommitteeMeetingState" }
+    PhoneState:
+      type: string
+      description: A phone of a client waits for a proof or is in use or was blocked or replaced or refused
+      enum: [started, waiting, active, blocked, removed, refused]
+      x-enum-varnames: [PhoneStarted, PhoneWaiting, PhoneActive, PhoneBlocked, PhoneRemoved, PhoneRefused]
+    PhoneProofKind:
+      type: string
+      description: How a client proved a phone
+      enum: [old_phone, papers, branch]
+      x-enum-varnames: [ProofOldPhone, ProofPapers, ProofBranch]
+    PhoneEnd:
+      type: string
+      description: Why a phone is not in use any more
+      enum: [lost, stolen, sold, not_me, fraud, by_client, replaced, old_phone_said_no, not_finished, decided, reset, joined]
+      x-enum-varnames: [EndLost, EndStolen, EndSold, EndNotMe, EndFraud, EndByClient, EndReplaced, EndOldPhoneSaidNo, EndNotFinished, EndDecided, EndReset, EndJoined]
+    PhoneRegistration:
+      type: object
+      required: [id, phone_id, last4, model, client, office, kind, state, crowded, visit, started_at, last_at, changed_system, changed_app, version]
+      properties:
+        id: { type: string, format: uuid }
+        phone_id: { type: string, format: uuid }
+        last4: { type: string, description: The last signs of the number of the phone }
+        model: { type: string }
+        client: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        kind: { type: string, enum: [join, new_phone], x-enum-varnames: [PhoneJoins, PhoneIsNew] }
+        state: { $ref: "#/components/schemas/PhoneState" }
+        proof: { $ref: "#/components/schemas/PhoneProofKind" }
+        crowded: { type: boolean, description: More clients use this phone than the rule allows }
+        visit: { type: boolean, description: The client was asked to come to a branch }
+        started_at: { type: string, format: date-time }
+        active_at: { type: string, format: date-time }
+        ended_at: { type: string, format: date-time }
+        last_at: { type: string, format: date-time }
+        reason: { $ref: "#/components/schemas/PhoneEnd" }
+        changed_system: { type: boolean }
+        changed_app: { type: boolean }
+        version: { type: integer }
+        waits: { $ref: "#/components/schemas/Waits" }
+    PhoneRegistrationList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/PhoneRegistration" } }
+        next: { type: string }
+    ClientPhones:
+      type: object
+      required: [items]
+      properties:
+        access:
+          type: object
+          required: [username, set_at, pin_locked, pin_must_change, password_locked]
+          description: How the client signs in. Missing when the client does not use the app
+          properties:
+            username: { type: string }
+            set_at: { type: string, format: date-time }
+            pin_locked: { type: boolean }
+            pin_must_change: { type: boolean }
+            password_locked: { type: boolean }
+        items: { type: array, items: { $ref: "#/components/schemas/PhoneRegistration" } }
+        waits: { $ref: "#/components/schemas/Waits" }
+    PhoneUse:
+      type: object
+      required: [id, at, what, result]
+      properties:
+        id: { type: string, format: uuid }
+        at: { type: string, format: date-time }
+        what: { type: string, enum: [join, new_phone, sign_in, sign_out, change, payment, answer, forgot], x-enum-varnames: [UseJoin, UseNewPhone, UseSignIn, UseSignOut, UseChange, UsePayment, UseAnswer, UseForgot] }
+        result: { type: string, enum: [done, wrong, locked, refused], x-enum-varnames: [UseDone, UseWrong, UseLocked, UseRefused] }
+        text: { type: string }
+        amount: { type: string }
+        currency: { type: string }
+    PhoneRegistrationFull:
+      type: object
+      required: [registration, system, system_version, app_version, first_at, clients, files, uses, perhaps_same]
+      properties:
+        registration: { $ref: "#/components/schemas/PhoneRegistration" }
+        system: { type: string }
+        system_version: { type: string }
+        app_version: { type: string }
+        first_at: { type: string, format: date-time }
+        clients: { type: integer, description: How many clients use this phone now }
+        lower_until: { $ref: "#/components/schemas/Day" }
+        checked_by: { $ref: "#/components/schemas/PhoneChecked" }
+        note: { type: string }
+        decided_by: { $ref: "#/components/schemas/Named" }
+        files: { type: array, items: { $ref: "#/components/schemas/File" } }
+        uses: { type: array, items: { $ref: "#/components/schemas/PhoneUse" } }
+        perhaps_same: { type: boolean, description: Another registration of this client is probably the same phone with the app installed again }
+    PhoneChecked:
+      type: string
+      description: How staff knew that it was the client
+      enum: [questions, id_at_branch]
+      x-enum-varnames: [CheckedByQuestions, CheckedByIdAtBranch]
+    PhoneBlock:
+      type: object
+      required: [version, reason, checked_by]
+      properties:
+        version: { type: integer, minimum: 1 }
+        reason: { type: string, enum: [lost, stolen, sold, not_me, fraud], x-enum-varnames: [BlockLost, BlockStolen, BlockSold, BlockNotMe, BlockFraud] }
+        checked_by: { $ref: "#/components/schemas/PhoneChecked" }
+        note: { type: string, minLength: 1, maxLength: 300 }
+    PhoneOpen:
+      type: object
+      required: [version, files]
+      properties:
+        version: { type: integer, minimum: 1 }
+        files: { type: array, minItems: 2, maxItems: 4, description: Pictures of the ID and of the client, items: { type: string, format: uuid } }
+        note: { type: string, minLength: 1, maxLength: 300 }
+    PhoneDecision:
+      type: object
+      required: [version, decision, note]
+      properties:
+        version: { type: integer, minimum: 1 }
+        decision: { type: string, enum: [allow, refuse, visit], x-enum-varnames: [PhoneAllow, PhoneRefuse, PhoneVisit] }
+        files: { type: array, maxItems: 4, description: Pictures of the ID and of the client. Needed when the client sent none, items: { type: string, format: uuid } }
+        note: { type: string, minLength: 1, maxLength: 300 }
+    ClientAccessReset:
+      type: object
+      required: [note]
+      properties:
+        note: { type: string, minLength: 1, maxLength: 300, description: Why }
+    PhoneBlockAll:
+      type: object
+      required: [reason, note]
+      properties:
+        reason: { type: string, enum: [lost, stolen, sold, not_me, fraud], x-enum-varnames: [BlockAllLost, BlockAllStolen, BlockAllSold, BlockAllNotMe, BlockAllFraud] }
+        note: { type: string, minLength: 1, maxLength: 300 }
+    PhoneNumbers:
+      type: object
+      required: [active, new_this_week, waiting, blocked, alerts]
+      properties:
+        active: { type: integer }
+        new_this_week: { type: integer }
+        waiting: { type: integer }
+        blocked: { type: integer }
+        alerts: { type: integer }
+    PhoneFull:
+      type: object
+      required: [id, last4, model, system, system_version, app_version, first_at, last_at, changed_system, changed_app, erased, most, items]
+      properties:
+        id: { type: string, format: uuid }
+        last4: { type: string }
+        model: { type: string }
+        system: { type: string }
+        system_version: { type: string }
+        app_version: { type: string }
+        first_at: { type: string, format: date-time }
+        last_at: { type: string, format: date-time }
+        changed_system: { type: boolean }
+        changed_app: { type: boolean }
+        erased: { type: boolean, description: What was known of this phone was deleted after the set time }
+        most: { type: integer, description: So many clients the rule allows on one phone }
+        items: { type: array, items: { $ref: "#/components/schemas/PhoneRegistration" } }
+        waits: { $ref: "#/components/schemas/Waits" }
+    PhoneWholeNumber:
+      type: object
+      required: [number]
+      properties:
+        number: { type: string }
+    PhoneAlert:
+      type: object
+      required: [id, kind, phone_id, last4, model, clients, happened, at, looked]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [many_clients, changed_system, changed_app, stopped_by_client, pin_locked], x-enum-varnames: [AlertManyClients, AlertChangedSystem, AlertChangedApp, AlertStoppedByClient, AlertPinLocked] }
+        phone_id: { type: string, format: uuid }
+        registration_id: { type: string, format: uuid }
+        last4: { type: string }
+        model: { type: string }
+        clients: { type: integer }
+        client: { $ref: "#/components/schemas/Named" }
+        happened: { type: string, enum: [waits, refused, lower_limit, nothing, locked], x-enum-varnames: [HappenedWaits, HappenedRefused, HappenedLowerLimit, HappenedNothing, HappenedLocked] }
+        at: { type: string, format: date-time }
+        looked: { type: boolean }
+        looked_by: { $ref: "#/components/schemas/Named" }
+        note: { type: string }
+        waits: { $ref: "#/components/schemas/Waits" }
+    PhoneAlertList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/PhoneAlert" } }
+        next: { type: string }
+    PhoneAlertLook:
+      type: object
+      required: [note]
+      properties:
+        note: { type: string, minLength: 1, maxLength: 300, description: What was found }
+    PhoneRule:
+      type: object
+      required: [version, clients, branch_only, day_most, lower_days, changed_system, changed_app, oldest_app, keep_months]
+      properties:
+        version: { type: integer, minimum: 0 }
+        clients: { type: integer, minimum: 1, maximum: 50, description: So many clients can use one phone }
+        branch_only: { type: boolean, description: A new phone is proved only at a branch }
+        day_most: { type: string, pattern: "^[0-9]{1,13}(\\.[0-9]{1,4})?$", description: Most that leaves in one day from a new phone }
+        currency: { type: string, description: The currency of the institution. It is told and cannot be set here }
+        lower_days: { type: integer, minimum: 0, maximum: 60 }
+        changed_system: { type: string, enum: [refuse, lower, alert], x-enum-varnames: [SystemRefuse, SystemLower, SystemAlert] }
+        changed_app: { type: string, enum: [refuse, alert], x-enum-varnames: [AppRefuse, AppAlert] }
+        oldest_app: { type: string, pattern: "^[0-9]{1,4}(\\.[0-9]{1,4}){0,2}$" }
+        keep_months: { type: integer, minimum: 1, maximum: 120, description: After so many months a phone that is not used is deleted }
     ComplaintAbout:
       type: string
       enum: [payment, loan, fee, account, person, other]

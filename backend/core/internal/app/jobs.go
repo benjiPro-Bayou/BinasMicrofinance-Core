@@ -12,6 +12,7 @@ import (
 	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/authority"
 	"binascore.local/backend/core/internal/cash"
+	"binascore.local/backend/core/internal/devices"
 	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/ledger"
@@ -70,6 +71,7 @@ func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module) []jobs.J
 			{Name: "remove", Text: "Remove what is older than it must be kept", Whole: removeParts},
 			{Name: "imports", Text: "Remove the rows of old import files", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return imports.Forget(ctx, tx) }},
 			{Name: "forms", Text: "Remove saved forms that nobody went on with", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return approvals.ForgetDrafts(ctx, tx) }},
+			{Name: "phones", Text: "End what clients did not finish with a phone, and delete phones that nobody uses", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return devices.Forget(ctx, tx) }},
 			{Name: "payments", Text: "Remove old sums of payments", Whole: forgetPayments},
 			{Name: "watch", Text: "Remove files of watch lists that nobody used", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return watch.Forget(ctx, tx) }},
 		}},

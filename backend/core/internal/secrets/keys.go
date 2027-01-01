@@ -143,6 +143,7 @@ var said = map[string]string{
 	"secret/data/partner-*/* create":                  "Adds secrets of partners, and cannot read them",
 	"secret/data/partner-*/* read":                    "Reads the secrets of partners",
 	"secret/metadata/partner-*/* read, delete":        "Sees the dates of secrets and takes old ones out",
+	"secret/data/inside-*/core-client read, update":   "Changes the keys between the programs",
 	"secret/data/inside-*/core-partner read, update":  "Changes the keys between the programs",
 	"secret/data/inside-*/core-partner read":          "Reads the key between it and the core",
 	"sys/policies/acl/partner-*-app read":             "Reads this list",
