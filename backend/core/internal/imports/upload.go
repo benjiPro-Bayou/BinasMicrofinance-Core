@@ -43,11 +43,11 @@ func fileProblem(code, message string) error {
 // Upload reads a file and keeps its rows. Nothing is added yet; the
 // background work tries them next.
 func (m Module) Upload(ctx context.Context, i *program.Institution, actor change.Actor, kindName, name string, content io.Reader) (out coreapi.Import, err error) {
-	k, err := m.kind(kindName)
-	if err != nil {
+	if err := m.May(ctx, i, kindName); err != nil {
 		return out, err
 	}
-	if err := m.may(ctx, i, k); err != nil {
+	k, err := m.kind(kindName)
+	if err != nil {
 		return out, err
 	}
 	keys, err := i.Keys(ctx)
@@ -384,4 +384,13 @@ func (r *reader) told() []coreapi.ImportSum {
 		out = append(out, coreapi.ImportSum{Name: name, File: r.sums[name].String()})
 	}
 	return out
+}
+
+// May says whether the person who asks can load files of this kind.
+func (m Module) May(ctx context.Context, i *program.Institution, kindName string) error {
+	k, err := m.kind(kindName)
+	if err != nil {
+		return err
+	}
+	return m.may(ctx, i, k)
 }

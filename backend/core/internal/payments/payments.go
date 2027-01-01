@@ -7,6 +7,9 @@ package payments
 import (
 	"context"
 	"net/http"
+	"path"
+	"slices"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -15,6 +18,7 @@ import (
 	"binascore.local/backend/core/internal/accounts"
 	"binascore.local/backend/core/internal/counter"
 	"binascore.local/backend/core/internal/messages"
+	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/partners"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
@@ -154,19 +158,72 @@ func SecretBase(institution, code string, test bool) string {
 	return "partner-" + institution + "/" + code + "-" + kind
 }
 
-// talk asks the partner program to send one message.
-func (m *Module) talk(ctx context.Context, i *program.Institution, w partners.Way, test bool, id uuid.UUID, s coreapi.PartnerService, moves bool, reference, amount string, values map[string]string) (r inside.PartnerResult, err error) {
+// line is how the partner program reaches a partner.
+func (m *Module) line(ctx context.Context, i *program.Institution, w partners.Way, test bool) (inside.PartnerLine, error) {
 	place, err := m.Place(ctx, i.Pool)
 	if err != nil {
-		return r, err
+		return inside.PartnerLine{}, err
 	}
 	n, code := w.Settings.Connection, w.Partner.Code
 	address := n.LiveAddress
 	if test {
 		address = n.TestAddress
 	}
-	line := inside.PartnerLine{Code: code, Secret: place(SecretName(code, test), SecretBase(i.Code, code, test)), Test: test, Type: string(n.Type), Address: address,
-		SignIn: string(n.SignIn), KeyHeader: value(n.KeyHeader), TokenPath: value(n.TokenPath), WaitSeconds: n.WaitSeconds, Signed: n.Signed}
+	return inside.PartnerLine{Code: code, Secret: place(SecretName(code, test), SecretBase(i.Code, code, test)), Test: test, Type: string(n.Type), Address: address,
+		SignIn: string(n.SignIn), KeyHeader: value(n.KeyHeader), TokenPath: value(n.TokenPath), WaitSeconds: n.WaitSeconds, Signed: n.Signed, HostKey: value(n.HostKey)}, nil
+}
+
+// leaves says whether a partner leaves files of this kind for us.
+func leaves(s coreapi.PartnerSettings, kind coreapi.PartnerFileKind) bool {
+	return slices.ContainsFunc(value(s.Connection.DailyFiles), func(f coreapi.PartnerDailyFile) bool { return f.Kind == kind })
+}
+
+// Fetch brings a file of the day that a partner left for us.
+func (m *Module) Fetch(ctx context.Context, i *program.Institution, id uuid.UUID, kind coreapi.PartnerFileKind, on *day.Date) (name string, content []byte, err error) {
+	w, err := partners.Of(ctx, i.Pool, id, 0)
+	if err != nil {
+		return "", nil, err
+	}
+	if w.Partner.State != coreapi.PartnerOn {
+		return "", nil, problem("partner_off", w.Partner.Name+" does not work at the moment")
+	}
+	for _, f := range value(w.Settings.Connection.DailyFiles) {
+		if f.Kind != kind {
+			continue
+		}
+		if on == nil {
+			today, err := organisation.BusinessDate(ctx, i.Pool)
+			if err != nil {
+				return "", nil, err
+			}
+			on = &today
+		}
+		at := strings.NewReplacer("{date}", on.String(), "{date_compact}", strings.ReplaceAll(on.String(), "-", "")).Replace(f.Path)
+		line, err := m.line(ctx, i, w, false)
+		if err != nil {
+			return "", nil, err
+		}
+		got, err := inside.Ask[inside.PartnerFile](ctx, m.Partner, i, "POST", "/files", inside.PartnerFetch{Line: line, Path: at})
+		switch {
+		case err != nil:
+			return "", nil, away(err)
+		case got.Problem == "not_there":
+			return "", nil, problem("file_not_there", w.Partner.Name+" did not leave the file "+at+" yet")
+		case got.Problem != "":
+			return "", nil, problem("partner_files_closed", "the server of "+w.Partner.Name+" did not let us in. The messages page and the secrets vault help to find out why")
+		}
+		return path.Base(at), got.Content, nil
+	}
+	return "", nil, problem("no_daily_file", "the settings of "+w.Partner.Name+" name no such file")
+}
+
+// talk asks the partner program to send one message.
+func (m *Module) talk(ctx context.Context, i *program.Institution, w partners.Way, test bool, id uuid.UUID, s coreapi.PartnerService, moves bool, reference, amount string, values map[string]string) (r inside.PartnerResult, err error) {
+	line, err := m.line(ctx, i, w, test)
+	if err != nil {
+		return r, err
+	}
+	n := w.Settings.Connection
 	tries := 1
 	if !moves {
 		tries = n.CheckTries
@@ -178,7 +235,7 @@ func (m *Module) talk(ctx context.Context, i *program.Institution, w partners.Wa
 
 // told is a service as the partner program reads it.
 func told(s coreapi.PartnerService) inside.PartnerService {
-	out := inside.PartnerService{Service: string(s.Service), On: s.IsOn, Method: s.Method, Path: s.Path}
+	out := inside.PartnerService{Service: string(s.Service), On: s.IsOn, Method: s.Method, Path: s.Path, AnswerPath: value(s.AnswerPath)}
 	for _, f := range s.Fields {
 		out.Fields = append(out.Fields, inside.PartnerField{Ours: string(value(f.Ours)), Fixed: f.Fixed, Theirs: f.Theirs, Change: string(value(f.Change)), Length: value(f.Length)})
 	}

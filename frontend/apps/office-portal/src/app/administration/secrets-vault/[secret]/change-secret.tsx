@@ -15,7 +15,8 @@ import { home, states, usedBy } from '../secrets-vault';
 type Secret = Schemas['Secret'];
 type Reason = Schemas['SecretReason'];
 const right = 'secrets.secret.save';
-const fields: Record<string, string> = { key: 'New value', username: 'User name', password: 'New password', access_key: 'Access key', secret_key: 'Secret key' };
+const fields: Record<string, string> = { key: 'New value', username: 'User name', password: 'New password', access_key: 'Access key', secret_key: 'Secret key',
+  user: 'User name', client_id: 'Client ID', client_secret: 'Client secret', certificate: 'Certificate', certificate_key: 'Key of the certificate', sign_key: 'Key for signing', authority: 'Certificate of their authority' };
 /** These can be read by everybody around, the others show dots. */
 const plain = ['username', 'access_key'];
 const reasons: Record<Reason, string> = { planned: 'Planned change', known: 'It may be known to others', asked: 'The provider asked' };

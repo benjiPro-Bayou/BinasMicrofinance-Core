@@ -8891,6 +8891,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/partners/{id}/files/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fetch a file that a partner left for us and try it. Nothing is added */
+        post: operations["fetchPartnerFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partners/{id}/settings/{number}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One version of the settings as a file for another system. It has no passwords and no keys */
+        get: operations["copyPartnerSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner-settings/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read settings that were copied from another system. Nothing is saved */
+        post: operations["pastePartnerSettings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/partner-payments/quotes": {
         parameters: {
             query?: never;
@@ -17889,6 +17940,33 @@ export interface components {
             allowed_addresses: string[];
             /** @description We sign what we send with a key that both know */
             signed: boolean;
+            /** @description Files that the partner leaves for us each day */
+            daily_files?: components["schemas"]["PartnerDailyFile"][];
+        };
+        PartnerDailyFile: {
+            kind: components["schemas"]["PartnerFileKind"];
+            /** @description {date} stands for the day, such as 2026-12-24, and {date_compact} for 20261224 */
+            path: string;
+        };
+        /** @enum {string} */
+        PartnerFileKind: "bill_file" | "partner_report";
+        PartnerSettingsCopy: {
+            /** @description Of the file */
+            name: string;
+            content: string;
+        };
+        PartnerSettingsPaste: {
+            /** @description The file as it was saved */
+            content: string;
+        };
+        PartnerSettingsPasted: {
+            /** @description The partner from which they come */
+            partner_code: string;
+            /** @description Their version there */
+            number: number;
+            settings: components["schemas"]["PartnerSettings"];
+            /** @description Ledger accounts that this system does not have, by their codes */
+            not_found: string[];
         };
         PartnerField: {
             ours?: components["schemas"]["PartnerOurField"];
@@ -17928,6 +18006,8 @@ export interface components {
             method: string;
             /** @description Added to the address; {reference} and other fields of ours can stand in it */
             path: string;
+            /** @description Only for files: where the partner leaves its answer to what we left */
+            answer_path?: string;
             fields: components["schemas"]["PartnerField"][];
             reads: components["schemas"]["PartnerRead"][];
             /** @description Any other code is unknown and gives an alert */
@@ -18319,6 +18399,8 @@ export interface components {
             we_pay: boolean;
             /** @description Open differences between the reports of the partner and our payments */
             differences: number;
+            /** @description The partner leaves a file for us each day that we can fetch */
+            fetches: boolean;
             waits?: components["schemas"]["Waits"];
         };
         PartnerSettlementInput: {
@@ -18513,6 +18595,8 @@ export interface components {
             file_day?: components["schemas"]["Day"];
             /** @description Bills in the files of that day */
             file_bills: number;
+            /** @description The partner leaves a file for us each day that we can fetch */
+            fetches: boolean;
             /** @description Bills that were paid and are not settled */
             paid: number;
             /** @description What a settlement would move now */
@@ -34797,6 +34881,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PartnerSettlementMade"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    fetchPartnerFile: {
+        parameters: {
+            query?: {
+                /** @description Without it the business day */
+                day?: components["schemas"]["Day"];
+            };
+            header?: never;
+            path: {
+                id: string;
+                kind: components["schemas"]["PartnerFileKind"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file is read. The trial goes on in the background */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Import"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    copyPartnerSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One version of the settings as a file for another system */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerSettingsCopy"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    pastePartnerSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerSettingsPaste"];
+            };
+        };
+        responses: {
+            /** @description The settings with the ledger accounts of this system */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerSettingsPasted"];
                 };
             };
             default: components["responses"]["Problem"];

@@ -11,6 +11,7 @@ import { useForm, useFresh, useLoad, useSaving } from '@binas/staff-web/data';
 import { Can, useRights } from '@binas/staff-web/me';
 import { Form, fullDay, fullTime, Loaded, SentForApproval } from '@binas/staff-web/parts';
 import { pages, states } from '@binas/staff-web/outside/words';
+import { FetchFile } from '../../fetch-file';
 import { home, MadeList, useUnsettled } from '../partner-settlement';
 
 const right = 'payments.settlement.make';
@@ -33,12 +34,18 @@ export function WithPartner({ id }: { id: string }) {
         </PageHead>
         <Open id={id} />
         <h2>Their reports and our payments</h2>
+        {p.state === 'on' && <Can make={solving}><Fetch id={id} name={p.name} /></Can>}
         <Differences id={id} code={p.code} />
         <h2>Settlements</h2>
         <MadeList partner={id} />
       </>
     )}</Loaded>
   );
+}
+
+function Fetch({ id, name }: { id: string; name: string }) {
+  const open = useUnsettled(id);
+  return open.data?.fetches ? <p><FetchFile partner={id} kind="partner_report" name={name} /></p> : null;
 }
 
 function Open({ id }: { id: string }) {

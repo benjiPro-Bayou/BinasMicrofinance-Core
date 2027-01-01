@@ -104,6 +104,7 @@ func Unsettled(ctx context.Context, q database.Querier, id uuid.UUID, until *tim
 		return out, err
 	}
 	out.Lines, out.Currency = []coreapi.PartnerSettledLine{}, w.Settings.Money.Currency
+	out.Fetches = leaves(w.Settings, coreapi.FileOfReport)
 	currency, err := organisation.Currency(ctx, q, out.Currency)
 	if err != nil {
 		return out, err

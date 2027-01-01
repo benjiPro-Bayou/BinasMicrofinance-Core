@@ -19,6 +19,7 @@ import (
 	"net/http/httptrace"
 	"net/netip"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -69,6 +70,26 @@ func New(reachable []netip.Prefix, secret func(context.Context, inside.PartnerLi
 	return &Lines{reachable: reachable, Secret: secret, clients: map[string]*http.Client{}, tokens: map[string]token{}}
 }
 
+var (
+	pemStart = regexp.MustCompile(`-----BEGIN [A-Z0-9 ]+-----`)
+	pemEnd   = regexp.MustCompile(`-----END [A-Z0-9 ]+-----`)
+)
+
+// secret reads the secret of a partner. The page on which people write it hides
+// what they write, and such a field joins all lines. Keys and certificates need
+// their first and last line for themselves.
+func (l *Lines) secret(ctx context.Context, to inside.PartnerLine) (Secret, error) {
+	kept, err := l.Secret(ctx, to)
+	if err != nil {
+		return nil, err
+	}
+	whole := make(Secret, len(kept))
+	for name, text := range kept {
+		whole[name] = pemEnd.ReplaceAllString(pemStart.ReplaceAllString(text, "$0\n"), "\n$0\n")
+	}
+	return whole, nil
+}
+
 func notSent(problem string) inside.PartnerResult {
 	return inside.PartnerResult{Result: inside.ResultNotSent, Problem: problem}
 }
@@ -88,7 +109,7 @@ func (l *Lines) send(ctx context.Context, to inside.PartnerLine, s inside.Partne
 	}
 	secret := Secret{}
 	if to.SignIn != "none" || to.Signed {
-		if secret, err = l.Secret(ctx, to); err != nil {
+		if secret, err = l.secret(ctx, to); err != nil {
 			return notSent(NoAccess)
 		}
 	}
@@ -96,7 +117,15 @@ func (l *Lines) send(ctx context.Context, to inside.PartnerLine, s inside.Partne
 	defer cancel()
 	var body []byte
 	var sent bool
-	if to.Type == forms.ISO8583 {
+	if to.Type == forms.FILES {
+		var answer forms.Message
+		if s.AnswerPath != "" && forms.Leaves(s.Service) {
+			if answer, err = forms.Build(to.Type, inside.PartnerService{Path: s.AnswerPath}, values); err != nil {
+				return notSent(WrongSetting)
+			}
+		}
+		body, sent, err = l.files(ctx, to, secret, s, m, answer)
+	} else if to.Type == forms.ISO8583 {
 		body, sent, err = l.card(ctx, to, secret, m)
 	} else {
 		body, sent, err = l.web(ctx, to, secret, m)

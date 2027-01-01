@@ -1,12 +1,15 @@
 package app
 
 import (
+	"bytes"
 	"context"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/approvals"
+	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/partners"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
@@ -116,4 +119,42 @@ func (a *App) SavePartnerChoices(ctx context.Context, r coreapi.SavePartnerChoic
 		return nil, err
 	}
 	return coreapi.SavePartnerChoices200JSONResponse{SavedJSONResponse: done}, nil
+}
+
+func (a *App) CopyPartnerSettings(ctx context.Context, r coreapi.CopyPartnerSettingsRequestObject) (coreapi.CopyPartnerSettingsResponseObject, error) {
+	f, err := partners.Copy(ctx, current(ctx).Pool, r.Id, r.Number, ledger.CodesOf)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.CopyPartnerSettings200JSONResponse(f), nil
+}
+
+func (a *App) PastePartnerSettings(ctx context.Context, r coreapi.PastePartnerSettingsRequestObject) (coreapi.PastePartnerSettingsResponseObject, error) {
+	out, err := partners.Paste(ctx, current(ctx).Pool, r.Body.Content, ledger.KeysOf)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.PastePartnerSettings200JSONResponse(out), nil
+}
+
+// FetchPartnerFile puts the file of a partner where an uploaded file goes. Who
+// fetched it is who uploaded it, so a second person still approves it.
+func (a *App) FetchPartnerFile(ctx context.Context, r coreapi.FetchPartnerFileRequestObject) (coreapi.FetchPartnerFileResponseObject, error) {
+	me, err := access.Asks(ctx)
+	if err != nil {
+		return nil, err
+	}
+	i, kind := current(ctx), string(r.Kind)
+	if err := a.imports.May(ctx, i, kind); err != nil {
+		return nil, err
+	}
+	name, content, err := a.payments.Fetch(ctx, i, r.Id, r.Kind, r.Params.Day)
+	if err != nil {
+		return nil, err
+	}
+	f, err := a.imports.Upload(ctx, i, me.Actor(), kind, name, bytes.NewReader(content))
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.FetchPartnerFile200JSONResponse(f), nil
 }

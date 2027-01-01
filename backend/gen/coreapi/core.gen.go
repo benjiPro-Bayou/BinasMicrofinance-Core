@@ -5086,6 +5086,24 @@ func (e PartnerFieldChange) Valid() bool {
 	}
 }
 
+// Defines values for PartnerFileKind.
+const (
+	FileOfBills  PartnerFileKind = "bill_file"
+	FileOfReport PartnerFileKind = "partner_report"
+)
+
+// Valid indicates whether the value is a known member of the PartnerFileKind enum.
+func (e PartnerFileKind) Valid() bool {
+	switch e {
+	case FileOfBills:
+		return true
+	case FileOfReport:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PartnerFullMissing.
 const (
 	MissAccounts PartnerFullMissing = "accounts"
@@ -9197,6 +9215,9 @@ type BillerState struct {
 	Commission  string `json:"commission"`
 	Currency    string `json:"currency"`
 	Differences int    `json:"differences"`
+
+	// Fetches The partner leaves a file for us each day that we can fetch
+	Fetches bool `json:"fetches"`
 
 	// FileBills Bills in the files of that day
 	FileBills int `json:"file_bills"`
@@ -16950,6 +16971,9 @@ type PartnerConnection struct {
 	// CheckTries How often a question is asked that moves no money
 	CheckTries int `json:"check_tries"`
 
+	// DailyFiles Files that the partner leaves for us each day
+	DailyFiles *[]PartnerDailyFile `json:"daily_files,omitempty"`
+
 	// HostKey The public key of the server for files
 	HostKey *string                 `json:"host_key,omitempty"`
 	Joined  PartnerConnectionJoined `json:"joined"`
@@ -16994,6 +17018,14 @@ type PartnerCost struct {
 
 	// Total What leaves the account
 	Total string `json:"total"`
+}
+
+// PartnerDailyFile defines model for PartnerDailyFile.
+type PartnerDailyFile struct {
+	Kind PartnerFileKind `json:"kind"`
+
+	// Path {date} stands for the day, such as 2026-12-24, and {date_compact} for 20261224
+	Path string `json:"path"`
 }
 
 // PartnerDifference defines model for PartnerDifference.
@@ -17204,6 +17236,9 @@ type PartnerField struct {
 
 // PartnerFieldChange no_point: 12.50 becomes 1250
 type PartnerFieldChange string
+
+// PartnerFileKind defines model for PartnerFileKind.
+type PartnerFileKind string
 
 // PartnerFull defines model for PartnerFull.
 type PartnerFull struct {
@@ -17585,6 +17620,9 @@ type PartnerSendBackInput struct {
 
 // PartnerService defines model for PartnerService.
 type PartnerService struct {
+	// AnswerPath Only for files: where the partner leaves its answer to what we left
+	AnswerPath *string `json:"answer_path,omitempty"`
+
 	// Answers Any other code is unknown and gives an alert
 	Answers  []PartnerAnswer `json:"answers"`
 	Channels []PayChannel    `json:"channels"`
@@ -17626,6 +17664,14 @@ type PartnerSettings struct {
 	Services   []PartnerService  `json:"services"`
 }
 
+// PartnerSettingsCopy defines model for PartnerSettingsCopy.
+type PartnerSettingsCopy struct {
+	Content string `json:"content"`
+
+	// Name Of the file
+	Name string `json:"name"`
+}
+
 // PartnerSettingsInput defines model for PartnerSettingsInput.
 type PartnerSettingsInput struct {
 	// Note What changes and why
@@ -17637,6 +17683,25 @@ type PartnerSettingsInput struct {
 
 	// StartsAt At once when it is missing
 	StartsAt *time.Time `json:"starts_at,omitempty"`
+}
+
+// PartnerSettingsPaste defines model for PartnerSettingsPaste.
+type PartnerSettingsPaste struct {
+	// Content The file as it was saved
+	Content string `json:"content"`
+}
+
+// PartnerSettingsPasted defines model for PartnerSettingsPasted.
+type PartnerSettingsPasted struct {
+	// NotFound Ledger accounts that this system does not have, by their codes
+	NotFound []string `json:"not_found"`
+
+	// Number Their version there
+	Number int `json:"number"`
+
+	// PartnerCode The partner from which they come
+	PartnerCode string          `json:"partner_code"`
+	Settings    PartnerSettings `json:"settings"`
 }
 
 // PartnerSettledLine defines model for PartnerSettledLine.
@@ -17771,11 +17836,14 @@ type PartnerUnsettled struct {
 	Currency        string `json:"currency"`
 
 	// Differences Open differences between the reports of the partner and our payments
-	Differences int                  `json:"differences"`
-	Lines       []PartnerSettledLine `json:"lines"`
-	Net         string               `json:"net"`
-	Until       time.Time            `json:"until"`
-	Waits       *Waits               `json:"waits,omitempty"`
+	Differences int `json:"differences"`
+
+	// Fetches The partner leaves a file for us each day that we can fetch
+	Fetches bool                 `json:"fetches"`
+	Lines   []PartnerSettledLine `json:"lines"`
+	Net     string               `json:"net"`
+	Until   time.Time            `json:"until"`
+	Waits   *Waits               `json:"waits,omitempty"`
 
 	// WePay We pay it to the partner. Otherwise the partner pays it to us
 	WePay bool `json:"we_pay"`
@@ -24843,6 +24911,12 @@ type SolvePartnerDifferenceParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// FetchPartnerFileParams defines parameters for FetchPartnerFile.
+type FetchPartnerFileParams struct {
+	// Day Without it the business day
+	Day *Day `form:"day,omitempty" json:"day,omitempty"`
+}
+
 // LoadPartnerParams defines parameters for LoadPartner.
 type LoadPartnerParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -26539,6 +26613,9 @@ type DecidePartnerPaymentJSONRequestBody = PartnerPaymentDecision
 // BringPartnerPaymentBackJSONRequestBody defines body for BringPartnerPaymentBack for application/json ContentType.
 type BringPartnerPaymentBackJSONRequestBody = PartnerGivenBackInput
 
+// PastePartnerSettingsJSONRequestBody defines body for PastePartnerSettings for application/json ContentType.
+type PastePartnerSettingsJSONRequestBody = PartnerSettingsPaste
+
 // SavePartnerJSONRequestBody defines body for SavePartner for application/json ContentType.
 type SavePartnerJSONRequestBody = PartnerInput
 
@@ -28080,6 +28157,9 @@ type ServerInterface interface {
 	// BringPartnerPaymentBack Write down money that a partner gave back for a payment that was paid
 	// (POST /partner-payments/{id}/returns)
 	BringPartnerPaymentBack(w http.ResponseWriter, r *http.Request, id Id, params BringPartnerPaymentBackParams)
+	// PastePartnerSettings Read settings that were copied from another system. Nothing is saved
+	// (POST /partner-settings/copies)
+	PastePartnerSettings(w http.ResponseWriter, r *http.Request)
 	// ListPartnerSettlements Settlements with partners, the newest first
 	// (GET /partner-settlements)
 	ListPartnerSettlements(w http.ResponseWriter, r *http.Request, params ListPartnerSettlementsParams)
@@ -28101,6 +28181,9 @@ type ServerInterface interface {
 	// SolvePartnerDifference Write down what somebody found out about a difference
 	// (POST /partners/{id}/differences)
 	SolvePartnerDifference(w http.ResponseWriter, r *http.Request, id Id, params SolvePartnerDifferenceParams)
+	// FetchPartnerFile Fetch a file that a partner left for us and try it. Nothing is added
+	// (POST /partners/{id}/files/{kind})
+	FetchPartnerFile(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, kind PartnerFileKind, params FetchPartnerFileParams)
 	// GetPartnerHealth How a partner is doing today
 	// (GET /partners/{id}/health)
 	GetPartnerHealth(w http.ResponseWriter, r *http.Request, id Id)
@@ -28122,6 +28205,9 @@ type ServerInterface interface {
 	// SavePartnerSettings Give a partner new settings from a time on
 	// (POST /partners/{id}/settings)
 	SavePartnerSettings(w http.ResponseWriter, r *http.Request, id Id, params SavePartnerSettingsParams)
+	// CopyPartnerSettings One version of the settings as a file for another system. It has no passwords and no keys
+	// (GET /partners/{id}/settings/{number}/copy)
+	CopyPartnerSettings(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, number int)
 	// SettlePartner Write down the transfer at the bank that settles what is open with a partner
 	// (POST /partners/{id}/settlements)
 	SettlePartner(w http.ResponseWriter, r *http.Request, id Id, params SettlePartnerParams)
@@ -57340,6 +57426,20 @@ func (siw *ServerInterfaceWrapper) BringPartnerPaymentBack(w http.ResponseWriter
 	handler.ServeHTTP(w, r)
 }
 
+// PastePartnerSettings operation middleware
+func (siw *ServerInterfaceWrapper) PastePartnerSettings(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PastePartnerSettings(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListPartnerSettlements operation middleware
 func (siw *ServerInterfaceWrapper) ListPartnerSettlements(w http.ResponseWriter, r *http.Request) {
 
@@ -57682,6 +57782,57 @@ func (siw *ServerInterfaceWrapper) SolvePartnerDifference(w http.ResponseWriter,
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SolvePartnerDifference(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// FetchPartnerFile operation middleware
+func (siw *ServerInterfaceWrapper) FetchPartnerFile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "kind" -------------
+	var kind PartnerFileKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params FetchPartnerFileParams
+
+	// ------------- Optional query parameter "day" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "day", r.URL.Query(), &params.Day, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "day"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "day", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.FetchPartnerFile(w, r, id, kind, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -58104,6 +58255,41 @@ func (siw *ServerInterfaceWrapper) SavePartnerSettings(w http.ResponseWriter, r 
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SavePartnerSettings(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CopyPartnerSettings operation middleware
+func (siw *ServerInterfaceWrapper) CopyPartnerSettings(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "number" -------------
+	var number int
+
+	err = runtime.BindStyledParameterWithOptions("simple", "number", r.PathValue("number"), &number, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CopyPartnerSettings(w, r, id, number)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -67201,6 +67387,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partners/{id}/differences", wrapper.SolvePartnerDifference)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partner-settlements", wrapper.ListPartnerSettlements)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partner-settlements/{id}", wrapper.GetPartnerSettlement)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partners/{id}/files/{kind}", wrapper.FetchPartnerFile)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partners/{id}/settings/{number}/copy", wrapper.CopyPartnerSettings)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partner-settings/copies", wrapper.PastePartnerSettings)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partner-payments/quotes", wrapper.QuotePartnerPayment)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/billers", wrapper.ListBillers)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/biller-states", wrapper.ListBillerStates)
@@ -87486,6 +87675,45 @@ func (response BringPartnerPaymentBackdefaultApplicationProblemPlusJSONResponse)
 	return err
 }
 
+type PastePartnerSettingsRequestObject struct {
+	Body *PastePartnerSettingsJSONRequestBody
+}
+
+type PastePartnerSettingsResponseObject interface {
+	VisitPastePartnerSettingsResponse(w http.ResponseWriter) error
+}
+
+type PastePartnerSettings200JSONResponse PartnerSettingsPasted
+
+func (response PastePartnerSettings200JSONResponse) VisitPastePartnerSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PastePartnerSettingsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response PastePartnerSettingsdefaultApplicationProblemPlusJSONResponse) VisitPastePartnerSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListPartnerSettlementsRequestObject struct {
 	Params ListPartnerSettlementsParams
 }
@@ -87780,6 +88008,47 @@ type SolvePartnerDifferencedefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SolvePartnerDifferencedefaultApplicationProblemPlusJSONResponse) VisitSolvePartnerDifferenceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FetchPartnerFileRequestObject struct {
+	Id     openapi_types.UUID `json:"id"`
+	Kind   PartnerFileKind    `json:"kind"`
+	Params FetchPartnerFileParams
+}
+
+type FetchPartnerFileResponseObject interface {
+	VisitFetchPartnerFileResponse(w http.ResponseWriter) error
+}
+
+type FetchPartnerFile200JSONResponse Import
+
+func (response FetchPartnerFile200JSONResponse) VisitFetchPartnerFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FetchPartnerFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response FetchPartnerFiledefaultApplicationProblemPlusJSONResponse) VisitFetchPartnerFileResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -88103,6 +88372,46 @@ type SavePartnerSettingsdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SavePartnerSettingsdefaultApplicationProblemPlusJSONResponse) VisitSavePartnerSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CopyPartnerSettingsRequestObject struct {
+	Id     openapi_types.UUID `json:"id"`
+	Number int                `json:"number"`
+}
+
+type CopyPartnerSettingsResponseObject interface {
+	VisitCopyPartnerSettingsResponse(w http.ResponseWriter) error
+}
+
+type CopyPartnerSettings200JSONResponse PartnerSettingsCopy
+
+func (response CopyPartnerSettings200JSONResponse) VisitCopyPartnerSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CopyPartnerSettingsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CopyPartnerSettingsdefaultApplicationProblemPlusJSONResponse) VisitCopyPartnerSettingsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -95782,6 +96091,9 @@ type StrictServerInterface interface {
 	// BringPartnerPaymentBack Write down money that a partner gave back for a payment that was paid
 	// (POST /partner-payments/{id}/returns)
 	BringPartnerPaymentBack(ctx context.Context, request BringPartnerPaymentBackRequestObject) (BringPartnerPaymentBackResponseObject, error)
+	// PastePartnerSettings Read settings that were copied from another system. Nothing is saved
+	// (POST /partner-settings/copies)
+	PastePartnerSettings(ctx context.Context, request PastePartnerSettingsRequestObject) (PastePartnerSettingsResponseObject, error)
 	// ListPartnerSettlements Settlements with partners, the newest first
 	// (GET /partner-settlements)
 	ListPartnerSettlements(ctx context.Context, request ListPartnerSettlementsRequestObject) (ListPartnerSettlementsResponseObject, error)
@@ -95803,6 +96115,9 @@ type StrictServerInterface interface {
 	// SolvePartnerDifference Write down what somebody found out about a difference
 	// (POST /partners/{id}/differences)
 	SolvePartnerDifference(ctx context.Context, request SolvePartnerDifferenceRequestObject) (SolvePartnerDifferenceResponseObject, error)
+	// FetchPartnerFile Fetch a file that a partner left for us and try it. Nothing is added
+	// (POST /partners/{id}/files/{kind})
+	FetchPartnerFile(ctx context.Context, request FetchPartnerFileRequestObject) (FetchPartnerFileResponseObject, error)
 	// GetPartnerHealth How a partner is doing today
 	// (GET /partners/{id}/health)
 	GetPartnerHealth(ctx context.Context, request GetPartnerHealthRequestObject) (GetPartnerHealthResponseObject, error)
@@ -95824,6 +96139,9 @@ type StrictServerInterface interface {
 	// SavePartnerSettings Give a partner new settings from a time on
 	// (POST /partners/{id}/settings)
 	SavePartnerSettings(ctx context.Context, request SavePartnerSettingsRequestObject) (SavePartnerSettingsResponseObject, error)
+	// CopyPartnerSettings One version of the settings as a file for another system. It has no passwords and no keys
+	// (GET /partners/{id}/settings/{number}/copy)
+	CopyPartnerSettings(ctx context.Context, request CopyPartnerSettingsRequestObject) (CopyPartnerSettingsResponseObject, error)
 	// SettlePartner Write down the transfer at the bank that settles what is open with a partner
 	// (POST /partners/{id}/settlements)
 	SettlePartner(ctx context.Context, request SettlePartnerRequestObject) (SettlePartnerResponseObject, error)
@@ -109353,6 +109671,37 @@ func (sh *strictHandler) BringPartnerPaymentBack(w http.ResponseWriter, r *http.
 	}
 }
 
+// PastePartnerSettings operation middleware
+func (sh *strictHandler) PastePartnerSettings(w http.ResponseWriter, r *http.Request) {
+	var request PastePartnerSettingsRequestObject
+
+	var body PastePartnerSettingsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PastePartnerSettings(ctx, request.(PastePartnerSettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PastePartnerSettings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PastePartnerSettingsResponseObject); ok {
+		if err := validResponse.VisitPastePartnerSettingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListPartnerSettlements operation middleware
 func (sh *strictHandler) ListPartnerSettlements(w http.ResponseWriter, r *http.Request, params ListPartnerSettlementsParams) {
 	var request ListPartnerSettlementsRequestObject
@@ -109543,6 +109892,34 @@ func (sh *strictHandler) SolvePartnerDifference(w http.ResponseWriter, r *http.R
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SolvePartnerDifferenceResponseObject); ok {
 		if err := validResponse.VisitSolvePartnerDifferenceResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// FetchPartnerFile operation middleware
+func (sh *strictHandler) FetchPartnerFile(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, kind PartnerFileKind, params FetchPartnerFileParams) {
+	var request FetchPartnerFileRequestObject
+
+	request.Id = id
+	request.Kind = kind
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.FetchPartnerFile(ctx, request.(FetchPartnerFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "FetchPartnerFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(FetchPartnerFileResponseObject); ok {
+		if err := validResponse.VisitFetchPartnerFileResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -109757,6 +110134,33 @@ func (sh *strictHandler) SavePartnerSettings(w http.ResponseWriter, r *http.Requ
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SavePartnerSettingsResponseObject); ok {
 		if err := validResponse.VisitSavePartnerSettingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CopyPartnerSettings operation middleware
+func (sh *strictHandler) CopyPartnerSettings(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, number int) {
+	var request CopyPartnerSettingsRequestObject
+
+	request.Id = id
+	request.Number = number
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CopyPartnerSettings(ctx, request.(CopyPartnerSettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CopyPartnerSettings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CopyPartnerSettingsResponseObject); ok {
+		if err := validResponse.VisitCopyPartnerSettingsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

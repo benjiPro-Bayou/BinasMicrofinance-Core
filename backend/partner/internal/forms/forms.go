@@ -19,6 +19,7 @@ const (
 	XML      = "xml"
 	ISO20022 = "iso20022"
 	ISO8583  = "iso8583"
+	FILES    = "files" // one file for each message, over SFTP
 )
 
 // Values are ours, by the name of the field in the agreement.
@@ -138,6 +139,12 @@ func Build(kind string, s inside.PartnerService, values Values) (Message, error)
 	if err != nil {
 		return Message{}, err
 	}
+	if kind == FILES {
+		if Leaves(s.Service) {
+			m.Body, err = writeFile(pairs)
+		}
+		return m, err
+	}
 	if s.Method == "GET" {
 		query := url.Values{}
 		for _, p := range pairs {
@@ -178,6 +185,8 @@ func Read(kind string, s inside.PartnerService, body []byte) Answer {
 		look, err = readXML(body)
 	case ISO8583:
 		look, err = readCard(body)
+	case FILES:
+		look, err = readFile(body)
 	default:
 		err = ErrKind
 	}

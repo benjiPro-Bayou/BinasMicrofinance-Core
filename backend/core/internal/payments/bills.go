@@ -519,7 +519,8 @@ func States(ctx context.Context, q database.Querier) (out coreapi.BillerStateLis
 		if err != nil {
 			return out, err
 		}
-		x := coreapi.BillerState{Partner: coreapi.Named{Id: p.Id, Name: p.Name}, State: p.State, Arrives: coreapi.BillerStateArrives(b.Arrives), Currency: u.Currency, Net: u.Net, WePay: u.WePay, Commission: u.Commission, Differences: u.Differences}
+		x := coreapi.BillerState{Partner: coreapi.Named{Id: p.Id, Name: p.Name}, State: p.State, Arrives: coreapi.BillerStateArrives(b.Arrives), Currency: u.Currency, Net: u.Net, WePay: u.WePay, Commission: u.Commission, Differences: u.Differences,
+			Fetches: leaves(w.Settings, coreapi.FileOfBills)}
 		for _, l := range u.Lines {
 			if l.What == coreapi.SettledPaid {
 				x.Paid = l.Pieces

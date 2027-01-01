@@ -27,6 +27,7 @@ type partnerProgram struct {
 	said  map[uuid.UUID]inside.PartnerResult
 	next  func(c inside.PartnerCall) inside.PartnerResult
 	lost  int // answers that never reach the core
+	files map[string]string
 }
 
 // at are the real payments that a partner heard of.
@@ -96,6 +97,13 @@ func withPartnerProgram(s tester) *partnerProgram {
 			return inside.PartnerPreviewed{}, inside.Refusal{Status: 422, Code: "message_wrong", Message: "no fields"}
 		}
 		return inside.PartnerPreviewed{Head: v.Service.Method + " " + v.Service.Path, Body: v.Values["amount"]}, nil
+	})
+	inside.Handle(door, "POST /files", func(_ context.Context, _ *program.Institution, _ *http.Request, f inside.PartnerFetch) (inside.PartnerFile, error) {
+		content, there := p.files[f.Line.Address+f.Path]
+		if !there {
+			return inside.PartnerFile{Problem: "not_there"}, nil
+		}
+		return inside.PartnerFile{Content: []byte(content)}, nil
 	})
 	inside.Handle(door, "GET /partners/{id}/messages", func(context.Context, *program.Institution, *http.Request, struct{}) (inside.PartnerMessages, error) {
 		paid := inside.ResultPaid

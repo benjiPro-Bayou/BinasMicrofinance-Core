@@ -402,6 +402,9 @@ var signFields = map[coreapi.PartnerSignIn][]string{
 func SecretFields(s coreapi.PartnerSettings) []string {
 	c := s.Connection
 	list := slices.Clone(signFields[c.SignIn])
+	if c.Type == coreapi.ConnectFiles && c.SignIn == coreapi.SignInKey {
+		list = []string{"user", "key"}
+	}
 	if c.Signed {
 		list = append(list, "sign_key")
 	}

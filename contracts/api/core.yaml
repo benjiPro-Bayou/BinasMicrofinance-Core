@@ -10055,6 +10055,56 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PartnerSettlementMade" }
         default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}/files/{kind}:
+    post:
+      operationId: fetchPartnerFile
+      summary: Fetch a file that a partner left for us and try it. Nothing is added
+      x-action: imports.file.view
+      x-reads: true
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: kind, in: path, required: true, schema: { $ref: "#/components/schemas/PartnerFileKind" } }
+        - { name: day, in: query, schema: { $ref: "#/components/schemas/Day" }, description: Without it the business day }
+      responses:
+        "200":
+          description: The file is read. The trial goes on in the background
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Import" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}/settings/{number}/copy:
+    get:
+      operationId: copyPartnerSettings
+      summary: One version of the settings as a file for another system. It has no passwords and no keys
+      x-action: partners.partner.view
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: number, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: One version of the settings as a file for another system
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerSettingsCopy" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partner-settings/copies:
+    post:
+      operationId: pastePartnerSettings
+      summary: Read settings that were copied from another system. Nothing is saved
+      x-action: partners.partner.view
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerSettingsPaste" }
+      responses:
+        "200":
+          description: The settings with the ledger accounts of this system
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerSettingsPasted" }
+        default: { $ref: "#/components/responses/Problem" }
   /partner-payments/quotes:
     post:
       operationId: quotePartnerPayment
@@ -19660,6 +19710,33 @@ components:
         check_tries: { type: integer, minimum: 1, maximum: 5, description: "How often a question is asked that moves no money" }
         allowed_addresses: { type: array, maxItems: 20, items: { type: string, maxLength: 50 }, description: Networks from which the partner may ask us }
         signed: { type: boolean, description: We sign what we send with a key that both know }
+        daily_files: { type: array, maxItems: 2, items: { $ref: "#/components/schemas/PartnerDailyFile" }, description: Files that the partner leaves for us each day }
+    PartnerDailyFile:
+      type: object
+      required: [kind, path]
+      properties:
+        kind: { $ref: "#/components/schemas/PartnerFileKind" }
+        path: { type: string, minLength: 2, maxLength: 200, description: "{date} stands for the day, such as 2026-12-24, and {date_compact} for 20261224" }
+    PartnerFileKind: { type: string, enum: [bill_file, partner_report], x-enum-varnames: [FileOfBills, FileOfReport] }
+    PartnerSettingsCopy:
+      type: object
+      required: [name, content]
+      properties:
+        name: { type: string, description: Of the file }
+        content: { type: string }
+    PartnerSettingsPaste:
+      type: object
+      required: [content]
+      properties:
+        content: { type: string, minLength: 2, maxLength: 200000, description: The file as it was saved }
+    PartnerSettingsPasted:
+      type: object
+      required: [partner_code, number, settings, not_found]
+      properties:
+        partner_code: { type: string, description: The partner from which they come }
+        number: { type: integer, description: Their version there }
+        settings: { $ref: "#/components/schemas/PartnerSettings" }
+        not_found: { type: array, items: { type: string }, description: "Ledger accounts that this system does not have, by their codes" }
     PartnerField:
       type: object
       required: [theirs]
@@ -19701,6 +19778,7 @@ components:
         channels: { type: array, items: { $ref: "#/components/schemas/PayChannel" } }
         method: { type: string, maxLength: 12, description: "GET or POST; the kind of message for the card form" }
         path: { type: string, maxLength: 200, description: "Added to the address; {reference} and other fields of ours can stand in it" }
+        answer_path: { type: string, maxLength: 200, description: "Only for files: where the partner leaves its answer to what we left" }
         fields: { type: array, maxItems: 60, items: { $ref: "#/components/schemas/PartnerField" } }
         reads: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/PartnerRead" } }
         answers: { type: array, maxItems: 100, items: { $ref: "#/components/schemas/PartnerAnswer" }, description: Any other code is unknown and gives an alert }
@@ -20075,7 +20153,7 @@ components:
         amount: { type: string }
     PartnerUnsettled:
       type: object
-      required: [currency, until, lines, commission, commission_apart, net, we_pay, differences]
+      required: [currency, until, lines, commission, commission_apart, net, we_pay, differences, fetches]
       properties:
         currency: { type: string }
         until: { type: string, format: date-time }
@@ -20085,6 +20163,7 @@ components:
         net: { type: string }
         we_pay: { type: boolean, description: We pay it to the partner. Otherwise the partner pays it to us }
         differences: { type: integer, description: Open differences between the reports of the partner and our payments }
+        fetches: { type: boolean, description: The partner leaves a file for us each day that we can fetch }
         waits: { $ref: "#/components/schemas/Waits" }
     PartnerSettlementInput:
       type: object
@@ -20250,7 +20329,7 @@ components:
         items: { type: array, items: { $ref: "#/components/schemas/Biller" } }
     BillerState:
       type: object
-      required: [partner, state, arrives, currency, file_bills, paid, net, we_pay, commission, differences]
+      required: [partner, state, arrives, currency, file_bills, fetches, paid, net, we_pay, commission, differences]
       properties:
         partner: { $ref: "#/components/schemas/Named" }
         state: { $ref: "#/components/schemas/PartnerState" }
@@ -20258,6 +20337,7 @@ components:
         currency: { type: string }
         file_day: { $ref: "#/components/schemas/Day" }
         file_bills: { type: integer, description: Bills in the files of that day }
+        fetches: { type: boolean, description: The partner leaves a file for us each day that we can fetch }
         paid: { type: integer, description: Bills that were paid and are not settled }
         net: { type: string, description: What a settlement would move now }
         we_pay: { type: boolean }

@@ -14,6 +14,7 @@ import { PartnerForm } from '../partner-form';
 import { begin, connections, directions, home, missing, settlements, StateChip, types } from '../words';
 import { Messages } from './messages';
 import { Health, Running } from './running';
+import { FromFile, keepCopy } from './copies';
 import { SettingsForm } from './settings-form';
 import { Tests } from './tests';
 
@@ -23,6 +24,7 @@ const right = 'partners.settings.save';
 /** One partner: who it is, its settings, and all versions of them. */
 export function OnePartner({ id }: { id: string }) {
   const [version, setVersion] = useState<number>();
+  const [copied, setCopied] = useState<Schemas['PartnerSettingsPasted']>();
   const [tab, setTab] = useState(() => (corrected(right) ? 1 : 0));
   const [edit, setEdit] = useState(() => !!corrected('partners.partner.save'));
   const { makes, sees } = useRights();
@@ -47,12 +49,14 @@ export function OnePartner({ id }: { id: string }) {
             { name: 'Settings', content: (
               <>
                 {version && version !== newest && <Note tone="wait">These are the settings of version {version}. When you send them, they become version {newest + 1}.</Note>}
-                <Loaded from={chart}>{({ items }) => start ? <SettingsForm key={`${all.settings_number ?? 0} ${newest}`} id={id} of={start} newest={newest} accounts={items} currencies={currencies} done={() => { setVersion(undefined); full.again(); }} /> : null}</Loaded>
+                {makes(right) && <FromFile take={setCopied} />}
+                {copied && <Note tone="wait">These are the settings of {copied.partner_code}, version {copied.number}, from the file. Nothing is saved yet. Look at every part, above all the live address and the ledger accounts.{copied.not_found.length > 0 && ` These ledger accounts do not exist here: ${copied.not_found.join(', ')}.`}</Note>}
+                <Loaded from={chart}>{({ items }) => start ? <SettingsForm key={`${all.settings_number ?? 0} ${newest} ${copied ? JSON.stringify(copied) : ''}`} id={id} of={copied?.settings ?? start} newest={newest} accounts={items} currencies={currencies} done={() => { setVersion(undefined); setCopied(undefined); full.again(); }} /> : null}</Loaded>
               </>
             ) },
             ...(s ? [{ name: 'Tests', content: version ? <Note>The tests are for the newest settings. <Button onClick={() => setVersion(undefined)}>Back to them</Button></Note> : <Tests id={id} tests={all.tests} settings={s} ran={full.again} /> }] : []),
             ...(sees('partners.message.view') ? [{ name: 'Messages', content: <Messages id={id} /> }] : []),
-            { name: 'Versions', content: <Versions of={all} open={(n) => { setVersion(n); setTab(1); }} /> },
+            { name: 'Versions', content: <Versions of={all} open={(n) => { setVersion(n); setCopied(undefined); setTab(1); }} /> },
           ]} />
         </>
       );
@@ -85,17 +89,21 @@ function Overview({ of: { partner: p, missing: open, tests, secrets }, again }: 
   );
 }
 
-function Versions({ of: { versions }, open }: { of: Full; open: (number: number) => void }) {
+function Versions({ of: { partner: { id }, versions }, open }: { of: Full; open: (number: number) => void }) {
+  const [problem, setProblem] = useState<string>();
   return (
     <>
+      {problem && <Note tone="bad">{problem}</Note>}
       <Table label="Versions of the settings" rows={versions} rowKey={(v) => String(v.number)} empty="No settings yet." columns={[
         { name: 'Version', cell: (v) => v.number },
         { name: 'Counts from', cell: (v) => fullTime(v.starts_at) },
         { name: 'What changed', cell: (v) => v.note },
         { name: 'State', cell: (v) => v.now ? <Chip tone="good">Now</Chip> : new Date(v.starts_at) > new Date() ? <Chip tone="wait">Later</Chip> : <Chip tone="off">Before</Chip> },
         { name: '', cell: (v) => <Button aria-label={`Open version ${v.number}`} onClick={() => open(v.number)}>Open</Button> },
+        { name: '', cell: (v) => <Button aria-label={`Save version ${v.number} as a file`} onClick={() => void keepCopy(id, v.number).then(setProblem)}>Save as a file</Button> },
       ]} />
       <Note>To go back, open an older version and send it again. Payments on the way finish with the settings with which they began.</Note>
+      <Note>A version saved as a file can be read on the Settings page of this partner in another system, such as from the test system in the live one. Passwords and keys are not in it.</Note>
     </>
   );
 }

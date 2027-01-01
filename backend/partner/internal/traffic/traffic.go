@@ -209,3 +209,16 @@ func (s *Service) Parts(ctx context.Context) error {
 	_, err := s.in.Pool.Exec(ctx, `SELECT platform.remove_old_parts()`)
 	return err
 }
+
+// Fetch reads a file of the day. It moves nothing, so it is not in the record;
+// the core keeps the file with who fetched it.
+func (s *Service) Fetch(ctx context.Context, f inside.PartnerFetch) inside.PartnerFile {
+	content, err := s.lines.Fetch(ctx, f.Line, f.Path)
+	switch {
+	case errors.Is(err, line.ErrNoFile):
+		return inside.PartnerFile{Problem: "not_there"}
+	case err != nil:
+		return inside.PartnerFile{Problem: line.Trouble(err)}
+	}
+	return inside.PartnerFile{Content: content}
+}

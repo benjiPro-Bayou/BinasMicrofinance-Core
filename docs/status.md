@@ -1288,7 +1288,7 @@ Limits:
 
 - **No real partner was ever connected.** There is no contract. Everything was tried against partners that we play ourselves.
 - The program speaks JSON, XML, ISO 20022 and ISO 8583 messages. Real switches differ in details, so each one needs its own
-  settings and tests. Files by SFTP come with the third part.
+  settings and tests. Files by SFTP came with the seventh part.
 - Settlement with the partner, matching, returns and bills are not there yet.
 - When money cannot be given back because the account was closed meanwhile, the payment stays on hold and is tried again.
 - An institution that exists already must give its roles the rights "Payments to other banks".
@@ -1373,4 +1373,26 @@ Limits:
 - The name of the customer number is in English only. The other languages come with the menus (3B).
 - There is no tax on our commission yet. An accountant has to say whether there is one.
 - There is no last day after the due date. A biller takes late bills, with or without a charge, or refuses them.
-- Files are loaded by hand. Files over SFTP are not built yet.
+- Files are uploaded, or fetched with a button (seventh part). Nothing loads them alone.
+
+## 3A Partners, the seventh part: files and copies of settings
+
+Partners that take and leave files over SFTP, a button that fetches the file of the day, and settings that go from the test system
+to the live one as a file. Pages: Administration, Partner integrations (Settings and Versions), Accounting, Billers and Accounting,
+Partner settlement. Decision 49 says why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A19.1 a partner with files is made, tested and used by settings alone | `TestFiles`, `TestPartnerWithFilesAndCopies` | With a server of our own, in the test |
+| A payment leaves one file or none, and never a second one | `TestFiles`, `TestFilesThatNeverLeft` | |
+| We never sign in on a server whose key is not in the settings | `TestFilesThatNeverLeft` | |
+| Settings go to another system (feature 19.17), and passwords and keys do not | `TestPartnerWithFilesAndCopies`, `partners.spec.ts` | |
+| A19.18 the file of a biller is fetched, tried and approved | `TestBillFileIsFetched` | |
+
+Limits:
+
+- No real server of a partner was tried.
+- A file has one payment. A partner that wants many payments in one file needs something new.
+- Files are CSV with one line of headings. Signed or encrypted files (PGP) are not built.
+- Nobody is reminded that a file of the day has not come. The Billers page shows the last day.
+- While tests run, the test server of the partner must answer within the waiting time of the settings.

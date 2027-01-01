@@ -60,6 +60,9 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 		}
 		return r, err
 	})
+	inside.Handle(a.inside, "POST /files", func(ctx context.Context, i *program.Institution, _ *http.Request, f inside.PartnerFetch) (inside.PartnerFile, error) {
+		return a.traffic[i.Code].Fetch(ctx, f), nil
+	})
 	inside.Handle(a.inside, "POST /previews", func(_ context.Context, _ *program.Institution, _ *http.Request, p inside.PartnerPreview) (inside.PartnerPreviewed, error) {
 		return traffic.Preview(p)
 	})

@@ -35,13 +35,14 @@ type PartnerAnswer struct {
 
 // PartnerService is one thing the partner can do for us.
 type PartnerService struct {
-	Service string          `json:"service"`
-	On      bool            `json:"on"`
-	Method  string          `json:"method"`
-	Path    string          `json:"path"`
-	Fields  []PartnerField  `json:"fields"`
-	Reads   []PartnerRead   `json:"reads"`
-	Answers []PartnerAnswer `json:"answers"`
+	Service    string          `json:"service"`
+	On         bool            `json:"on"`
+	Method     string          `json:"method"`
+	Path       string          `json:"path"`
+	AnswerPath string          `json:"answer_path,omitempty"` // where the partner leaves the answer to a file
+	Fields     []PartnerField  `json:"fields"`
+	Reads      []PartnerRead   `json:"reads"`
+	Answers    []PartnerAnswer `json:"answers"`
 }
 
 // What became of a message to a partner.
@@ -64,6 +65,19 @@ type PartnerLine struct {
 	TokenPath   string `json:"token_path,omitempty"`
 	WaitSeconds int    `json:"wait_seconds"`
 	Signed      bool   `json:"signed"`
+	HostKey     string `json:"host_key,omitempty"` // of a server for files
+}
+
+// PartnerFetch asks for a file of the day that a partner left for us.
+type PartnerFetch struct {
+	Line PartnerLine `json:"line"`
+	Path string      `json:"path"`
+}
+
+// PartnerFile is its content, or a short word why there is none.
+type PartnerFile struct {
+	Content []byte `json:"content,omitempty"`
+	Problem string `json:"problem,omitempty"`
 }
 
 // PartnerResult is what came of one message.

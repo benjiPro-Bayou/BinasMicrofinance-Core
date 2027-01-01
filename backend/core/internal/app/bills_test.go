@@ -244,6 +244,37 @@ func TestBillsOfAFile(t *testing.T) {
 	x.expect("paid", x.state(id), "paid")
 }
 
+// The file of the day is fetched from the server of the biller. Then it goes
+// the way of every uploaded file, with a second person (A19.18).
+func TestBillFileIsFetched(t *testing.T) {
+	t.Parallel()
+	x := withBiller(t, object{"arrives": "file"})
+	path := "/partners/" + x.biller
+	fetch := path + "/files/bill_file"
+	x.does(fetch, nil, "no_daily_file")
+	s := partOf(x.read(path)["settings"].(object), "connection", object{"type": "files", "test_address": "sftp://test.water.example", "live_address": "sftp://live.water.example", "sign_in": "password",
+		"host_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl", "daily_files": []object{{"kind": "bill_file", "path": "/out/{date_compact}.csv"}}})
+	s["services"] = []object{with(service("bill", "debit", []string{"teller"}), object{"path": "/in/{reference}.csv"}), with(service("status", "none", nil), object{"path": "/out/{first_reference}.csv"})}
+	for _, kind := range []struct{ name, result string }{{"accepted", inside.ResultPaid}, {"refused", inside.ResultFailed}, {"no_answer", inside.ResultUnknown}} {
+		x.says(kind.result)
+		x.does(path+"/tests", object{"kind": kind.name, "number": meter, "settings": s}, "")
+	}
+	x.says(inside.ResultPaid)
+	x.does(path+"/settings", object{"number": 1, "note": "With files", "settings": s}, "")
+	x.expect("the page offers it", words(x.items("/biller-states")[0].(object)["fetches"]), "true")
+	x.does(fetch, nil, "file_not_there")
+	x.program.files = map[string]string{"sftp://live.water.example/out/20261224.csv": "Biller,Customer number,Bill,Name,Amount,Due date,Period\nWATER," + meter + ",F-1,Almaz Tesfaye,400,2026-12-31,December\n"}
+	f := x.does(fetch, nil, "")
+	id := f["id"].(string)
+	x.expect("the file", words(f["name"], f["kind"]), "20261224.csv bill_file")
+	x.untilState(id, "tried")
+	x.finds(nil, "bill_none")
+	x.does("/imports/"+id+"/load", old("Records", "1", "Amount", "400"), "")
+	x.untilState(id, "done")
+	x.expect("the bill is there", x.shown(x.finds(nil, "")), "Almaz Tesfaye F-1 2026-12-31 December 400.00 0.00 0.00 400.00 false 405.75")
+	x.abel.does(fetch, nil, "not_allowed")
+}
+
 // 50,000.00 of bills less 200.00 that came back, and we keep our part. What
 // comes back later is taken off the next settlement (A19.20, A19.21).
 func TestBillSettlement(t *testing.T) {
