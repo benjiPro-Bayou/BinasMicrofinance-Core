@@ -243,7 +243,7 @@ func (m *Module) arrive(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 	if err := a.setClock(ctx, tx); err != nil {
 		return "", err
 	}
-	if !open(a.clock, l.From, l.Until) {
+	if !inHours(a.clock, l.From, l.Until) {
 		return "", no(http.StatusUnprocessableEntity, "outside_hours", "payments come from "+l.From+" to "+l.Until)
 	}
 	to, extra, err := takes(ctx, tx, in.Number, currency.Code())

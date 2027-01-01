@@ -102,9 +102,9 @@ func (a *ask) setClock(ctx context.Context, q database.Querier) error {
 	return err
 }
 
-// open says whether a time of the day lies in the hours of a partner. A form
+// inHours says whether a time of the day lies in the hours of a partner. A form
 // cannot say midnight, so 23:59 means until the end of the day.
-func open(clock, from, until string) bool {
+func inHours(clock, from, until string) bool {
 	return clock >= from && (clock < until || until == "23:59")
 }
 
@@ -131,7 +131,7 @@ func (a ask) fits(ctx context.Context, q database.Querier, id uuid.UUID) (o opti
 		return o, problem("partner_service_off", name+" cannot be used for this here")
 	case o.way.Settings.Money.Currency != a.currency.Code():
 		return o, problem("partner_currency", name+" takes no payments in "+a.currency.Code())
-	case !open(a.clock, l.From, l.Until):
+	case !inHours(a.clock, l.From, l.Until):
 		return o, problem("partner_hours", "payments through "+name+" go from "+l.From+" to "+l.Until)
 	}
 	least, err := money.ParseDecimal(l.Least)
