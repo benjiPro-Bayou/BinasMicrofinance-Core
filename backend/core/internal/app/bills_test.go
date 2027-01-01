@@ -48,7 +48,7 @@ func (x *billing) newBiller(code string, bills object) string {
 	list := s["services"].([]object)
 	accounts := append([]object{{"name": "commission_income", "account_id": x.account("41300")}}, s["money"].(object)["accounts"].([]object)...)
 	s = partOf(partOf(s, "money", object{"out": "net", "accounts": accounts}), "fees", object{"steps": []object{{"until": "50000", "client": "5", "partner": "0"}}, "commission_percent": "1", "commission_kept": true, "payer": "receiver"})
-	s = with(s, object{"services": []object{list[0], service("bill", "debit", []string{"teller"}), x.status},
+	s = with(s, object{"services": []object{list[0], service("bill", "debit", []string{"teller", "app", "web"}), x.status},
 		"bills": with(object{"arrives": "live", "number_name": "Meter number", "number_least": 8, "number_most": 10, "number_signs": "digits", "check_digit": "none", "amount": "exact", "late": "accept", "again_hours": 24, "proof": "reference"}, bills)})
 	x.does(path+"/settings", object{"number": 0, "note": "First", "settings": s}, "")
 	for _, kind := range []struct{ name, result string }{{"name_check", inside.ResultPaid}, {"accepted", inside.ResultPaid}, {"refused", inside.ResultFailed}, {"no_answer", inside.ResultUnknown}} {
@@ -311,4 +311,62 @@ func TestBillSettlement(t *testing.T) {
 	if list, err := payments.Check(ctx, x.in().Pool); err != nil || len(list) > 0 {
 		t.Errorf("the money on its way: %v %v", list, err)
 	}
+}
+
+// A visitor without an account pays in cash. What was not paid is given back
+// once with its fee, in any branch (A3.11, A3.12, A3.13).
+func TestBillOfAVisitor(t *testing.T) {
+	t.Parallel()
+	x := withBiller(t, nil)
+	yared := x.teller(x.merkato, "yared.teller")
+	question := object{"partner_id": x.biller, "number": meter}
+	x.says(inside.ResultUnknown)
+	q := x.abel.does("/bills/questions", question, "")
+	x.expect("the cost", words(q["name"], q["cost"].(object)["fee"], q["cost"].(object)["total"]), "Almaz Tesfaye 5.00 1005.75")
+	form := with(question, object{"amount": "1000", "total": "1005.75", "check_id": q["check_id"], "seen": false, "visitor": object{"name": "Lulit  Abera", "phone": "0911223344"}})
+	nobody := with(form, nil)
+	delete(nobody, "visitor")
+	x.abel.does("/bills/payments", nobody, "field_missing")
+	x.abel.does("/bills/payments", with(form, object{"visitor": object{"name": "Lulit", "phone": "0911223344"}}), "name_short")
+	x.abel.does("/bills/payments", with(form, object{"visitor": object{"name": "Lulit Abera", "phone": "12"}}), "phone_form")
+	x.tester.does("/bills/payments", form, "no_open_drawer")
+	had, clearing := cashAt(x.abel), x.balance("22310")
+	done := x.abel.does("/bills/payments", form, "")
+	path := "/partner-payments/" + done["id"].(string)
+	x.expect("in the drawer and in the books", words(had, done["drawer"], x.balance("22310") != clearing), "40000.00 41005.75 true")
+	x.work()
+	p := x.abel.read(path)
+	x.expect("no answer yet", words(p["state"], p["account"], p["visitor"].(object)["name"], p["visitor"].(object)["to_fetch"]), "unknown <nil> Lulit Abera 0.00")
+	yared.refused(path, "outside_office")
+	receipt := done["receipt"].(string)
+	if code, a := yared.send("GET", "/bills/cash?receipt=000", nil, uuid.Nil); code != 422 || a["code"] != "receipt_unknown" {
+		t.Errorf("another receipt: %d %v", code, a)
+	}
+	p = yared.read("/bills/cash?receipt=" + receipt)
+	give := object{"version": p["version"], "amount": "1005.75", "seen": true}
+	yared.does(path+"/cash", give, "cash_nothing")
+
+	x.says(inside.ResultFailed)
+	x.due()
+	p = yared.read("/bills/cash?receipt=" + receipt)
+	x.expect("it was not paid", words(p["state"], p["visitor"].(object)["to_fetch"], x.balance("22310"), x.balance("22410")), "failed 1005.75 ETB 0.00 ETB 1005.75")
+	give["version"] = p["version"]
+	yared.does(path+"/cash", with(give, object{"seen": false}), "identity_missing")
+	yared.does(path+"/cash", with(give, object{"amount": "1000"}), "cash_whole")
+	yared.does(path+"/cash", give, "")
+	yared.does(path+"/cash", give, "cash_nothing")
+	p = yared.read("/bills/cash?receipt=" + receipt)
+	back := p["visitor"].(object)["fetched"].([]any)[0].(object)
+	x.expect("given back", words(back["amount"], back["office"].(object)["name"], cashAt(yared), x.balance("22410")), "1005.75 Merkato 18994.25 ETB 0.00")
+	if got := x.copy.db.Count(t, `SELECT count(*) FROM messages.outgoing WHERE kind IN ('payments.client_waits', 'payments.visitor_fetches')`); got != 2 {
+		t.Errorf("the visitor got %d messages", got)
+	}
+
+	// The bill can be paid again, and this time it arrives.
+	x.says(inside.ResultPaid)
+	q = x.abel.does("/bills/questions", question, "")
+	done = x.abel.does("/bills/payments", with(form, object{"check_id": q["check_id"]}), "")
+	x.work()
+	p = x.abel.read("/partner-payments/" + done["id"].(string))
+	x.expect("paid", words(p["state"], p["visitor"].(object)["to_fetch"]), "paid 0.00")
 }

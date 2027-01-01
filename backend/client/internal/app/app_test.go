@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -35,7 +36,10 @@ type scene struct {
 	in     *program.Institution
 	down   atomic.Bool
 	refuse atomic.Pointer[inside.Refusal]
-	asked  map[string]any // what the core got last, by address
+	lock   sync.Mutex
+	asked  map[string]any    // what the core got last, by address
+	says   map[string]string // what the pages answer, by address
+	many   map[string]int    // how often the core was asked
 }
 
 var (
@@ -46,12 +50,25 @@ var (
 
 func plays[In, Out any](s *scene, d *inside.Door, path string, out Out) {
 	inside.Handle(d, "POST /phones"+path, func(_ context.Context, _ *program.Institution, _ *http.Request, in In) (Out, error) {
-		s.asked[path] = in
+		s.hears(path, in)
 		if no := s.refuse.Load(); no != nil {
 			return out, *no
 		}
 		return out, nil
 	})
+}
+
+func (s *scene) hears(path string, in any) {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+	s.asked[path] = in
+	s.many[path]++
+}
+
+func (s *scene) got(path string) any {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+	return s.asked[path]
 }
 
 func newScene(t *testing.T) *scene {
@@ -66,7 +83,7 @@ func newScene(t *testing.T) *scene {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	s := &scene{T: t, asked: map[string]any{}}
+	s := &scene{T: t, asked: map[string]any{}, says: map[string]string{}, many: map[string]int{}}
 	var door http.Handler
 	played := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if s.down.Load() {
@@ -205,7 +222,7 @@ func TestEverythingIsCarried(t *testing.T) {
 			}
 		}
 		expected, _ := json.Marshal(want)
-		got, _ := json.Marshal(s.asked[c.core])
+		got, _ := json.Marshal(s.got(c.core))
 		if !same(string(got), string(expected)) {
 			t.Errorf("the core got for %s: %s, want %s", c.path, got, expected)
 		}
@@ -235,7 +252,7 @@ func TestStartAndSettings(t *testing.T) {
 	s.down.Store(false)
 
 	s.expect("language", s.problem("PUT", "/me/settings", "session-1", `{"language":"om"}`), "200 ")
-	if got := s.asked["/language"]; got != (inside.PhoneSpeaks{Token: "session-1", Language: "om"}) {
+	if got := s.got("/language"); got != (inside.PhoneSpeaks{Token: "session-1", Language: "om"}) {
 		t.Errorf("the core speaks %v", got)
 	}
 	s.expect("look", s.problem("PUT", "/me/settings", "session-1", `{"look":"light","hide_amounts":true}`), "200 ")

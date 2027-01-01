@@ -2,8 +2,10 @@ package app
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"mime/multipart"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"os/exec"
@@ -15,6 +17,7 @@ import (
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 
 	"binascore.local/backend/platform/inside"
+	"binascore.local/backend/platform/program"
 )
 
 const one = `0190a000-0000-7000-8000-000000000002`
@@ -48,11 +51,37 @@ var pages = []struct{ method, path, body, core, in, answer string }{
 	{"GET", "/my-data", "", "/my-data", `null`, `{"name":"Marta","local_name":"ማርታ","number":"7","born_on":"1995-02-01","mobile":"…78","email":"m…","address":"Bole","work":"Trade","branch":"Bole","officer":"Abel","papers":[{"kind":"Passport","number":"…12","valid_until":"2030-01-01"}],"permissions":[{"what":"bureau","given":true,"on_day":"2027-01-04"}]}`},
 	{"PUT", "/my-data/permissions", `{"what":"offers","given":true}`, "/my-data/permission", "", doneText},
 	{"GET", "/branches", "", "/branches", `null`, `{"items":[{"name":"Bole","own":true,"place":"Cameroon St","phone":"011","latitude":"8.9","longitude":"38.7","services":[{"name":"Teller","open":true,"opens":"08:00","closes":"16:00"}]}]}`},
+	{"GET", "/pay/places?language=am", "", "/pay/places", `{"language":"am"}`, `{"banks":[{"id":"` + one + `","name":"Sample","kind":"bank"}],"billers":[{"id":"` + one + `","name":"Water","number_name":"Meter","currency":"ETB","finds":true,"least":"1","most":"9","forms":[{"id":"` + one + `","title":"T","fields":[{"key":"k","kind":"list","label":"L","help":"h","needed":true,"least":1,"most":2,"choices":[{"value":"1","label":"One"}]}]}]}]}`},
+	{"POST", "/pay/find", `{"value":"marta","currency":"ETB"}`, "/pay/find", "", `{"id":"` + one + `","shown":"marta","name":"Marta A.","here":false,"bank":"Sample","payer":"7"}`},
+	{"POST", "/pay/ask", `{"kind":"own","account_id":"` + one + `","to_account_id":"` + client1 + `","amount":"5","note":"n"}`, "/pay/ask", "", `{"id":"` + one + `","kind":"own","account_id":"` + one + `","name":"Savings","to":"…17","currency":"ETB","enough":true,"ends_at":"2027-01-04T08:00:00Z","late":false,"same_day":true,"amount":"5.00","fee":"0.00","total":"5.00"}`},
+	{"GET", "/payments?month=2027-01", "", "/pay/month", `{"month":"2027-01"}`, `{"today":"2027-01-04","items":[` + ownText + `]}`},
+	{"GET", "/payments/" + one, "", "/pay/one", `{"id":"` + one + `"}`, ownText},
+	{"GET", "/aliases", "", "/aliases", `flat {"token":"session-1"}`, `{"items":[{"id":"` + one + `","kind":"phone","shown":"…44","state":"active","version":1,"wide":true,"accounts":[{"account":{"id":"` + one + `","number":"17"},"currency":"ETB"}]}]}`},
+	{"POST", "/aliases", `{"id":"` + one + `","version":0,"kind":"name","value":"marta","accounts":["` + one + `"],"wide":false,"pin":"738204"}`, "/aliases/save", `flat {"token":"session-1","id":"` + one + `","version":0,"kind":"name","value":"marta","accounts":["` + one + `"],"wide":false,"pin":"738204"}`, doneText},
+	{"POST", "/aliases/" + one + "/state", `{"version":1,"state":"paused"}`, "/aliases/state", `flat {"token":"session-1","id":"` + one + `","version":1,"state":"paused"}`, doneText},
+	{"POST", "/aliases/" + one + "/code", "", "/aliases/code", `flat {"token":"session-1","id":"` + one + `"}`, `{"until":"2027-01-04T08:00:00Z","test_code":"123456"}`},
+	{"POST", "/aliases/" + one + "/proof", `{"code":"123456"}`, "/aliases/proof", `flat {"token":"session-1","id":"` + one + `","code":"123456"}`, doneText},
 }
+
+const ownText = `{"id":"` + one + `","kind":"own","state":"paid","number":"P-1","at":"2027-01-04T08:00:00Z","date":"2027-01-04","account_id":"` + one + `","account_number":"17","name":"Savings","to":"…24","currency":"ETB","amount":"5.00","fee":"0.00","total":"5.00","returned":"0.00","wants_code":false}`
 
 func playsPages(s *scene, d *inside.Door) {
 	for _, p := range pages {
-		plays[map[string]any](s, d, p.core, json.RawMessage(p.answer))
+		s.says[p.core] = p.answer
+	}
+	for _, path := range []string{"/budget", "/pay/make", "/names", "/names/receiver"} {
+		s.says[path] = doneText
+	}
+	for path := range s.says {
+		inside.Handle(d, "POST /phones"+path, func(_ context.Context, _ *program.Institution, _ *http.Request, in map[string]any) (json.RawMessage, error) {
+			s.hears(path, in)
+			s.lock.Lock()
+			defer s.lock.Unlock()
+			if no := s.refuse.Load(); no != nil {
+				return nil, *no
+			}
+			return json.RawMessage(s.says[path]), nil
+		})
 	}
 }
 
@@ -68,8 +97,12 @@ func TestEveryPageIsCarried(t *testing.T) {
 		if in == "" {
 			in = p.body
 		}
-		got, _ := json.Marshal(s.asked[p.core])
-		if want := `{"token":"session-1","in":` + in + `}`; !same(string(got), want) {
+		got, _ := json.Marshal(s.got(p.core))
+		want := `{"token":"session-1","in":` + in + `}`
+		if rest, flat := strings.CutPrefix(in, "flat "); flat {
+			want = rest
+		}
+		if !same(string(got), want) {
 			t.Errorf("the core got for %s: %s, want %s", p.path, got, want)
 		}
 	}
@@ -95,6 +128,24 @@ func (s *scene) looks(number string, file []byte) string {
 	return title
 }
 
+// reads gives the words of a file, or nothing on a machine without the reader.
+func (s *scene) reads(file []byte) string {
+	s.Helper()
+	reader, err := exec.LookPath("pdftotext")
+	if err != nil {
+		return ""
+	}
+	at := filepath.Join(s.TempDir(), "open.pdf")
+	if err := os.WriteFile(at, file, 0o600); err != nil {
+		s.Fatal(err)
+	}
+	words, err := exec.CommandContext(s.Context(), reader, "-layout", at, "-").Output()
+	if err != nil {
+		s.Fatal(err)
+	}
+	return string(words)
+}
+
 // The file opens only with its password, holds the lines of the screen, and a
 // changed file is found out (A8.19).
 func TestStatementAsAFile(t *testing.T) {
@@ -108,7 +159,7 @@ func TestStatementAsAFile(t *testing.T) {
 		t.Fatal(status, text, err)
 	}
 	s.expect("its name", out.Name, "statement-0017-2026-12-01-2026-12-31.pdf")
-	got, _ := json.Marshal(s.asked["/statement"])
+	got, _ := json.Marshal(s.got("/statement"))
 	if strings.Contains(string(got), "coffee") {
 		t.Errorf("the core hears the password: %s", got)
 	}
@@ -126,17 +177,9 @@ func TestStatementAsAFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if reader, err := exec.LookPath("pdftotext"); err == nil { // not on every machine
-		at := filepath.Join(t.TempDir(), "open.pdf")
-		if err := os.WriteFile(at, plain, 0o600); err != nil {
-			t.Fatal(err)
-		}
-		words, err := exec.CommandContext(t.Context(), reader, "-layout", at, "-").Output()
-		if err != nil {
-			t.Fatal(err)
-		}
+	if words := s.reads(plain); words != "" {
 		for _, want := range []string{"Sample MFI", "ማርታ አበበ", "0001010000017", "2026-12-03", "+1,234,567.00", "1,235,567.00", "2026-12-09", "−1,234,332.50", "0001010000024", out.Number, "https://app.test/app/check"} {
-			if !strings.Contains(string(words), want) {
+			if !strings.Contains(words, want) {
 				t.Errorf("the page has no %q:\n%s", want, words)
 			}
 		}

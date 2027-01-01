@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/organisation"
@@ -458,6 +459,25 @@ func (m *Module) Changes(ctx context.Context, i *program.Institution, token stri
 			return err
 		}
 		return work(ctx, tx, k, c)
+	})
+}
+
+// Pays runs a payment of whoever is signed in. The key of the phone signed what
+// is paid, and then comes the PIN. The work gets the number of the phone.
+func (m *Module) Pays(ctx context.Context, i *program.Institution, token, pin string, proof inside.PhoneProof, about []string, name action.Name, work func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, phone string) (amount decimal.Decimal, currency string, err error)) error {
+	me, err := session(ctx, i.Pool, token)
+	if err != nil {
+		return err
+	}
+	if _, err := m.signed(ctx, i, me.number, inside.SignsPay, proof, about...); err != nil {
+		return err
+	}
+	return m.Changes(ctx, i, token, &pin, name, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) error {
+		amount, currency, err := work(ctx, tx, k, c, me.number)
+		if err != nil {
+			return err
+		}
+		return Made(ctx, tx, c, me.Id, "Payment", &amount, &currency)
 	})
 }
 

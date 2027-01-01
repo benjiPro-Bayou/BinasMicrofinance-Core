@@ -63,7 +63,11 @@ var kinds = map[string]string{
 // Texts are all texts of the page in English.
 func Texts() []string {
 	out := []string{"Mini statement", "Name", "Account", "Loan", "From", "Until", "Balance at the start", "Money in", "Money out", "Balance at the end", "Owed at the start", "Borrowed", "Paid back", "Owed at the end",
-		"Day", "What", "Amount", "Balance", "No payments in this time.", "Correction", "Taken back later", "Number of this statement", "Made on", "Whoever gets this file can check it at"}
+		"Day", "What", "Amount", "Balance", "No payments in this time.", "Correction", "Taken back later", "Number of this statement", "Made on", "Whoever gets this file can check it at",
+		"Receipt", "State", "Reference", "To", "Fee", "Total", "Came back", "Note", "Bill", "Their reference", "Code", "Number of this receipt"}
+	for _, x := range states {
+		out = append(out, x)
+	}
 	for _, k := range kinds {
 		out = append(out, k)
 	}
@@ -71,6 +75,9 @@ func Texts() []string {
 }
 
 func init() { api.DisableConfigDir() }
+
+// states say what became of a payment. "Being checked" is never "paid".
+var states = map[clientapi.PayState]string{clientapi.PayChecking: "Being checked. It is not paid yet.", clientapi.PayDone: "Paid", clientapi.PayReturned: "Not paid. The money came back."}
 
 // Head is what stands above every statement.
 type Head struct {
@@ -97,11 +104,11 @@ func grouped(amount string) string {
 	return sign + whole
 }
 
-// Draw makes the page and closes it with the password.
-func Draw(h Head, number string, made time.Time, s clientapi.Statement) ([]byte, error) {
+// sheet begins a page with the institution and the title on top, and with the
+// number and the address for checks below.
+func sheet(h Head, title, numbered, number string, made time.Time) *fpdf.Fpdf {
 	t := func(text string) string { return say(h.Language, text) }
-	loan := s.Account.Kind == clientapi.AccountKindLoan
-	const left, width, row = 15, 180, 6
+	const left, width = 15, 180
 	f := fpdf.New("P", "mm", "A4", "")
 	f.SetMargins(left, 15, left)
 	f.SetAutoPageBreak(false, 0)
@@ -109,7 +116,7 @@ func Draw(h Head, number string, made time.Time, s clientapi.Statement) ([]byte,
 	f.AddUTF8FontFromBytes("noto", "B", bold)
 	f.SetCreationDate(made)
 	f.SetModificationDate(made)
-	f.SetTitle(t("Mini statement")+" "+number, true)
+	f.SetTitle(title+" "+number, true)
 	f.SetAuthor(h.Institution, true)
 	f.SetLang(h.Language)
 	red, green, blue := color(h.Color)
@@ -117,7 +124,7 @@ func Draw(h Head, number string, made time.Time, s clientapi.Statement) ([]byte,
 		f.SetY(-17)
 		f.SetFont("noto", "", 8)
 		f.SetTextColor(90, 90, 90)
-		f.CellFormat(width-20, 4, t("Number of this statement")+": "+number+"  ·  "+t("Made on")+" "+made.Format("2006-01-02 15:04")+" UTC", "", 2, "L", false, 0, "")
+		f.CellFormat(width-20, 4, t(numbered)+": "+number+"  ·  "+t("Made on")+" "+made.Format("2006-01-02 15:04")+" UTC", "", 2, "L", false, 0, "")
 		f.CellFormat(width-20, 4, t("Whoever gets this file can check it at")+" "+h.Check, "", 0, "L", false, 0, "")
 		f.CellFormat(20, 4, strconv.Itoa(f.PageNo())+" / {pages}", "", 0, "R", false, 0, "")
 	})
@@ -128,8 +135,18 @@ func Draw(h Head, number string, made time.Time, s clientapi.Statement) ([]byte,
 	f.CellFormat(width, 8, h.Institution, "", 2, "L", false, 0, "")
 	f.SetFont("noto", "B", 12)
 	f.SetTextColor(20, 20, 20)
-	f.CellFormat(width, 7, t("Mini statement"), "", 1, "L", false, 0, "")
+	f.CellFormat(width, 7, title, "", 1, "L", false, 0, "")
 	f.Ln(2)
+	return f
+}
+
+// Draw makes the page and closes it with the password.
+func Draw(h Head, number string, made time.Time, s clientapi.Statement) ([]byte, error) {
+	t := func(text string) string { return say(h.Language, text) }
+	loan := s.Account.Kind == clientapi.AccountKindLoan
+	const width, row = 180, 6
+	red, green, blue := color(h.Color)
+	f := sheet(h, t("Mini statement"), "Number of this statement", number, made)
 	fact := func(name, value string) {
 		f.SetFont("noto", "", 9)
 		f.SetTextColor(90, 90, 90)
@@ -267,6 +284,13 @@ func Shown(number string) string {
 	return number[:4] + "-" + number[4:8] + "-" + number[8:12] + "-" + number[12:]
 }
 
+// keep remembers the number and the fingerprint of a file.
+func keep(ctx context.Context, pool *pgxpool.Pool, number string, file []byte, from, until day.Date, made time.Time) error {
+	print := sha256.Sum256(file)
+	_, err := pool.Exec(ctx, `INSERT INTO paper.file (number, print, from_on, until_on, made_at) VALUES ($1, $2, $3, $4, $5)`, number, print[:], from, until, made)
+	return err
+}
+
 // Make draws a statement and remembers its number and its fingerprint.
 func Make(ctx context.Context, pool *pgxpool.Pool, h Head, s clientapi.Statement) (out clientapi.StatementFile, err error) {
 	number, made := numberOf(), time.Now().UTC().Truncate(time.Second)
@@ -274,12 +298,56 @@ func Make(ctx context.Context, pool *pgxpool.Pool, h Head, s clientapi.Statement
 	if err != nil {
 		return out, err
 	}
-	print := sha256.Sum256(file)
-	if _, err := pool.Exec(ctx, `INSERT INTO paper.file (number, print, from_on, until_on, made_at) VALUES ($1, $2, $3, $4, $5)`, number, print[:], s.From, s.Until, made); err != nil {
+	end := s.Account.Number
+	return clientapi.StatementFile{Number: Shown(number), Name: "statement-" + end[max(len(end)-4, 0):] + "-" + s.From.String() + "-" + s.Until.String() + ".pdf", Content: file}, keep(ctx, pool, number, file, s.From, s.Until, made)
+}
+
+// MakeReceipt draws the receipt of one payment. It opens without a password.
+func MakeReceipt(ctx context.Context, pool *pgxpool.Pool, h Head, payer string, p clientapi.Receipt) (out clientapi.StatementFile, err error) {
+	number, made := numberOf(), time.Now().UTC().Truncate(time.Second)
+	t := func(text string) string { return say(h.Language, text) }
+	const left, width = 15, 180
+	f := sheet(h, t("Receipt"), "Number of this receipt", Shown(number), made)
+	fact := func(name, value string, weight string) {
+		if value == "" {
+			return
+		}
+		f.SetFont("noto", "", 10)
+		f.SetTextColor(90, 90, 90)
+		f.CellFormat(55, 8, t(name), "B", 0, "L", false, 0, "")
+		f.SetFont("noto", weight, 10)
+		f.SetTextColor(20, 20, 20)
+		f.SetX(left + 55)
+		f.MultiCell(width-55, 8, value, "B", "L", false)
+	}
+	sum := func(amount string) string { return p.Currency + " " + grouped(amount) }
+	text := func(s *string) string {
+		if s == nil {
+			return ""
+		}
+		return *s
+	}
+	fact("State", t(states[p.State]), "B")
+	fact("Reference", p.Number, "")
+	fact("Made on", p.At.UTC().Format("2006-01-02 15:04")+" UTC", "")
+	fact("From", payer+" · "+p.AccountNumber, "")
+	fact("Name", p.Name, "B")
+	fact("To", p.To, "")
+	fact("Bill", text(p.Bill), "")
+	fact("Amount", sum(p.Amount), "")
+	fact("Fee", sum(p.Fee), "")
+	fact("Total", sum(p.Total), "B")
+	if p.State == clientapi.PayReturned {
+		fact("Came back", sum(p.Returned), "B")
+	}
+	fact("Their reference", text(p.TheirReference), "")
+	fact("Code", text(p.Code), "B")
+	fact("Note", text(p.Note), "")
+	var page bytes.Buffer
+	if err := f.Output(&page); err != nil {
 		return out, err
 	}
-	end := s.Account.Number
-	return clientapi.StatementFile{Number: Shown(number), Name: "statement-" + end[max(len(end)-4, 0):] + "-" + s.From.String() + "-" + s.Until.String() + ".pdf", Content: file}, nil
+	return clientapi.StatementFile{Number: Shown(number), Name: "receipt-" + p.Number + ".pdf", Content: page.Bytes()}, keep(ctx, pool, number, page.Bytes(), p.Date, p.Date, made)
 }
 
 // Known is what anybody may hear about a statement.

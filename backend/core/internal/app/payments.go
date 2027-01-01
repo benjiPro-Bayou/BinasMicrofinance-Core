@@ -14,6 +14,8 @@ import (
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/imports"
+	"binascore.local/backend/core/internal/messages"
+	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/partners"
 	"binascore.local/backend/core/internal/payments"
 	"binascore.local/backend/core/internal/secrets"
@@ -591,4 +593,33 @@ func billFile() imports.Kind {
 			n, sum, err := payments.BillsFound(ctx, q, a.Records)
 			return n, map[string]decimal.Decimal{"Amount": sum}, err
 		}}
+}
+
+func (a *App) FindBillCash(ctx context.Context, r coreapi.FindBillCashRequestObject) (coreapi.FindBillCashResponseObject, error) {
+	out, err := payments.FindCash(ctx, current(ctx).Pool, r.Params.Receipt)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.FindBillCash200JSONResponse(out), nil
+}
+
+func (a *App) GiveBillCash(ctx context.Context, r coreapi.GiveBillCashRequestObject) (coreapi.GiveBillCashResponseObject, error) {
+	out, err := changed(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.CashGiven, error) {
+		return a.payments.GiveCash(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, a.stopped(ctx, current(ctx), err)
+	}
+	return coreapi.GiveBillCash200JSONResponse(out), nil
+}
+
+// tellPhone sends a message to somebody who is no client, in the main
+// language.
+func (a *App) tellPhone(ctx context.Context, tx pgx.Tx, keys *personal.Keys, phone personal.Text, kind string, values map[string]string) error {
+	_, main, _, err := organisation.Languages(ctx, tx)
+	if err != nil {
+		return err
+	}
+	_, err = a.messages.Send(ctx, tx, keys, kind, messages.To{Phone: phone, Language: main}, values)
+	return err
 }

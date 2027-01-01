@@ -48,7 +48,7 @@ matching: [organisation, ledger]
 # and what is set for each.
 partners: [organisation, ledger]
 # Payments to other banks and wallets through partners. The counter asks for them.
-payments: [organisation, messages, access, ledger, accounts, counter, partners, forms, aliases]
+payments: [organisation, messages, access, ledger, numbers, accounts, cash, counter, partners, forms, aliases]
 # What a payer fills in for a service of a partner.
 forms: [organisation, partners]
 # Menus of all portals and channels, and who sees what in them.
@@ -87,3 +87,6 @@ authority: [organisation, messages, access, ledger, loans, reports]
 devices: [organisation, messages, access, clients, accounts, files]
 # What clients ask for in the app. The loan application of it belongs to loans.
 requests: [organisation, messages, products, clients, loans]
+# Payments that clients make themselves, in the app and on the web. The money
+# moves where it always does; here is what the client saw and said yes to.
+paying: [organisation, messages, numbers, clients, accounts, loans, aliases, partners, payments]

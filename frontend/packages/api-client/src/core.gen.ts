@@ -9756,6 +9756,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bills/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A bill that a visitor paid in cash in any branch, found by its receipt */
+        get: operations["findBillCash"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner-payments/{id}/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give a visitor the cash back for a bill that was not paid */
+        post: operations["giveBillCash"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/partner-payments/{id}/returns": {
         parameters: {
             query?: never;
@@ -20006,6 +20040,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             reference: string;
+            /** @description For the cash of a visitor */
+            receipt?: string;
+            /** @description What is in the drawer now */
+            drawer?: string;
+            drawer_full?: boolean;
         };
         Biller: {
             /** Format: uuid */
@@ -20052,8 +20091,11 @@ export interface components {
         BillQuestion: {
             /** Format: uuid */
             partner_id: string;
-            /** Format: uuid */
-            account_id: string;
+            /**
+             * Format: uuid
+             * @description Without it somebody pays in cash who has no account here
+             */
+            account_id?: string;
             number: string;
             /** @description Without it the whole bill */
             amount?: components["schemas"]["Amount"];
@@ -20104,7 +20146,8 @@ export interface components {
             /** Format: uuid */
             partner_id: string;
             /** Format: uuid */
-            account_id: string;
+            account_id?: string;
+            visitor?: components["schemas"]["BillVisitor"];
             number: string;
             /**
              * Format: uuid
@@ -20120,6 +20163,39 @@ export interface components {
             /** Format: uuid */
             form_id?: string;
             values?: components["schemas"]["FormValues"];
+        };
+        /** @description Somebody without an account who pays in cash */
+        BillVisitor: {
+            name: string;
+            /** @description The final answer goes there by SMS */
+            phone: string;
+        };
+        PayingVisitor: {
+            name: string;
+            receipt: string;
+            /** @description Cash that waits for the visitor because the bill was not paid */
+            to_fetch: string;
+            /** @description Only when one payment is read */
+            fetched: components["schemas"]["CashFetched"][];
+        };
+        CashFetched: {
+            amount: string;
+            date: components["schemas"]["Day"];
+            office: components["schemas"]["Named"];
+            receipt: string;
+        };
+        CashGiven: {
+            /** Format: uuid */
+            id: string;
+            receipt: string;
+            /** @description What is in the drawer now */
+            drawer?: string;
+        };
+        CashFetching: {
+            version: components["schemas"]["Version"];
+            amount: components["schemas"]["Amount"];
+            /** @description The teller compared the receipt and the ID with the name */
+            seen: boolean;
         };
         PaidBill: {
             /** @description The number of the bill at the biller */
@@ -20160,7 +20236,9 @@ export interface components {
             service: components["schemas"]["PartnerServiceName"];
             channel: components["schemas"]["PayChannel"];
             office: components["schemas"]["Named"];
-            account: components["schemas"]["CounterParty"];
+            /** @description Nothing when a visitor paid in cash */
+            account?: components["schemas"]["CounterParty"];
+            visitor?: components["schemas"]["PayingVisitor"];
             bank: components["schemas"]["Named"];
             /** @description Only its last digits */
             number: string;
@@ -37836,6 +37914,66 @@ export interface operations {
                     "application/json": components["schemas"]["PartnerPayment"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    findBillCash: {
+        parameters: {
+            query: {
+                /** @description The number of the receipt or the reference */
+                receipt: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A bill that a visitor paid in cash in any branch, found by its receipt */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerPayment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    giveBillCash: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashFetching"];
+            };
+        };
+        responses: {
+            /** @description Give a visitor the cash back for a bill that was not paid */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashGiven"];
+                };
+            };
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };

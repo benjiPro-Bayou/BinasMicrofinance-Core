@@ -105,6 +105,8 @@ type Module struct {
 	// belong there, with a receipt. Without it they belong to the office of the
 	// account.
 	Counter uuid.UUID
+	// Channel is where the client asks, when it is not at a counter.
+	Channel coreapi.PayChannel
 	// Undone hears of an entry that another one took back.
 	Undone []func(ctx context.Context, tx pgx.Tx, c change.Record, entry, by uuid.UUID) error
 }

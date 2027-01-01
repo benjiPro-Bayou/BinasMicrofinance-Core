@@ -11,6 +11,7 @@ import (
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/accounts"
+	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/partners"
 	"binascore.local/backend/gen/coreapi"
@@ -100,8 +101,13 @@ func (m *Module) takeBack(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c
 	if err != nil {
 		return id, err
 	}
-	booked, err := m.Accounts.Book(reach.Without(ctx), tx, c, accounts.Other{Account: p.Account, Kind: coreapi.MoveTransfer, Amount: b.amount, Source: "payments.given_back", SourceID: id, Lines: side, Owed: true,
-		What: "a payment to " + p.to() + " was given back", Note: b.reason, Reference: p.Reference, Channel: coreapi.ChannelPartner, Office: p.Home})
+	var booked ledger.Booked
+	if p.Visitor != nil {
+		booked, err = p.keeps(ctx, tx, c, "payments.given_back", id, side, x.currency, b.amount)
+	} else {
+		booked, err = m.Accounts.Book(reach.Without(ctx), tx, c, accounts.Other{Account: p.Account, Kind: coreapi.MoveTransfer, Amount: b.amount, Source: "payments.given_back", SourceID: id, Lines: side, Owed: true,
+			What: "a payment to " + p.to() + " was given back", Note: b.reason, Reference: p.Reference, Channel: coreapi.ChannelPartner, Office: p.Home})
+	}
 	if err != nil {
 		return id, err
 	}
@@ -134,7 +140,11 @@ func (m *Module) takeBack(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c
 		return id, err
 	}
 	text := p.Currency + " " + x.text(b.amount)
-	if _, err := m.TellClient(ctx, tx, keys, p.Client, tellReturned, func(string) map[string]string {
+	kind := tellReturned
+	if p.Visitor != nil {
+		kind = tellFetch
+	}
+	if err := m.tells(ctx, tx, keys, p, kind, func(string) map[string]string {
 		return map[string]string{"amount": text, "bank": bank.Name, "reference": p.Reference}
 	}); err != nil {
 		return id, err

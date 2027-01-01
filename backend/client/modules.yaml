@@ -6,5 +6,9 @@ guard: []
 settings: []
 # Statements as files, and whether one of them was changed.
 paper: []
+# How a client arranged the own accounts, and which one pays by itself.
+cards: []
+# For what money was spent, the limits of each month, and who was told.
+budgets: []
 # The door through which the app asks. What is asked, the core decides.
-door: [guard, paper, settings]
+door: [budgets, cards, guard, paper, settings]

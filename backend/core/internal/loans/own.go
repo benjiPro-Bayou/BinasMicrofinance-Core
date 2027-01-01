@@ -184,3 +184,20 @@ func Lines(ctx context.Context, q database.Querier, id uuid.UUID, from, until da
 	})
 	return start, end, out, err
 }
+
+// OwnPay pays a loan of a client as the client asked without staff. It gives
+// the entry.
+func (m *Module) OwnPay(ctx context.Context, tx pgx.Tx, c change.Record, client, id, account uuid.UUID, amount string, note *string) (entry uuid.UUID, err error) {
+	var now int
+	err = tx.QueryRow(ctx, `SELECT version FROM loans.account WHERE id = $1 AND client_id = $2 FOR UPDATE`, id, client).Scan(&now)
+	if err == pgx.ErrNoRows {
+		err = record.NotFound
+	}
+	if err != nil {
+		return entry, err
+	}
+	if _, err := m.Pay(ctx, tx, c, id, coreapi.LoanPaymentInput{Version: now, What: coreapi.LoanPays, On: c.BusinessDate, Amount: amount, AccountId: account, Note: note}); err != nil {
+		return entry, err
+	}
+	return entry, tx.QueryRow(ctx, `SELECT entry_id FROM loans.movement WHERE loan_id = $1 ORDER BY id DESC LIMIT 1`, id).Scan(&entry)
+}

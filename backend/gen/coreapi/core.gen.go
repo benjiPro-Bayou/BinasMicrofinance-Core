@@ -10218,8 +10218,8 @@ type BillFoundProblem string
 
 // BillInput defines model for BillInput.
 type BillInput struct {
-	AccountId openapi_types.UUID `json:"account_id"`
-	Amount    Amount             `json:"amount"`
+	AccountId *openapi_types.UUID `json:"account_id,omitempty"`
+	Amount    Amount              `json:"amount"`
 
 	// CheckId The bill as the payer saw it
 	CheckId   *openapi_types.UUID `json:"check_id,omitempty"`
@@ -10235,11 +10235,15 @@ type BillInput struct {
 
 	// Values What was filled in, by the keys of the fields
 	Values *FormValues `json:"values,omitempty"`
+
+	// Visitor Somebody without an account who pays in cash
+	Visitor *BillVisitor `json:"visitor,omitempty"`
 }
 
 // BillQuestion defines model for BillQuestion.
 type BillQuestion struct {
-	AccountId openapi_types.UUID `json:"account_id"`
+	// AccountId Without it somebody pays in cash who has no account here
+	AccountId *openapi_types.UUID `json:"account_id,omitempty"`
 
 	// Amount Without it the whole bill
 	Amount *Amount `json:"amount,omitempty"`
@@ -10254,6 +10258,14 @@ type BillQuestion struct {
 
 	// Values What was filled in, by the keys of the fields
 	Values *FormValues `json:"values,omitempty"`
+}
+
+// BillVisitor Somebody without an account who pays in cash
+type BillVisitor struct {
+	Name string `json:"name"`
+
+	// Phone The final answer goes there by SMS
+	Phone string `json:"phone"`
 }
 
 // Biller defines model for Biller.
@@ -10763,6 +10775,28 @@ type CashDrawerList struct {
 // CashDrawerStatus defines model for CashDrawerStatus.
 type CashDrawerStatus string
 
+// CashFetched defines model for CashFetched.
+type CashFetched struct {
+	Amount string `json:"amount"`
+
+	// Date A day without a time, always in the Gregorian calendar
+	Date    Day    `json:"date"`
+	Office  Named  `json:"office"`
+	Receipt string `json:"receipt"`
+}
+
+// CashFetching defines model for CashFetching.
+type CashFetching struct {
+	Amount Amount `json:"amount"`
+
+	// Seen The teller compared the receipt and the ID with the name
+	Seen bool `json:"seen"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
 // CashGive defines model for CashGive.
 type CashGive struct {
 	Amount   Amount  `json:"amount"`
@@ -10771,6 +10805,14 @@ type CashGive struct {
 
 	// TurnId The open drawer that gets the cash
 	TurnId openapi_types.UUID `json:"turn_id"`
+}
+
+// CashGiven defines model for CashGiven.
+type CashGiven struct {
+	// Drawer What is in the drawer now
+	Drawer  *string            `json:"drawer,omitempty"`
+	Id      openapi_types.UUID `json:"id"`
+	Receipt string             `json:"receipt"`
 }
 
 // CashLine defines model for CashLine.
@@ -19046,7 +19088,7 @@ type PartnerOurField string
 
 // PartnerPayment defines model for PartnerPayment.
 type PartnerPayment struct {
-	Account CounterParty `json:"account"`
+	Account *CounterParty `json:"account,omitempty"`
 
 	// Alias With which the receiver was found
 	Alias *string `json:"alias,omitempty"`
@@ -19093,8 +19135,9 @@ type PartnerPayment struct {
 
 	// Version 0 for a new record, otherwise the version that was read. When somebody
 	// else changed the record since, the change is refused.
-	Version Version `json:"version"`
-	Waits   *Waits  `json:"waits,omitempty"`
+	Version Version        `json:"version"`
+	Visitor *PayingVisitor `json:"visitor,omitempty"`
+	Waits   *Waits         `json:"waits,omitempty"`
 
 	// Why Why it failed
 	Why *string `json:"why,omitempty"`
@@ -19143,8 +19186,14 @@ type PartnerPaymentList struct {
 
 // PartnerPaymentMade defines model for PartnerPaymentMade.
 type PartnerPaymentMade struct {
-	Id        openapi_types.UUID `json:"id"`
-	Reference string             `json:"reference"`
+	// Drawer What is in the drawer now
+	Drawer     *string            `json:"drawer,omitempty"`
+	DrawerFull *bool              `json:"drawer_full,omitempty"`
+	Id         openapi_types.UUID `json:"id"`
+
+	// Receipt For the cash of a visitor
+	Receipt   *string `json:"receipt,omitempty"`
+	Reference string  `json:"reference"`
 }
 
 // PartnerPaymentState approved: booked and not sent yet; unknown: no clear answer, and the money stays on hold
@@ -19512,6 +19561,17 @@ type PasswordRules struct {
 
 // PayChannel How a client pays or takes money. Standing instructions run at night
 type PayChannel string
+
+// PayingVisitor defines model for PayingVisitor.
+type PayingVisitor struct {
+	// Fetched Only when one payment is read
+	Fetched []CashFetched `json:"fetched"`
+	Name    string        `json:"name"`
+	Receipt string        `json:"receipt"`
+
+	// ToFetch Cash that waits for the visitor because the bill was not paid
+	ToFetch string `json:"to_fetch"`
+}
 
 // PaymentOrder defines model for PaymentOrder.
 type PaymentOrder struct {
@@ -23781,6 +23841,12 @@ type SaveBankParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// FindBillCashParams defines parameters for FindBillCash.
+type FindBillCashParams struct {
+	// Receipt The number of the receipt or the reference
+	Receipt string `form:"receipt" json:"receipt"`
+}
+
 // PayBillParams defines parameters for PayBill.
 type PayBillParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -26986,6 +27052,18 @@ type DecidePartnerPaymentParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// GiveBillCashParams defines parameters for GiveBillCash.
+type GiveBillCashParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // BringPartnerPaymentBackParams defines parameters for BringPartnerPaymentBack.
 type BringPartnerPaymentBackParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -28826,6 +28904,9 @@ type QuotePartnerPaymentJSONRequestBody = PartnerQuoteInput
 // DecidePartnerPaymentJSONRequestBody defines body for DecidePartnerPayment for application/json ContentType.
 type DecidePartnerPaymentJSONRequestBody = PartnerPaymentDecision
 
+// GiveBillCashJSONRequestBody defines body for GiveBillCash for application/json ContentType.
+type GiveBillCashJSONRequestBody = CashFetching
+
 // BringPartnerPaymentBackJSONRequestBody defines body for BringPartnerPaymentBack for application/json ContentType.
 type BringPartnerPaymentBackJSONRequestBody = PartnerGivenBackInput
 
@@ -29272,6 +29353,9 @@ type ServerInterface interface {
 	// ListBillers Who takes money for bills at the counter now
 	// (GET /billers)
 	ListBillers(w http.ResponseWriter, r *http.Request)
+	// FindBillCash A bill that a visitor paid in cash in any branch, found by its receipt
+	// (GET /bills/cash)
+	FindBillCash(w http.ResponseWriter, r *http.Request, params FindBillCashParams)
 	// PayBill Pay a bill from an account of a client
 	// (POST /bills/payments)
 	PayBill(w http.ResponseWriter, r *http.Request, params PayBillParams)
@@ -30496,6 +30580,9 @@ type ServerInterface interface {
 	// DecidePartnerPayment Write down what the partner said about a payment without an answer
 	// (POST /partner-payments/{id}/answer)
 	DecidePartnerPayment(w http.ResponseWriter, r *http.Request, id Id, params DecidePartnerPaymentParams)
+	// GiveBillCash Give a visitor the cash back for a bill that was not paid
+	// (POST /partner-payments/{id}/cash)
+	GiveBillCash(w http.ResponseWriter, r *http.Request, id Id, params GiveBillCashParams)
 	// BringPartnerPaymentBack Write down money that a partner gave back for a payment that was paid
 	// (POST /partner-payments/{id}/returns)
 	BringPartnerPaymentBack(w http.ResponseWriter, r *http.Request, id Id, params BringPartnerPaymentBackParams)
@@ -36004,6 +36091,39 @@ func (siw *ServerInterfaceWrapper) ListBillers(w http.ResponseWriter, r *http.Re
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListBillers(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// FindBillCash operation middleware
+func (siw *ServerInterfaceWrapper) FindBillCash(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params FindBillCashParams
+
+	// ------------- Required query parameter "receipt" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "receipt", r.URL.Query(), &params.Receipt, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "receipt"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "receipt", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.FindBillCash(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -61810,6 +61930,98 @@ func (siw *ServerInterfaceWrapper) DecidePartnerPayment(w http.ResponseWriter, r
 	handler.ServeHTTP(w, r)
 }
 
+// GiveBillCash operation middleware
+func (siw *ServerInterfaceWrapper) GiveBillCash(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GiveBillCashParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GiveBillCash(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // BringPartnerPaymentBack operation middleware
 func (siw *ServerInterfaceWrapper) BringPartnerPaymentBack(w http.ResponseWriter, r *http.Request) {
 
@@ -72256,6 +72468,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partner-payments", wrapper.MakePartnerPayment)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partner-arrivals", wrapper.ListPartnerArrivals)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partner-payments/{id}", wrapper.GetPartnerPayment)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/bills/cash", wrapper.FindBillCash)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partner-payments/{id}/cash", wrapper.GiveBillCash)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partner-payments/{id}/returns", wrapper.BringPartnerPaymentBack)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partner-arrivals/{id}", wrapper.GetPartnerArrival)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partner-arrivals/{id}/returns", wrapper.SendPartnerArrivalBack)
@@ -75588,6 +75802,45 @@ type ListBillersdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response ListBillersdefaultApplicationProblemPlusJSONResponse) VisitListBillersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FindBillCashRequestObject struct {
+	Params FindBillCashParams
+}
+
+type FindBillCashResponseObject interface {
+	VisitFindBillCashResponse(w http.ResponseWriter) error
+}
+
+type FindBillCash200JSONResponse PartnerPayment
+
+func (response FindBillCash200JSONResponse) VisitFindBillCashResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FindBillCashdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response FindBillCashdefaultApplicationProblemPlusJSONResponse) VisitFindBillCashResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -94217,6 +94470,61 @@ func (response DecidePartnerPaymentdefaultApplicationProblemPlusJSONResponse) Vi
 	return err
 }
 
+type GiveBillCashRequestObject struct {
+	Id     Id `json:"id"`
+	Params GiveBillCashParams
+	Body   *GiveBillCashJSONRequestBody
+}
+
+type GiveBillCashResponseObject interface {
+	VisitGiveBillCashResponse(w http.ResponseWriter) error
+}
+
+type GiveBillCash200JSONResponse CashGiven
+
+func (response GiveBillCash200JSONResponse) VisitGiveBillCashResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GiveBillCash202JSONResponse struct{ WaitsJSONResponse }
+
+func (response GiveBillCash202JSONResponse) VisitGiveBillCashResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GiveBillCashdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GiveBillCashdefaultApplicationProblemPlusJSONResponse) VisitGiveBillCashResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type BringPartnerPaymentBackRequestObject struct {
 	Id     Id `json:"id"`
 	Params BringPartnerPaymentBackParams
@@ -101814,6 +102122,9 @@ type StrictServerInterface interface {
 	// ListBillers Who takes money for bills at the counter now
 	// (GET /billers)
 	ListBillers(ctx context.Context, request ListBillersRequestObject) (ListBillersResponseObject, error)
+	// FindBillCash A bill that a visitor paid in cash in any branch, found by its receipt
+	// (GET /bills/cash)
+	FindBillCash(ctx context.Context, request FindBillCashRequestObject) (FindBillCashResponseObject, error)
 	// PayBill Pay a bill from an account of a client
 	// (POST /bills/payments)
 	PayBill(ctx context.Context, request PayBillRequestObject) (PayBillResponseObject, error)
@@ -103038,6 +103349,9 @@ type StrictServerInterface interface {
 	// DecidePartnerPayment Write down what the partner said about a payment without an answer
 	// (POST /partner-payments/{id}/answer)
 	DecidePartnerPayment(ctx context.Context, request DecidePartnerPaymentRequestObject) (DecidePartnerPaymentResponseObject, error)
+	// GiveBillCash Give a visitor the cash back for a bill that was not paid
+	// (POST /partner-payments/{id}/cash)
+	GiveBillCash(ctx context.Context, request GiveBillCashRequestObject) (GiveBillCashResponseObject, error)
 	// BringPartnerPaymentBack Write down money that a partner gave back for a payment that was paid
 	// (POST /partner-payments/{id}/returns)
 	BringPartnerPaymentBack(ctx context.Context, request BringPartnerPaymentBackRequestObject) (BringPartnerPaymentBackResponseObject, error)
@@ -105687,6 +106001,32 @@ func (sh *strictHandler) ListBillers(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListBillersResponseObject); ok {
 		if err := validResponse.VisitListBillersResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// FindBillCash operation middleware
+func (sh *strictHandler) FindBillCash(w http.ResponseWriter, r *http.Request, params FindBillCashParams) {
+	var request FindBillCashRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.FindBillCash(ctx, request.(FindBillCashRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "FindBillCash")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(FindBillCashResponseObject); ok {
+		if err := validResponse.VisitFindBillCashResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -117731,6 +118071,40 @@ func (sh *strictHandler) DecidePartnerPayment(w http.ResponseWriter, r *http.Req
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(DecidePartnerPaymentResponseObject); ok {
 		if err := validResponse.VisitDecidePartnerPaymentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GiveBillCash operation middleware
+func (sh *strictHandler) GiveBillCash(w http.ResponseWriter, r *http.Request, id Id, params GiveBillCashParams) {
+	var request GiveBillCashRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body GiveBillCashJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GiveBillCash(ctx, request.(GiveBillCashRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GiveBillCash")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GiveBillCashResponseObject); ok {
+		if err := validResponse.VisitGiveBillCashResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

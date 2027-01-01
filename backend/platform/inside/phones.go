@@ -49,6 +49,8 @@ const (
 	SignsForgot   = "forgot"
 	SignsLook     = "question"
 	SignsAnswer   = "answer"
+	// SignsPay is about a question of a payment and its total.
+	SignsPay = "pay"
 )
 
 // PhoneText is what a phone signs: where, what for, the challenge, and what

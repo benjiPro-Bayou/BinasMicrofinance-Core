@@ -3,6 +3,13 @@ export const amountText = (amount: string) => { const [whole = '', part] = amoun
 /** With + in front when the balance went up. */
 export const signedText = (amount: string) => (/^-|^0(\.0*)?$/.test(amount) ? amountText(amount) : `+${amountText(amount)}`);
 export const isZero = (amount: string) => /^-?0*(\.0*)?$/.test(amount);
+/** An amount as a whole number of its ten thousandths, to compare. */
+const parts = (a: string) => { const [whole = '0', part = ''] = a.split('.'); return BigInt(whole + part.padEnd(4, '0').slice(0, 4)); };
+export const less = (a: string, b: string) => parts(a) < parts(b);
+/** Whether `some` is at least so many percent of `all`. */
+export const reaches = (some: string, all: string, percent: number) => parts(some) * BigInt(100) >= parts(all) * BigInt(percent);
+/** Whole percent, never more than it is. */
+export const percentOf = (some: string, all: string) => (parts(all) > 0 ? Number((parts(some) * BigInt(100)) / parts(all)) : 0);
 /** What was typed with separators, as the server wants it. */
 export const plainAmount = (typed: string) => typed.replace(/,/g, '').replace(/\.$/, '');
 /** A sum without any number that could round. */

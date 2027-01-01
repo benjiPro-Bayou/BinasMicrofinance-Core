@@ -3,13 +3,13 @@ import * as SecureStore from 'expo-secure-store';
 import { isLanguage } from '@binas/languages';
 import app from '../../app.json';
 import { phoneKey } from '../../modules/phone-key';
-import { No, ask, type Input, type Me, type PhoneOfClient, type Question, type Start, type Try } from './server';
+import { No, ask, type Input, type Me, type PayCategory, type PhoneOfClient, type Question, type Receipt, type Start, type Try } from './server';
 import { getState, hideAgain, set, withUser, type Way } from './store';
 
 export const VERSION = app.expo.version;
 
 // ---------- what the phone signs
-type About = { what: 'join' | 'new-phone' | 'sign-in' | 'forgot' | 'question' | 'answer'; about: string[] };
+type About = { what: 'join' | 'new-phone' | 'sign-in' | 'forgot' | 'question' | 'answer' | 'pay'; about: string[] };
 /** The same text as in platform/inside/phones.go of the backend. Each proof is good once and for one thing. */
 async function proof({ what, about }: About) {
   const { nonce } = await ask<{ nonce: string }>('POST', '/challenge');
@@ -128,6 +128,8 @@ export const idle = () => { const s = getState(); return !!s.token && !!s.me && 
 
 export const saveSettings = (s: Input['settings']) => mine('PUT', '/me/settings', s);
 export const changeSecret = (what: 'pin' | 'password', old: string, fresh: string) => mine('PUT', '/me/secret', { what, old, new: fresh } satisfies Input['secret']);
+/** The yes to a payment. This phone signs what it is and how much. The same yes twice pays once. */
+export const pay = async (id: string, total: string, pin: string, category?: PayCategory) => mine<Receipt>('POST', '/pay', { id, total, pin, category, proof: await proof({ what: 'pay', about: [id, total] }) } satisfies Input['yes']);
 export const phones = async () => (await mine<{ items: PhoneOfClient[] }>('GET', '/me/phones')).items;
 export async function stopPhone(p: PhoneOfClient, reason: Input['stop']['reason'], pin: string) {
   await mine('POST', `/me/phones/${p.registration}/stop`, { reason, pin } satisfies Input['stop']);

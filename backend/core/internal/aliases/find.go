@@ -85,6 +85,23 @@ func Search(ctx context.Context, q database.Querier, k *personal.Keys, who chang
 		}
 		return out, asked, keep(ctx, q, &out, Asked{Who: who.ID, search: k.SearchValue(place, "extra\n"+x.Number), shown: x.Number + ", " + *out.Payer}, nil, &x.ID, &b.ID, nil, nil)
 	}
+	if who.Kind == change.Client { // staff look for accounts on their own page
+		there, err := accounts.Numbered(ctx, q, strings.ReplaceAll(text, " ", ""))
+		if err != nil {
+			return out, asked, err
+		}
+		if there != nil {
+			b, name, err := owner(ctx, q, there.ID, r)
+			if err != nil {
+				return out, asked, err
+			}
+			if b.Currency != in.Currency {
+				return out, asked, errMoney
+			}
+			out = coreapi.AliasFound{Shown: b.Number, Name: name, Here: true}
+			return out, asked, keep(ctx, q, &out, Asked{Who: who.ID, search: k.SearchValue(place, "account\n"+b.Number), shown: b.Number}, nil, nil, &b.ID, nil, nil)
+		}
+	}
 	meant, err := guesses(ctx, q, text)
 	if err != nil {
 		return out, asked, err
@@ -191,9 +208,12 @@ func Use(ctx context.Context, q database.Querier, k *personal.Keys, who, id uuid
 	}
 	f.Account = *account
 	good := false
-	if alias != nil {
+	switch {
+	case alias != nil:
 		err = q.QueryRow(ctx, `SELECT EXISTS (SELECT FROM aliases.alias a JOIN aliases.target t ON t.alias_id = a.id WHERE a.id = $1 AND a.state = 'active' AND t.account_id = $2)`, *alias, f.Account).Scan(&good)
-	} else {
+	case f.extra == nil: // the number of the account itself
+		good = true
+	default:
 		err = q.QueryRow(ctx, `SELECT EXISTS (SELECT FROM aliases.extra WHERE id = $1 AND active)`, *f.extra).Scan(&good)
 	}
 	if err == nil && !good {
