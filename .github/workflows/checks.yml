@@ -18,6 +18,11 @@ jobs:
   backend:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The tests of the core program take longest, so three machines share them.
+        part: [rest, 1/3, 2/3, 3/3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -25,7 +30,8 @@ jobs:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
       - run: make check
-      - run: make test-backend
+        if: matrix.part == 'rest'
+      - run: make test-backend PART=${{ matrix.part }}
 
   agreement-and-frontend:
     runs-on: ubuntu-24.04

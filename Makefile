@@ -24,8 +24,8 @@ test: test-backend test-frontend
 
 test-backend: ## on a real PostgreSQL, Vault and storage that live only for the test
 	tests/servers.sh start $(TEST_PORT)
-	cd backend && $$(../tests/servers.sh settings $(TEST_PORT)) go test -race -timeout 25m ./...; \
-		result=$$?; ../tests/servers.sh stop $(TEST_PORT); exit $$result
+	tests/backend.sh $(TEST_PORT) $(PART); \
+		result=$$?; tests/servers.sh stop $(TEST_PORT); exit $$result
 
 test-frontend:
 	cd frontend && npm run typecheck && npm test
