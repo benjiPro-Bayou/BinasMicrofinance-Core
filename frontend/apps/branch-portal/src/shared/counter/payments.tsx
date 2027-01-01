@@ -26,8 +26,8 @@ export function Payments({ label, from, page, office, right, short, empty = 'No 
       { name: 'Receipt', cell: (p) => <Link className="num" href={page(p.id)}>{p.receipt}</Link> },
       { name: 'Time', cell: (p) => { const [day, clock] = fullTime(p.at).split(', '); return short ? clock : <><span className="whole">{day}</span> <small>{clock}</small></>; } },
       ...(office ? [{ name: 'Teller', cell: (p: Payment) => <>{p.teller.name}{p.drawer && <small>, {p.drawer}</small>}</> }] : []),
-      { name: 'Client', cell: (p) => <>{p.account.name}{!short && <small>, {p.account.number}</small>}</> },
-      { name: 'What', cell: (p) => <>{nameOf(p)}{p.to && <small> to {p.to.name}</small>}</> },
+      { name: 'Client', cell: (p) => (p.kind === 'deposit' && p.through) || <>{p.account.name}{!short && <small>, {p.account.number}</small>}</> },
+      { name: 'What', cell: (p) => <>{nameOf(p)}{p.to && <small> to {p.through ?? p.to.name}</small>}</> },
       { name: 'Cash in', right: true, cell: (p) => (p.cash && cameIn(p) ? sum(p) : '') },
       { name: 'Cash out', right: true, cell: (p) => (p.cash && !cameIn(p) ? sum(p) : '') },
       ...(short ? [] : [

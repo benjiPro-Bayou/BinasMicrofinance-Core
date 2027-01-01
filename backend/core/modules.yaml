@@ -34,9 +34,12 @@ limits: [organisation, messages, access, products, clients, accounts, files]
 shares: [organisation, ledger, numbers, calculation, products, clients, accounts]
 # Vaults and drawers. Payments of clients take and give their cash here.
 cash: [organisation, access, ledger]
+# Short names with which clients are paid, extra numbers of an account, and
+# names that only the client sees.
+aliases: [organisation, messages, access, numbers, clients, accounts, partners]
 # Clients at the counter: a payment changes the drawer, the account and the
 # ledger together.
-counter: [organisation, access, ledger, products, clients, accounts, cash, loans]
+counter: [organisation, access, ledger, products, clients, accounts, cash, loans, aliases]
 # Money sent by name: cash comes in at one branch and goes out at another.
 remittances: [organisation, messages, access, ledger, numbers, clients, accounts, cash, watch]
 # Statements of banks beside the ledger. How a file is read, imports know.
@@ -45,7 +48,7 @@ matching: [organisation, ledger]
 # and what is set for each.
 partners: [organisation, ledger]
 # Payments to other banks and wallets through partners. The counter asks for them.
-payments: [organisation, messages, access, ledger, accounts, counter, partners, forms]
+payments: [organisation, messages, access, ledger, accounts, counter, partners, forms, aliases]
 # What a payer fills in for a service of a partner.
 forms: [organisation, partners]
 # Menus of all portals and channels, and who sees what in them.

@@ -42,7 +42,7 @@ export function OneArrival({ id }: { id: string }) {
         <Card title={money(a)} right={a.settled ? <Chip tone="good">Settled</Chip> : <Chip tone="wait">The partner owes it</Chip>}>
           <Details items={[
             ['Reference', <span key="r" className="num">{a.reference}</span>], ['Reference of the partner', <span key="t" className="num">{a.partner_reference}</span>], ['Time', fullTime(a.at)], ['Through', a.partner.name],
-            ['From', [a.from_name, a.from_bank, a.from_number].filter(Boolean).join(', ')], ['To', `${a.account.name}, ${a.account.number}`], ['Office', a.office.name], ...(a.note ? [['What for', a.note] as [string, string]] : []),
+            ['From', [a.from_name, a.from_bank, a.from_number].filter(Boolean).join(', ')], ['To', `${a.account.name}, ${a.account.number}`], ['Office', a.office.name], ...(a.payer ? [['Paid for', a.payer] as [string, string]] : []), ...(a.note ? [['What for', a.note] as [string, string]] : []),
             ...(isNothing(a.returned) ? [] : [['Went back', money({ currency: a.currency, amount: a.returned })], ['Left', money({ currency: a.currency, amount: minus(a.amount, a.returned) })]] as [string, string][]),
           ]} />
         </Card>

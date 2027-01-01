@@ -718,6 +718,7 @@ func TestScreens(t *testing.T) {
 	s.provisionSamples()
 	s.partnerSamples()
 	go s.app.runPayments(t.Context(), s.in())
+	go s.app.runAliases(t.Context(), s.in())
 	go s.app.Watch(t.Context())
 	go s.app.runImports(t.Context(), s.in())
 	go s.app.runSecrets(t.Context(), s.in())

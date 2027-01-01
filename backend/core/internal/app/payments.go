@@ -237,7 +237,11 @@ func (a *App) QuotePartnerPayment(ctx context.Context, r coreapi.QuotePartnerPay
 	if err != nil {
 		return nil, err
 	}
-	out, err := a.payments.Quote(reach.Without(ctx), i, keys, coreapi.ChannelTeller, *r.Body)
+	me, err := access.Asks(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out, err := a.payments.Quote(reach.Without(ctx), i, keys, me.ID, coreapi.ChannelTeller, *r.Body)
 	if err != nil {
 		return nil, err
 	}

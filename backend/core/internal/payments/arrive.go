@@ -14,6 +14,7 @@ import (
 	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/accounts"
+	"binascore.local/backend/core/internal/aliases"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/partners"
 	"binascore.local/backend/gen/coreapi"
@@ -101,24 +102,33 @@ func asks(ctx context.Context, q database.Querier, code string, test bool, may c
 	return w, err
 }
 
-// takes finds the account of a client that can take money.
-func takes(ctx context.Context, q database.Querier, number, currency string) (b accounts.Brief, err error) {
+// takes finds the account of a client that can take money. It gives the extra
+// number too, when somebody pays with one.
+func takes(ctx context.Context, q database.Querier, number, currency string) (b accounts.Brief, x *aliases.Extra, err error) {
 	found, err := accounts.WithNumbers(ctx, q, []string{number})
 	if err != nil {
-		return b, err
+		return b, nil, err
 	}
 	id, there := found[number]
 	if !there {
-		return b, noAccount
+		if x, err = aliases.Arrives(ctx, q, number); err != nil {
+			return b, nil, err
+		}
+	}
+	if x != nil {
+		id, there = x.Account, true
+	}
+	if !there {
+		return b, nil, noAccount
 	}
 	all, err := accounts.Briefs(ctx, q, []uuid.UUID{id})
 	if err != nil {
-		return b, err
+		return b, nil, err
 	}
 	if b = all[id]; currency != "" && b.Currency != currency || b.Status != coreapi.AccountActive && b.Status != coreapi.AccountDormant {
-		return b, noAccount
+		return b, nil, noAccount
 	}
-	return b, nil
+	return b, x, nil
 }
 
 // NameFor tells a partner who owns an account, so that its client can say yes.
@@ -130,7 +140,7 @@ func (m *Module) NameFor(ctx context.Context, i *program.Institution, code strin
 	if in.Test { // nobody learns a real name in the test area
 		return inside.PartnerHearsName{Name: "Test Person", Currency: w.Settings.Money.Currency}, nil
 	}
-	b, err := takes(ctx, i.Pool, in.Number, in.Currency)
+	b, _, err := takes(ctx, i.Pool, in.Number, in.Currency)
 	if err != nil {
 		return out, err
 	}
@@ -236,7 +246,7 @@ func (m *Module) arrive(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 	if a.clock < l.From || a.clock >= l.Until {
 		return "", no(http.StatusUnprocessableEntity, "outside_hours", "payments come from "+l.From+" to "+l.Until)
 	}
-	to, err := takes(ctx, tx, in.Number, currency.Code())
+	to, extra, err := takes(ctx, tx, in.Number, currency.Code())
 	if err != nil {
 		return "", err
 	}
@@ -280,14 +290,23 @@ func (m *Module) arrive(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 		return "", err
 	}
 	ctx = reach.Without(ctx)
+	note, payer := in.Note, (*string)(nil)
+	if extra != nil {
+		payer, note = ptr(extra.Who()), *extra.Note(&in.Note)
+	}
 	b, err := m.Accounts.Book(ctx, tx, c, accounts.Other{Account: to.ID, Kind: coreapi.MoveTransfer, Amount: amount, Source: ArrivalRecord, SourceID: id, Lines: side,
-		What: "payment from another bank", Note: in.Note, Reference: reference, Channel: coreapi.ChannelPartner, Office: to.Office})
+		What: "payment from another bank", Note: note, Reference: reference, Channel: coreapi.ChannelPartner, Office: to.Office})
 	if isProblem(err) {
 		// Why is for the people here. The partner hears only that it cannot be.
 		return "", no(http.StatusUnprocessableEntity, "account_refused", "this account cannot take the payment")
 	}
 	if err != nil {
 		return "", err
+	}
+	if extra != nil {
+		if err := extra.Paid(ctx, tx, c, b.ID, amount); err != nil {
+			return "", err
+		}
 	}
 	var sealed []byte
 	var end *string
@@ -299,9 +318,9 @@ func (m *Module) arrive(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 	}
 	settled := p.kind != coreapi.PotOpen
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO payments.arrival (id, reference, partner_id, settings_number, partner_reference, home_id, account_id, client_id, currency, amount, from_name, from_bank, from_number, from_end, note, entry_id, settled, business_date, change_id)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
-		id, reference, w.Partner.Id, w.Number, in.Reference, to.Office, to.ID, to.Client, currency.Code(), amount, in.FromName, orNone(in.FromBank), sealed, end, orNone(in.Note), b.ID, settled, c.BusinessDate, c.ID); err != nil {
+		INSERT INTO payments.arrival (id, reference, partner_id, settings_number, partner_reference, home_id, account_id, client_id, currency, amount, from_name, from_bank, from_number, from_end, note, entry_id, settled, business_date, change_id, payer)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
+		id, reference, w.Partner.Id, w.Number, in.Reference, to.Office, to.ID, to.Client, currency.Code(), amount, in.FromName, orNone(in.FromBank), sealed, end, orNone(in.Note), b.ID, settled, c.BusinessDate, c.ID, payer); err != nil {
 		return "", err
 	}
 	if err := m.changeIn(ctx, tx, keys, w, moves, decimal.Zero); err != nil {
@@ -355,14 +374,14 @@ type arrived struct {
 }
 
 func arrivals(ctx context.Context, q database.Querier, rest string, args ...any) ([]arrived, error) {
-	rows, err := q.Query(ctx, `SELECT id, reference, partner_id, partner_reference, home_id, account_id, currency, amount::numeric, returned::numeric, from_name, from_bank, from_end, note, settled, business_date FROM payments.arrival `+rest, args...)
+	rows, err := q.Query(ctx, `SELECT id, reference, partner_id, partner_reference, home_id, account_id, currency, amount::numeric, returned::numeric, from_name, from_bank, from_end, note, settled, business_date, payer FROM payments.arrival `+rest, args...)
 	if err != nil {
 		return nil, err
 	}
 	var who, offices, about []uuid.UUID
 	list, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (x arrived, err error) {
 		var end *string
-		err = r.Scan(&x.Id, &x.Reference, &x.Partner.Id, &x.PartnerReference, &x.Office.Id, &x.Account.Id, &x.Currency, &x.amount, &x.returned, &x.FromName, &x.FromBank, &end, &x.Note, &x.Settled, &x.Day)
+		err = r.Scan(&x.Id, &x.Reference, &x.Partner.Id, &x.PartnerReference, &x.Office.Id, &x.Account.Id, &x.Currency, &x.amount, &x.returned, &x.FromName, &x.FromBank, &end, &x.Note, &x.Settled, &x.Day, &x.Payer)
 		if x.At, x.SentBack = made(x.Id), []coreapi.PartnerPayment{}; end != nil {
 			x.FromNumber = ptr("••" + *end)
 		}

@@ -316,7 +316,8 @@ func (m *Module) went(ctx context.Context, tx pgx.Tx, keys *personal.Keys, w par
 }
 
 var serviceTexts = map[coreapi.PartnerServiceName]string{coreapi.ServiceNameCheck: "Name check", coreapi.ServiceSend: "Send money", coreapi.ServiceReceive: "Receive money", coreapi.ServiceStatus: "Status of a payment", coreapi.ServiceReverse: "Return a payment",
-	coreapi.ServiceAskPayment: "Ask for a payment", coreapi.ServiceBalance: "Balance", coreapi.ServiceStatement: "Statement", coreapi.ServiceBill: "Bills", coreapi.ServiceQr: "QR payments"}
+	coreapi.ServiceAskPayment: "Ask for a payment", coreapi.ServiceBalance: "Balance", coreapi.ServiceStatement: "Statement", coreapi.ServiceBill: "Bills", coreapi.ServiceQr: "QR payments",
+	coreapi.ServiceAliasFind: "Find an alias", coreapi.ServiceAliasAdd: "Add an alias", coreapi.ServiceAliasChange: "Change an alias", coreapi.ServiceAliasRemove: "Remove an alias", coreapi.ServiceAliasMove: "Move an alias"}
 
 // pot is the money that the payment uses.
 func (p row) pot(w partners.Way) pot {

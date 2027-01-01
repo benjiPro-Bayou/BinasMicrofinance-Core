@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"github.com/google/uuid"
@@ -14,6 +15,7 @@ import (
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
+	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/inside"
 	"binascore.local/backend/platform/personal"
 	"binascore.local/backend/platform/program"
@@ -55,12 +57,18 @@ func (a *App) clientDoor(keys *inside.Keys) *inside.Door {
 		}
 		return menus.OfClient(ctx, i, client, in, app)
 	})
+	a.aliasDoor(d)
 	return d
 }
 
 func opens[In, Out any](d *inside.Door, address string, do func(context.Context, *program.Institution, In) (Out, error)) {
 	inside.Handle(d, address, func(ctx context.Context, i *program.Institution, _ *http.Request, in In) (Out, error) {
-		return do(ctx, i, in)
+		out, err := do(ctx, i, in)
+		var p httpapi.Problem
+		if errors.As(err, &p) && p.Status < 500 { // what is wrong, in words for the client
+			err = inside.Refusal{Status: p.Status, Code: p.Code, Message: p.Message}
+		}
+		return out, err
 	})
 }
 

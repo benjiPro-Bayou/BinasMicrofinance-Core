@@ -4,6 +4,7 @@
 package clients
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -76,6 +77,8 @@ type Module struct {
 	Together func(ctx context.Context, q database.Querier, client uuid.UUID) ([]uuid.UUID, error)
 	// Assigned goes along when somebody else looks after a client.
 	Assigned []func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, client uuid.UUID, from, to *uuid.UUID) error
+	// Called hears that the phone number of a client is another one now.
+	Called []func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, client uuid.UUID) error
 	// Joined gives what belongs to one record to the other one.
 	Joined []func(ctx context.Context, tx pgx.Tx, c change.Record, from, to uuid.UUID) error
 }
@@ -225,6 +228,20 @@ func Identity(ctx context.Context, q database.Querier, id uuid.UUID, today day.D
 		err = nil
 	}
 	return client, kind, err
+}
+
+// OwnsIdentity says whether a client has a valid ID with this number.
+func OwnsIdentity(ctx context.Context, q database.Querier, k *personal.Keys, client uuid.UUID, number string, today day.Date) (bool, error) {
+	list, err := papers(ctx, q, client)
+	if err != nil {
+		return false, err
+	}
+	for _, p := range list {
+		if p.kind == coreapi.PaperIdentity && !p.old && !p.over(today) && p.numberSearch != nil && bytes.Equal(p.numberSearch, paperSearch(k, value(p.typ), number)) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // over says whether a paper has ended.

@@ -120,6 +120,7 @@ type Code struct {
 	Kind     string    `json:"kind"`
 	Language string    `json:"language"`
 	Phone    string    `json:"phone"`
+	Email    string    `json:"email,omitempty"` // in place of the phone, when the email is what is proved
 	Code     string    `json:"code"`
 	EndsAt   time.Time `json:"ends_at"`
 }

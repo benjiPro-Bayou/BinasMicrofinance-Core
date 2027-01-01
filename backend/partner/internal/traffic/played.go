@@ -17,6 +17,9 @@ const Played = "simulator"
 func played(c inside.PartnerCall) inside.PartnerResult {
 	paid := inside.PartnerResult{Result: inside.ResultPaid, Code: "00", TookMs: 1, Found: map[string]string{"partner_reference": "PLAY-" + c.Reference}}
 	number := c.Values["to_number"] + c.Values["bill_number"]
+	if strings.HasPrefix(c.Service.Service, "alias_") {
+		return playedList(c)
+	}
 	question := c.Service.Service == "status"
 	switch last := number[max(len(number)-1, 0):]; {
 	case c.Service.Service == "name_check" && last == "5":
@@ -36,6 +39,34 @@ func played(c inside.PartnerCall) inside.PartnerResult {
 		return inside.PartnerResult{Result: inside.ResultUnknown, Problem: "no_answer", TookMs: 1}
 	case c.Service.Service == "bill":
 		paid.Found["token"] = "1234 5678 9012 3456 7890"
+	}
+	return paid
+}
+
+// playedList is a national list of aliases that forgets everything. An alias is
+// found at the first bank of the sample list, and as with numbers the last sign
+// chooses: 5 is not found and cannot be added, because somebody has it, and 9
+// gives no answer. Taking an alias over from somebody else always works.
+func playedList(c inside.PartnerCall) inside.PartnerResult {
+	alias := c.Values["to_alias"]
+	last := alias[max(len(alias)-1, 0):]
+	switch {
+	case last == "9":
+		return inside.PartnerResult{Result: inside.ResultUnknown, Problem: "no_answer", TookMs: 1}
+	case last == "5" && c.Service.Service == "alias_find":
+		return inside.PartnerResult{Result: inside.ResultFailed, Code: "14", Why: "Nobody has this alias", TookMs: 1}
+	case last == "5" && c.Service.Service == "alias_add":
+		return inside.PartnerResult{Result: inside.ResultFailed, Code: "26", Why: "Another institution has this alias", TookMs: 1}
+	}
+	paid := inside.PartnerResult{Result: inside.ResultPaid, Code: "00", TookMs: 1, Found: map[string]string{"partner_reference": "LIST-" + c.Reference}}
+	if c.Service.Service != "alias_find" {
+		return paid
+	}
+	paid.Found["name"], paid.Found["bank"], paid.Found["number"] = "Played Person List", "SAMPLE", "1000"+strings.Repeat("1", 8)+"0"
+	if last == "4" { // the client took it to another bank
+		paid.Found["number"] = "1000222222220"
+	} else if c.Values["to_number"] != "" { // what we told it, when we compare
+		paid.Found["number"] = c.Values["to_number"]
 	}
 	return paid
 }

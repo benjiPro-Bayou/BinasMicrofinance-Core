@@ -42,6 +42,7 @@ type payment struct {
 	signed       []uuid.UUID
 	cheque       *coreapi.CounterCheque
 	undoes       *row
+	through      *string // the alias that found the receiver
 	booked       coreapi.AccountBooked
 }
 
@@ -82,10 +83,10 @@ func (d at) keep(ctx context.Context, tx pgx.Tx, c change.Record, p payment) (ou
 		undoes = &p.undoes.ID
 	}
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO counter.payment (id, kind, office_id, turn_id, user_id, account_id, client_id, to_id, currency, amount, charges, balance, cash, receipt, person, note, unchecked, elsewhere, undoes, business_date, change_id, request_id, rounded)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, (SELECT approval_id FROM platform.change WHERE id = $21), $22)`,
+		INSERT INTO counter.payment (id, kind, office_id, turn_id, user_id, account_id, client_id, to_id, currency, amount, charges, balance, cash, receipt, person, note, unchecked, elsewhere, undoes, business_date, change_id, request_id, rounded, through)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, (SELECT approval_id FROM platform.change WHERE id = $21), $22, $23)`,
 		out.Id, p.kind, d.Office, orNull(d.Turn), c.Actor.ID, p.brief.ID, p.brief.Client, p.to, p.brief.Currency, p.amount, charges, p.booked.Balance, p.cash, out.Receipt, p.person, p.note,
-		unchecked, d.away(p.brief), undoes, c.BusinessDate, c.ID, p.rounded); err != nil {
+		unchecked, d.away(p.brief), undoes, c.BusinessDate, c.ID, p.rounded, p.through); err != nil {
 		return out, err
 	}
 	if p.cheque != nil {
@@ -125,6 +126,7 @@ func (d at) keep(ctx context.Context, tx pgx.Tx, c change.Record, p payment) (ou
 	put("drawer", d.Drawer, d.Drawer != "")
 	put("identity", "The teller compared the ID and the signature", p.undoes == nil && (p.kind == coreapi.CounterPaidOut || p.kind == coreapi.CounterMoved))
 	put("paid in by", p.person, p.person != nil)
+	put("found by", p.through, p.through != nil)
 	put("note", p.note, p.note != nil)
 	put("of it only rounds up the cash", p.brief.Currency+" "+p.rounded.Abs().String(), !p.rounded.IsZero())
 	put("receipt", out.Receipt, out.Receipt != "")
@@ -179,12 +181,13 @@ type row struct {
 	UndoneReceipt   *string
 	Cheque          *string
 	ChequeState     *coreapi.ChequeState
+	Through         *string
 }
 
 func rows(ctx context.Context, q database.Querier, where string, args ...any) ([]row, error) {
 	found, err := q.Query(ctx, `
 		SELECT p.id, p.kind, p.office_id, p.turn_id, p.user_id, p.account_id, p.client_id, p.to_id, p.currency, p.amount, p.rounded, p.charges, p.balance, p.cash, p.receipt, p.person, p.note, p.unchecked, p.elsewhere, p.undoes, p.business_date,
-			f.receipt, u.by_id, b.receipt, h.number, h.state
+			f.receipt, u.by_id, b.receipt, h.number, h.state, coalesce(p.through, f.through)
 		FROM counter.payment p LEFT JOIN counter.payment f ON f.id = p.undoes LEFT JOIN counter.undone u ON u.payment_id = p.id LEFT JOIN counter.payment b ON b.id = u.by_id LEFT JOIN counter.cheque h ON h.payment_id = coalesce(p.undoes, p.id)
 		WHERE `+where, args...)
 	if err != nil {
@@ -260,7 +263,7 @@ func show(ctx context.Context, q database.Querier, list []row) ([]coreapi.Counte
 	for n, r := range list {
 		x := coreapi.CounterPayment{Id: r.ID, At: made(r.ID), Day: r.Date, Kind: r.Kind, Office: coreapi.Named{Id: r.Office, Name: at[r.Office]}, Teller: coreapi.Named{Id: r.User, Name: names[r.User]}, Account: named[r.Account],
 			Currency: r.Currency, Amount: text(r.Currency, r.Amount), Charges: text(r.Currency, r.Charges), Balance: text(r.Currency, r.Balance), Cash: r.Cash, Cheque: r.Cheque, Receipt: r.Receipt, Person: r.Person, Note: r.Note,
-			Unchecked: r.Unchecked, Elsewhere: r.Elsewhere}
+			Unchecked: r.Unchecked, Elsewhere: r.Elsewhere, Through: r.Through}
 		if !r.Rounded.IsZero() {
 			rounded := text(r.Currency, r.Rounded)
 			x.Rounded = &rounded

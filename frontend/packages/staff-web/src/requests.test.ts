@@ -20,6 +20,10 @@ test('a request is corrected where it was made', () => {
   assert.equal(placeOf('complaints.complaint.answer', 'x'), '/back-office/complaints/x');
   assert.equal(placeOf('accounts.handover_rule.save', 'x', false, undefined, '/v1/unclaimed-money/rule'), '/back-office/unclaimed-money');
   assert.equal(placeOf('complaints.rule.save', 'x'), '/back-office/complaints');
+  assert.equal(placeOf('aliases.alias.save', 'x', true, undefined, '/v1/aliases/x', 'c'), '/back-office/clients/c');
+  assert.equal(placeOf('aliases.alias.save', 'x', false, undefined, '/v1/aliases/x/state'), '/back-office/clients/aliases/x');
+  assert.equal(placeOf('aliases.extra.save', 'x', false, undefined, '/v1/accounts/a/extra-numbers'), '/back-office/savings/a');
+  assert.equal(placeOf('aliases.rule.save'), '/administration/alias');
   assert.equal(placeOf('devices.access.reset', 'x', false, undefined, '/v1/clients/x/app-access/reset'), '/back-office/clients/x');
   assert.equal(placeOf('devices.registration.decide', 'x', false, undefined, '/v1/phone-registrations/x/decision'), '/back-office/clients/phones/x');
   assert.equal(placeOf('devices.phone.block', 'x', false, undefined, '/v1/client-phones/x/block'), '/administration/client-phones/x');

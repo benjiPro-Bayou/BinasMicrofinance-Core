@@ -147,12 +147,21 @@ function placeOfPhones(action: string, record: string, address = '') {
   return `/administration/client-phones${action === 'devices.phone.block' ? `/${id('client-phones')}` : ''}`;
 }
 
+/** An alias is given on the page of its client, and has its own page after that. Extra numbers stand with their account. */
+function placeOfAliases(action: string, record: string, fresh?: boolean, address = '', client?: unknown) {
+  if (action === 'aliases.rule.save') return '/administration/alias';
+  const account = address.match(/\/accounts\/([^/?]+)/)?.[1];
+  if (action === 'aliases.extra.save') return `/back-office/savings${account ? `/${account}` : ''}`;
+  return fresh && typeof client === 'string' ? `/back-office/clients/${client}` : `/back-office/clients/aliases/${address.match(/\/aliases\/([^/?]+)/)?.[1] ?? record}`;
+}
+
 /** Where the maker made a request, to correct it there. */
 export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string, client?: unknown) {
   if (action === 'clients.officer.change') return '/branch-manager/move-clients';
   if (action.startsWith('complaints.')) return `/back-office/complaints${action === 'complaints.rule.save' ? '' : `/${record}`}`;
   if (action === 'menus.menu.save') return `/administration/all-system/menus/${address?.match(/\/menus\/([^/?]+)/)?.[1] ?? ''}`;
   if (action === 'menus.form.save') return `/administration/all-system/forms/${fresh || !record ? 'new' : record}`;
+  if (action.startsWith('aliases.')) return placeOfAliases(action, record ?? '', fresh, address, client);
   if (action.startsWith('devices.')) return placeOfPhones(action, record ?? '', address);
   if (action.startsWith('deaths.')) return `/back-office/deaths/${address?.endsWith('/record') ? 'new' : record}`;
   if (/^(monitoring|authority)\./.test(action)) return placeOfCompliance(action, fresh ? 'new' : record ?? '', address);

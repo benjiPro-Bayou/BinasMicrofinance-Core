@@ -16,6 +16,7 @@ import (
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
+	"binascore.local/backend/platform/personal"
 	"binascore.local/backend/platform/reach"
 	"binascore.local/backend/platform/record"
 )
@@ -152,8 +153,8 @@ func (a *App) GetCounterPossible(ctx context.Context, r coreapi.GetCounterPossib
 }
 
 func (a *App) DepositAtCounter(ctx context.Context, r coreapi.DepositAtCounterRequestObject) (coreapi.DepositAtCounterResponseObject, error) {
-	out, err := changed(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.CounterDone, error) {
-		return a.counter.Deposit(ctx, tx, c, *r.Body)
+	out, err := withKeys(ctx, a, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) (coreapi.CounterDone, error) {
+		return a.counter.Deposit(ctx, tx, k, c, *r.Body)
 	})
 	if err != nil {
 		return nil, err
@@ -172,8 +173,8 @@ func (a *App) WithdrawAtCounter(ctx context.Context, r coreapi.WithdrawAtCounter
 }
 
 func (a *App) TransferAtCounter(ctx context.Context, r coreapi.TransferAtCounterRequestObject) (coreapi.TransferAtCounterResponseObject, error) {
-	out, err := changed(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.CounterDone, error) {
-		return a.counter.Transfer(ctx, tx, c, *r.Body)
+	out, err := withKeys(ctx, a, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) (coreapi.CounterDone, error) {
+		return a.counter.Transfer(ctx, tx, k, c, *r.Body)
 	})
 	if err != nil {
 		return nil, a.stopped(ctx, current(ctx), err)

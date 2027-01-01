@@ -36,6 +36,18 @@ export async function addPerson(page: Page, first: string, family = newFamily(),
   return { id, name: [first, person.middle_name, family].filter(Boolean).join(' '), mobile };
 }
 
+/** A company that is there already, with its tax paper and its owner. */
+export async function addCompany(page: Page, kind: string, office?: string) {
+  const id = newRequestNumber();
+  const name = `${newFamily()} ${kind}`;
+  const file = await page.request.post('/v1/files?name=tax.png', { data: (await picture(page, 'tax.png')).buffer, headers: { 'Content-Type': 'application/octet-stream', 'Request-Number': newRequestNumber(), Origin: 'http://127.0.0.1:3101' } });
+  await put(page, `/clients/${id}/registration`, {
+    client: { version: 0, office_id: office ?? await branch(page), mobile: newMobile(), company: { name, legal_form: 'Partnership', business_line: 'Trade' }, addresses: [{ type: 'business', current: true, city: 'Adama' }], owners: [{ id: newRequestNumber(), name: 'Almaz Ayele', share: '100', controls: false }] },
+    papers: [{ id: newRequestNumber(), paper: { version: 0, kind: 'identity', type: 'Tax number', number: newMobile(), files: [(await file.json() as { id: string }).id], status: 'active' } }],
+  }, 'POST');
+  return { id, name };
+}
+
 /** Opens a page and waits until it shows its data. */
 export async function open(page: Page, path: string, tab?: string) {
   await page.goto(path);

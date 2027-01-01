@@ -103,6 +103,8 @@ func Messages() []messages.Kind {
 			"[code] lets a new phone into your account. It ends after 5 minutes. Not you? Tell it to nobody and call us at once.", "482913"),
 		code(ForgotCode, "Code for a new PIN or password in the app", "Client app", "Code for a new PIN or password",
 			"[code] is your code to choose a new PIN or password in the app. It ends after 5 minutes. Not you? Call us at once.", "482913"),
+		code(AliasCode, "Code for an alias", "Client app", "Code for your alias",
+			"[code] is your code. With it people can pay you with this phone number or email. It ends after 5 minutes. You did not ask for it? Tell it to nobody.", "482913"),
 		security(newDevice, "New phone or browser used", "New sign in",
 			"Your account was used on a new phone or browser on [time]. Not you? Tell your administrator at once."),
 		security(passwordChanged, "Password, code or PIN changed", "Your sign in was changed",

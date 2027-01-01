@@ -4781,6 +4781,248 @@ paths:
               schema: { $ref: "#/components/schemas/Done" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /alias-rule:
+    get:
+      operationId: getAliasRule
+      summary: The rules for aliases
+      x-action: aliases.rule.view
+      responses:
+        "200":
+          description: The rules for aliases
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AliasRule" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveAliasRule
+      summary: Change the rules for aliases
+      x-action: aliases.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AliasRule" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /alias-list:
+    get:
+      operationId: getAliasList
+      summary: What the national list knows of our aliases
+      x-action: aliases.alias.view
+      responses:
+        "200":
+          description: What the national list knows of our aliases
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AliasListState" }
+        default: { $ref: "#/components/responses/Problem" }
+  /alias-search:
+    post:
+      operationId: searchAlias
+      summary: Find who gets the money behind an alias or an extra number. Each person can ask only so often in a day
+      x-action: aliases.search.view
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AliasSearch" }
+      responses:
+        "200":
+          description: Find who gets the money behind an alias or an extra number. Each person can ask only so often in a day
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AliasFound" }
+        default: { $ref: "#/components/responses/Problem" }
+  /aliases:
+    get:
+      operationId: listAliases
+      summary: Aliases of clients. The newest come first
+      x-action: aliases.alias.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: text, in: query, description: An alias or the name of a client, schema: { type: string, maxLength: 100 } }
+        - { name: kind, in: query, description: Of one kind, schema: { $ref: "#/components/schemas/AliasKind" } }
+        - { name: state, in: query, description: In one state. Deleted ones come only when they are asked for, schema: { $ref: "#/components/schemas/AliasState" } }
+        - { name: client, in: query, description: Of one client, schema: { type: string, format: uuid } }
+        - { name: listed, in: query, description: How the national list knows them, schema: { $ref: "#/components/schemas/AliasListedState" } }
+      responses:
+        "200":
+          description: Aliases of clients. The newest come first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AliasList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /aliases/{id}:
+    get:
+      operationId: getAlias
+      summary: One alias with its history
+      x-action: aliases.alias.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One alias with its history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AliasFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveAlias
+      summary: Give a client an alias or change where it pays
+      x-action: aliases.alias.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AliasInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /aliases/{id}/state:
+    post:
+      operationId: setAliasState
+      summary: Pause or open or delete an alias
+      x-action: aliases.alias.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AliasStateInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /aliases/{id}/code:
+    post:
+      operationId: sendAliasCode
+      summary: Send the client a code that proves the phone or the email
+      x-action: aliases.alias.prove
+      x-reads: true
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: Send the client a code that proves the phone or the email
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AliasCodeSent" }
+        default: { $ref: "#/components/responses/Problem" }
+  /aliases/{id}/proof:
+    post:
+      operationId: proveAlias
+      summary: The client tells the code
+      x-action: aliases.alias.prove
+      x-reads: true
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AliasProof" }
+      responses:
+        "200":
+          description: The client tells the code
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /aliases/{id}/listing:
+    post:
+      operationId: listAliasAgain
+      summary: Ask the national list once more
+      x-action: aliases.alias.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AliasListing" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /accounts/{id}/extra-numbers:
+    get:
+      operationId: listExtraNumbers
+      summary: Numbers that pay into this account
+      x-action: aliases.extra.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: text, in: query, description: A number or who pays with it, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: Numbers that pay into this account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExtraNumberList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: addExtraNumbers
+      summary: Give more numbers that pay into this account
+      x-action: aliases.extra.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExtraNumbersInput" }
+      responses:
+        "200":
+          description: Give more numbers that pay into this account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /extra-numbers/{id}:
+    put:
+      operationId: saveExtraNumber
+      summary: Change the name of an extra number or switch it off
+      x-action: aliases.extra.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExtraNumberInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /client-phones:
     get:
       operationId: listClientPhoneRegistrations
@@ -15493,6 +15735,200 @@ components:
       required: [note]
       properties:
         note: { type: string, minLength: 1, maxLength: 300, description: What was found }
+    AliasKind:
+      type: string
+      enum: [phone, name, email, national_id, merchant, qr]
+      x-enum-varnames: [AliasPhone, AliasName, AliasEmail, AliasNationalId, AliasMerchant, AliasQr]
+    AliasState:
+      type: string
+      enum: [waiting, active, paused, deleted]
+      x-enum-varnames: [AliasWaiting, AliasActive, AliasPaused, AliasDeleted]
+      description: "waiting: the client has not proved it yet"
+    AliasListedState:
+      type: string
+      enum: [waiting, listed, problem, "off"]
+      x-enum-varnames: [ListedWaiting, ListedNow, ListedProblem, ListedOff]
+    AliasKindRule:
+      type: object
+      required: [kind, allowed, most, wide]
+      properties:
+        kind: { $ref: "#/components/schemas/AliasKind" }
+        allowed: { type: boolean }
+        most: { type: integer, minimum: 1, maximum: 50, description: So many can one client have }
+        wide: { type: boolean, description: The national list may have them }
+    AliasRule:
+      type: object
+      required: [version, kinds, shortest, longest, dot, letter_first, forbidden, changes, pause_days, free_days, shown, searches_client, searches_staff]
+      properties:
+        version: { type: integer, minimum: 0 }
+        kinds: { type: array, minItems: 6, maxItems: 6, items: { $ref: "#/components/schemas/AliasKindRule" } }
+        shortest: { type: integer, minimum: 3, maximum: 40, description: Signs of a chosen name }
+        longest: { type: integer, minimum: 3, maximum: 40 }
+        dot: { type: boolean, description: A chosen name can have points }
+        letter_first: { type: boolean }
+        forbidden: { type: array, maxItems: 500, items: { type: string, minLength: 2, maxLength: 40 }, description: No chosen name has one of these words in it }
+        changes: { type: integer, minimum: 1, maximum: 20, description: So often can the account change in one day }
+        pause_days: { type: integer, minimum: 0, maximum: 60, description: So long an alias stops after the phone number of the client changed }
+        free_days: { type: integer, minimum: 0, maximum: 3650, description: After so many days somebody else can take a deleted alias }
+        shown: { type: string, enum: [first_name, first_letters], x-enum-varnames: [ShowFirstName, ShowFirstLetters], description: What a sender sees of a name }
+        searches_client: { type: integer, minimum: 1, maximum: 1000, description: So often can a client search in one day }
+        searches_staff: { type: integer, minimum: 1, maximum: 10000 }
+        partner_id: { type: string, format: uuid, description: The partner that keeps the national list }
+    AliasAccount:
+      type: object
+      required: [account, currency]
+      properties:
+        account: { $ref: "#/components/schemas/CounterParty" }
+        currency: { type: string }
+    AliasListed:
+      type: object
+      required: [state]
+      properties:
+        state: { $ref: "#/components/schemas/AliasListedState" }
+        why: { type: string }
+        told_at: { type: string, format: date-time }
+        compared_at: { type: string, format: date-time }
+    Alias:
+      type: object
+      required: [id, version, kind, shown, client, office, state, proved, accounts, wide, made_at]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        kind: { $ref: "#/components/schemas/AliasKind" }
+        shown: { type: string, description: "A phone, an email or an ID is partly hidden" }
+        client: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        state: { $ref: "#/components/schemas/AliasState" }
+        proved: { type: boolean }
+        reason: { type: string }
+        paused_until: { $ref: "#/components/schemas/Day" }
+        accounts: { type: array, items: { $ref: "#/components/schemas/AliasAccount" }, description: One for each currency. The first is the main one }
+        wide: { type: boolean, description: The client agrees that other banks find it }
+        listed: { $ref: "#/components/schemas/AliasListed" }
+        made_at: { type: string, format: date-time }
+        waits: { $ref: "#/components/schemas/Waits" }
+    AliasList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Alias" } }
+        next: { type: string }
+    AliasStep:
+      type: object
+      required: [at, what, by_client]
+      properties:
+        at: { type: string, format: date-time }
+        what: { type: string, enum: [made, proved, accounts, paused, opened, deleted, wide, not_wide, listed, taken_off, not_listed, elsewhere], x-enum-varnames: [AliasMade, AliasProved, AliasAccounts, AliasStopped, AliasOpened, AliasGone, AliasWide, AliasNotWide, AliasListedNow, AliasTakenOff, AliasNotListed, AliasElsewhere] }
+        about: { type: string }
+        by_client: { type: boolean }
+    AliasFull:
+      type: object
+      required: [alias, steps]
+      properties:
+        alias: { $ref: "#/components/schemas/Alias" }
+        steps: { type: array, items: { $ref: "#/components/schemas/AliasStep" } }
+    AliasInput:
+      type: object
+      required: [version, client_id, kind, accounts, wide]
+      properties:
+        version: { type: integer, minimum: 0 }
+        client_id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/AliasKind" }
+        value: { type: string, maxLength: 200, description: Only for a new one. Nobody gives one for a QR code }
+        accounts: { type: array, minItems: 1, maxItems: 20, items: { type: string, format: uuid } }
+        wide: { type: boolean }
+    AliasStateInput:
+      type: object
+      required: [version, state, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        state: { type: string, enum: [active, paused, deleted], x-enum-varnames: [AliasToActive, AliasToPaused, AliasToDeleted] }
+        reason: { type: string, minLength: 3, maxLength: 300 }
+    AliasListing:
+      type: object
+      required: [version, move]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        move: { type: boolean, description: The client wants to take it over from another institution }
+    AliasCodeSent:
+      type: object
+      required: [until]
+      properties:
+        until: { type: string, format: date-time }
+        test_code: { type: string, description: Only in a test copy }
+    AliasProof:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, minLength: 4, maxLength: 12 }
+    AliasSearch:
+      type: object
+      required: [value, currency]
+      properties:
+        value: { type: string, minLength: 3, maxLength: 200 }
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+    AliasFound:
+      type: object
+      required: [id, shown, name, here]
+      properties:
+        id: { type: string, format: uuid, description: A payment names it. It counts for 24 hours }
+        shown: { type: string, description: What was searched for }
+        name: { type: string, description: Partly hidden }
+        here: { type: boolean, description: The account is in this institution }
+        bank: { $ref: "#/components/schemas/Named" }
+        payer: { type: string, description: "For an extra number, who pays with it" }
+    AliasListState:
+      type: object
+      required: [listed, waiting, problems]
+      properties:
+        partner: { $ref: "#/components/schemas/Named" }
+        listed: { type: integer }
+        waiting: { type: integer }
+        problems: { type: integer }
+        compared_at: { type: string, format: date-time }
+    ExtraNumber:
+      type: object
+      required: [id, version, number, payer, active, times, paid]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        number: { type: string }
+        payer: { type: string, description: The reference of who pays with it }
+        name: { type: string }
+        active: { type: boolean }
+        times: { type: integer, description: How many payments came }
+        paid: { type: string }
+        last_on: { $ref: "#/components/schemas/Day" }
+        waits: { $ref: "#/components/schemas/Waits" }
+    ExtraNumberList:
+      type: object
+      required: [items, currency]
+      properties:
+        currency: { type: string }
+        items: { type: array, items: { $ref: "#/components/schemas/ExtraNumber" } }
+        next: { type: string }
+        waits: { $ref: "#/components/schemas/Waits" }
+    ExtraNumbersInput:
+      type: object
+      required: [payers]
+      properties:
+        payers:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            type: object
+            required: [payer]
+            properties:
+              payer: { type: string, minLength: 1, maxLength: 40, description: Such as the number of a student }
+              name: { type: string, maxLength: 100 }
+    ExtraNumberInput:
+      type: object
+      required: [version, active]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, maxLength: 100 }
+        active: { type: boolean }
     PhoneRule:
       type: object
       required: [version, clients, branch_only, day_most, lower_days, changed_system, changed_app, oldest_app, keep_months]
@@ -18843,9 +19279,10 @@ components:
         bank: { type: string, minLength: 1, maxLength: 80 }
     CounterDeposit:
       type: object
-      required: [account_id, amount]
+      required: [amount]
       properties:
         account_id: { type: string, format: uuid }
+        alias_id: { type: string, format: uuid, description: "What the search for an alias found, in place of the account" }
         amount: { $ref: "#/components/schemas/Amount" }
         cheque: { $ref: "#/components/schemas/CounterCheque" }
         person: { type: string, maxLength: 120, description: "Who brings it, when it is not the client" }
@@ -18862,10 +19299,11 @@ components:
         note: { type: string, maxLength: 300 }
     CounterTransfer:
       type: object
-      required: [account_id, to_id, amount, seen]
+      required: [account_id, amount, seen]
       properties:
         account_id: { type: string, format: uuid }
         to_id: { type: string, format: uuid }
+        alias_id: { type: string, format: uuid, description: "What the search for an alias found, in place of the account" }
         amount: { $ref: "#/components/schemas/Amount" }
         seen: { type: boolean, description: The teller compared the ID paper and the signature }
         signed_by: { type: array, maxItems: 40, items: { type: string, format: uuid } }
@@ -18915,6 +19353,7 @@ components:
         receipt: { type: string }
         person: { type: string }
         note: { type: string }
+        through: { type: string, description: The alias or extra number with which the receiver was found }
         unchecked: { type: boolean, description: No second person looked at it }
         elsewhere: { type: boolean }
         undoes: { $ref: "#/components/schemas/CounterOther" }
@@ -20303,8 +20742,8 @@ components:
       description: "set_up: written down, and no payment goes through it; waits_for_start: approved, and the time has not come yet"
     PartnerServiceName:
       type: string
-      enum: [name_check, send, receive, status, reverse, ask_payment, balance, statement, bill, qr]
-      x-enum-varnames: [ServiceNameCheck, ServiceSend, ServiceReceive, ServiceStatus, ServiceReverse, ServiceAskPayment, ServiceBalance, ServiceStatement, ServiceBill, ServiceQr]
+      enum: [name_check, send, receive, status, reverse, ask_payment, balance, statement, bill, qr, alias_find, alias_add, alias_change, alias_remove, alias_move]
+      x-enum-varnames: [ServiceNameCheck, ServiceSend, ServiceReceive, ServiceStatus, ServiceReverse, ServiceAskPayment, ServiceBalance, ServiceStatement, ServiceBill, ServiceQr, ServiceAliasFind, ServiceAliasAdd, ServiceAliasChange, ServiceAliasRemove, ServiceAliasMove]
     PartnerDirection:
       type: string
       enum: [debit, credit, both, none]
@@ -20374,8 +20813,8 @@ components:
         length: { type: integer, minimum: 1, maximum: 500, description: Longer texts are cut }
     PartnerOurField:
       type: string
-      enum: [reference, first_reference, partner_reference, amount, currency, fee, from_number, from_name, to_number, to_name, to_alias, to_bank, note, time, date, service, bill_number, bill_reference, extra]
-      x-enum-varnames: [OursReference, OursFirstReference, OursPartnerReference, OursAmount, OursCurrency, OursFee, OursFromNumber, OursFromName, OursToNumber, OursToName, OursToAlias, OursToBank, OursNote, OursTime, OursDate, OursService, OursBillNumber, OursBillReference, OursExtra]
+      enum: [reference, first_reference, partner_reference, amount, currency, fee, from_number, from_name, to_number, to_name, to_alias, alias_kind, to_bank, note, time, date, service, bill_number, bill_reference, extra]
+      x-enum-varnames: [OursReference, OursFirstReference, OursPartnerReference, OursAmount, OursCurrency, OursFee, OursFromNumber, OursFromName, OursToNumber, OursToName, OursToAlias, OursAliasKind, OursToBank, OursNote, OursTime, OursDate, OursService, OursBillNumber, OursBillReference, OursExtra]
     PartnerFieldChange:
       type: string
       enum: [none, decimals, no_point, upper, digits, date_compact, time_compact]
@@ -20385,7 +20824,7 @@ components:
       type: object
       required: [what, theirs]
       properties:
-        what: { type: string, enum: [code, partner_reference, name, amount, due_on, balance, token, text], x-enum-varnames: [ReadCode, ReadPartnerReference, ReadName, ReadAmount, ReadDueOn, ReadBalance, ReadToken, ReadText] }
+        what: { type: string, enum: [code, partner_reference, name, amount, due_on, balance, token, text, bank, number], x-enum-varnames: [ReadCode, ReadPartnerReference, ReadName, ReadAmount, ReadDueOn, ReadBalance, ReadToken, ReadText, ReadBank, ReadNumber] }
         theirs: { type: string, minLength: 1, maxLength: 200 }
     PartnerAnswer:
       type: object
@@ -21153,11 +21592,12 @@ components:
         note: { type: string, maxLength: 300 }
     PartnerQuoteInput:
       type: object
-      required: [account_id, bank_id, number, amount]
+      required: [account_id, amount]
       properties:
         account_id: { type: string, format: uuid }
         bank_id: { type: string, format: uuid }
         number: { type: string, minLength: 1, maxLength: 60 }
+        alias_id: { type: string, format: uuid, description: "What the search for an alias found, in place of the bank and the number" }
         amount: { $ref: "#/components/schemas/Amount" }
     PartnerCost:
       type: object
@@ -21182,11 +21622,12 @@ components:
         same_day: { type: boolean, description: False after the last time for the settlement of today }
     PartnerPaymentInput:
       type: object
-      required: [account_id, bank_id, number, amount, total, seen]
+      required: [account_id, amount, total, seen]
       properties:
         account_id: { type: string, format: uuid }
         bank_id: { type: string, format: uuid }
         number: { type: string, minLength: 1, maxLength: 60 }
+        alias_id: { type: string, format: uuid, description: "What the search for an alias found, in place of the bank and the number" }
         name: { type: string, maxLength: 100, description: Only when the partner has no name check }
         check_id: { type: string, format: uuid }
         amount: { $ref: "#/components/schemas/Amount" }
@@ -21326,6 +21767,7 @@ components:
         bank: { $ref: "#/components/schemas/Named" }
         number: { type: string, description: Only its last digits }
         name: { type: string, description: Who gets it }
+        alias: { type: string, description: With which the receiver was found }
         note: { type: string }
         cost: { $ref: "#/components/schemas/PartnerCost" }
         settings: { type: integer, description: The version of the settings with which it began }
@@ -21364,6 +21806,7 @@ components:
         from_bank: { type: string }
         from_number: { type: string, description: Only its last digits }
         note: { type: string }
+        payer: { type: string, description: Who paid to an extra number }
         settled: { type: boolean, description: The partner has paid it to us }
         returned: { type: string, description: What went back or is on its way back }
         sent_back: { type: array, items: { $ref: "#/components/schemas/PartnerPayment" }, description: The payments with which it went back }

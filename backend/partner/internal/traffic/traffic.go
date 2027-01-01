@@ -106,7 +106,7 @@ func (s *Service) Call(ctx context.Context, c inside.PartnerCall) (inside.Partne
 			break
 		}
 	}
-	answered, err := json.Marshal(hide(r.Found, "name", "token", "balance", "text"))
+	answered, err := json.Marshal(hide(r.Found, "name", "number", "token", "balance", "text"))
 	if err != nil {
 		return r, err
 	}
