@@ -33,6 +33,7 @@ import (
 	"binascore.local/backend/core/internal/limits"
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/monitoring"
+	"binascore.local/backend/core/internal/payments"
 	"binascore.local/backend/core/internal/recovery"
 	"binascore.local/backend/core/internal/remittances"
 	"binascore.local/backend/core/internal/reports"
@@ -432,7 +433,7 @@ func TestMessageTexts(t *testing.T) {
 	if code, a := s.send("GET", "/deliveries", nil, uuid.Nil); code != 503 || a["code"] != "messages_away" {
 		t.Errorf("the message program is away: %d %v", code, a)
 	}
-	if l := s.items("/message-kinds"); len(l) != len(access.Messages())+len(approvals.Messages())+len(watch.Messages())+len(committee.Messages())+len(complaints.Messages())+len(recovery.Messages())+len(remittances.Messages())+len(accountMessages())+len(loanMessages())+len(limits.Messages())+len(reports.Messages())+len(monitoring.Messages())+len(authority.Messages()) {
+	if l := s.items("/message-kinds"); len(l) != len(access.Messages())+len(approvals.Messages())+len(watch.Messages())+len(committee.Messages())+len(complaints.Messages())+len(recovery.Messages())+len(remittances.Messages())+len(accountMessages())+len(loanMessages())+len(limits.Messages())+len(reports.Messages())+len(monitoring.Messages())+len(authority.Messages())+len(payments.Messages()) {
 		t.Errorf("%d kinds", len(l))
 	}
 }

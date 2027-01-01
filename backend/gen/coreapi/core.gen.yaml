@@ -9866,7 +9866,6 @@ paths:
             schema: { $ref: "#/components/schemas/PartnerStop" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
-        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /partners/{id}/services:
     post:

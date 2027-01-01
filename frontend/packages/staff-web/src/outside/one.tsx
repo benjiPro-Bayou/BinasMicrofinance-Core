@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button, Card, Chip, Fields, Note, SelectField, Table, TextField } from '@binas/ui-web';
 import { money } from '../amounts';
 import { core } from '../core';
@@ -15,7 +15,14 @@ const deciding = 'payments.payment.decide';
 
 export function usePayment(id: string) {
   const one = useLoad(`partner payment ${id}`, (signal) => core.GET('/partner-payments/{id}', { params: { path: { id } }, signal }));
-  useFresh(one.again);
+  const { again, data } = one;
+  useFresh(again);
+  // The partner usually answers within seconds, so the page looks again until then.
+  useEffect(() => {
+    if (data?.state !== 'approved' && data?.state !== 'sending') return;
+    const wait = setTimeout(again, 1500);
+    return () => clearTimeout(wait);
+  }, [data, again]);
   return one;
 }
 

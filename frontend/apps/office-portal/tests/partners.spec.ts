@@ -148,7 +148,7 @@ test('a partner is tested, started, stopped and started again, and the money the
   await page.getByRole('button', { name: 'Run: Name of a receiver' }).click();
   await expect(page.getByText('Passed', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Tests' }).click();
-  for (const kind of ['A payment that is paid', 'A payment that is refused', 'A payment without an answer']) await page.getByRole('button', { name: `Run: ${kind}` }).click();
+  for (const kind of ['Name of a receiver', 'A payment that is paid', 'A payment that is refused', 'A payment without an answer']) await page.getByRole('button', { name: `Run: ${kind}` }).click();
   await expect(page.getByText('Passed', { exact: true })).toHaveCount(4);
   await readable(page);
   await page.getByRole('tab', { name: 'Overview' }).click();

@@ -85418,20 +85418,6 @@ func (response StopPartner200JSONResponse) VisitStopPartnerResponse(w http.Respo
 	return err
 }
 
-type StopPartner202JSONResponse struct{ WaitsJSONResponse }
-
-func (response StopPartner202JSONResponse) VisitStopPartnerResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(202)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
 type StopPartnerdefaultApplicationProblemPlusJSONResponse struct {
 	Body       Problem
 	StatusCode int
