@@ -1647,3 +1647,25 @@ Limits:
 - No browser other than Chromium was tried.
 - People who speak the languages must read the 235 new texts.
 - Existing installations must give their roles the rights for the rules of online banking.
+
+## 3K Automatic and bulk messages
+
+One message to all clients, to clients of some offices or to members of some groups, and messages that go out by themselves. Office
+portal: Back office, Bulk notifications, with the tabs Messages, Automatic, and Price and speed. Decision 60 says why it is built like
+this. Pictures were looked at on a computer and in the width of a phone.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A1.19 people and SMS cost stand there before sending; nothing leaves before a second person agrees, and the check cannot be switched off | `TestBulkMessage`, `bulk.spec.ts` | The cost is the most it can be, because clients can switch SMS off |
+| A1.20 nobody gets it twice after a pause, a stop or a failure; the result for each way; codes are not slower | `TestBulkPauseAndStop`, `TestBulkIsNeverSentTwice`, `TestBulkDoesNotSlowOthers`, `bulk.spec.ts` | Only with the played companies. "Opened" is known only in the app, "arrived" not for email |
+| A5.9 an automatic message goes out once for each event or day, and offers skip clients without a yes | `TestAutomaticMessages`, `bulk.spec.ts` | |
+
+Limits:
+
+- No message on the locked screen of a phone: that needs accounts at Google and Apple.
+- Nobody has set the price of an SMS. Until then a message with SMS cannot be counted or sent.
+- A message that broke off on its way counts as failed and is not sent again.
+- Automatic messages go to all clients that fit, not to chosen offices.
+- A loan that is paid out later than the chosen days before its first payment gets no message for that payment.
+- Counting with 10 million clients was not measured.
+- Existing installations must give their roles the rights for these messages.

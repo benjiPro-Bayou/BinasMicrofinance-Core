@@ -81,6 +81,10 @@ type MessageSettings struct {
 	Rules        []Rule       `json:"rules"`
 	Connections  []Connection `json:"connections"`
 	Hooks        []Hook       `json:"hooks"`
+	// Held are messages to many people that were paused, Stopped those that
+	// ended for good. What waits of them does not go out.
+	Held    []uuid.UUID `json:"held,omitempty"`
+	Stopped []uuid.UUID `json:"stopped,omitempty"`
 }
 
 // Place is how far a reader has come.
@@ -99,6 +103,16 @@ type Message struct {
 	Email     string            `json:"email,omitempty"`
 	Values    map[string]string `json:"values"`
 	CreatedAt time.Time         `json:"created_at"`
+	// Bulk is set when it is one of a message to many people.
+	Bulk *uuid.UUID `json:"bulk,omitempty"`
+}
+
+// BulkCount is how the SMS or emails of a message to many people stand.
+type BulkCount struct {
+	Bulk       uuid.UUID `json:"bulk"`
+	Connection string    `json:"connection"`
+	State      string    `json:"state"`
+	Count      int       `json:"count"`
 }
 
 // PlacedEvent is an event with its place.

@@ -45,7 +45,7 @@ func (s *Service) SendCode(ctx context.Context, c inside.Code) (inside.Sent, err
 		if added, err = addMessage(ctx, tx, c.ID, c.Kind, inside.CodeClass, c.Language, sealed, secondAt); err != nil || !added {
 			return err
 		}
-		sending, err = addSending(ctx, tx, c.ID, c.Kind, inside.CodeClass, way, to, false, now.Add(time.Minute))
+		sending, err = addSending(ctx, tx, c.ID, c.Kind, inside.CodeClass, way, to, false, now.Add(time.Minute), nil)
 		return err
 	}); err != nil {
 		return inside.Sent{}, err
@@ -73,7 +73,7 @@ func (s *Service) SendCode(ctx context.Context, c inside.Code) (inside.Sent, err
 }
 
 func (s *Service) codeBySecond(ctx context.Context, message uuid.UUID, r inside.Rule, language, phone, code string) (inside.Sent, error) {
-	sending, err := addSending(ctx, s.in.Pool, message, r.Kind, inside.CodeClass, r.Second, phone, true, time.Now().Add(time.Minute))
+	sending, err := addSending(ctx, s.in.Pool, message, r.Kind, inside.CodeClass, r.Second, phone, true, time.Now().Add(time.Minute), nil)
 	if err != nil {
 		return inside.Sent{}, err
 	}
@@ -131,7 +131,7 @@ func (s *Service) Try(ctx context.Context, t inside.TestMessage) (inside.Sent, e
 	}
 	answer := inside.Sent{Text: t.Text}
 	if t.Connection != inside.Email {
-		answer.Parts = texts.Parts(t.Text)
+		answer.Parts = inside.Parts(t.Text)
 	}
 	out, c, err := s.sender(ctx, t.Connection)
 	if err == nil {

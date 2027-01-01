@@ -1,6 +1,7 @@
 package app
 
 import (
+	"binascore.local/backend/core/internal/bulk"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -33,7 +34,11 @@ func eventTypes() []messages.EventType {
 func (a *App) door(keys *inside.Keys) *inside.Door {
 	d := inside.NewDoor(a.institutions, keys, a.log)
 	inside.Handle(d, "GET /message-settings", func(ctx context.Context, i *program.Institution, _ *http.Request, _ struct{}) (inside.MessageSettings, error) {
-		return a.messages.Settings(ctx, i.Pool)
+		s, err := a.messages.Settings(ctx, i.Pool)
+		if err == nil {
+			s.Held, s.Stopped, err = bulk.Held(ctx, i.Pool)
+		}
+		return s, err
 	})
 	wrongPlace := inside.Refusal{Status: http.StatusBadRequest, Code: "place_wrong", Message: "this place is not readable"}
 	inside.Handle(d, "GET /messages", func(ctx context.Context, i *program.Institution, r *http.Request, _ struct{}) ([]inside.Message, error) {

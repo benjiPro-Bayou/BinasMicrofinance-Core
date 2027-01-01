@@ -9347,6 +9347,194 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bulk-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages to many clients, the newest first */
+        get: operations["listBulkMessages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bulk-messages/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * How many people a message would reach and what the SMS would cost
+         * @description It changes nothing and sends nothing.
+         */
+        post: operations["countBulkMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bulk-messages/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a message to the own phone or email only */
+        post: operations["testBulkMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bulk-messages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Send one message to many clients
+         * @description Nothing leaves before a second person agrees. The request says how many
+         *     people get it and what it costs; when that grew by more than a
+         *     twentieth, it is refused and must be counted again.
+         */
+        put: operations["sendBulkMessage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bulk-messages/{id}/hold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause or stop a message to many clients
+         * @description It works at once and a second person looks at it afterwards. What a company took already cannot come back.
+         */
+        post: operations["holdBulkMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bulk-messages/{id}/go-on": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Go on with a message that was paused
+         * @description Who got it already does not get it again.
+         */
+        post: operations["resumeBulkMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/automatic-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages that go out by themselves */
+        get: operations["listAutomaticMessages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/automatic-messages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change a message that goes out by itself */
+        put: operations["saveAutomaticMessage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/automatic-messages/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send no more of an automatic message from now on
+         * @description It works at once and a second person looks at it afterwards.
+         */
+        post: operations["stopAutomaticMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bulk-rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The price of an SMS and how fast messages to many go out */
+        get: operations["getBulkRule"];
+        /** Change the price of an SMS and how fast messages to many go out */
+        put: operations["saveBulkRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/my-menus": {
         parameters: {
             query?: never;
@@ -19816,6 +20004,164 @@ export interface components {
         };
         PhoneLoanOfferList: {
             items: components["schemas"]["PhoneLoanOffer"][];
+        };
+        /**
+         * @description notice: about our service; offer: only for clients who said yes to offers
+         * @enum {string}
+         */
+        BulkPurpose: "notice" | "offer";
+        /** @enum {string} */
+        BulkWay: "sms" | "email";
+        /** @enum {string} */
+        BulkTo: "everyone" | "offices" | "groups";
+        /** @enum {string} */
+        BulkState: "waiting" | "sending" | "paused" | "stopped" | "done";
+        BulkContent: {
+            /** @description For staff only */
+            name: string;
+            purpose: components["schemas"]["BulkPurpose"];
+            to: components["schemas"]["BulkTo"];
+            /** @description Each with all offices below it */
+            offices: string[];
+            groups: string[];
+            /** @description Besides the app where it always stands */
+            ways: components["schemas"]["BulkWay"][];
+            texts: components["schemas"]["MessageText"][];
+        };
+        BulkCount: {
+            /** @description Who finds it in the app */
+            people: number;
+            /** @description Of them with a phone number */
+            phones: number;
+            emails: number;
+            /** @description Parts of SMS at most because a client can switch them off */
+            sms: number;
+            /** @description Of the SMS at most */
+            cost: string;
+            currency: string;
+        };
+        BulkMessageInput: {
+            content: components["schemas"]["BulkContent"];
+            /** @description As it was counted */
+            people: number;
+            sms: number;
+            cost: string;
+            currency: string;
+            /**
+             * Format: date-time
+             * @description Empty means at once after the yes
+             */
+            start_at?: string;
+        };
+        BulkTest: {
+            way: components["schemas"]["BulkWay"];
+            text: components["schemas"]["MessageText"];
+        };
+        BulkHold: {
+            version: components["schemas"]["Version"];
+            /** @description true: it ends for good; false: it can go on later */
+            stop: boolean;
+            reason: string;
+        };
+        BulkResume: {
+            version: components["schemas"]["Version"];
+        };
+        /** @description How many, for one way */
+        BulkResult: {
+            /** @enum {string} */
+            way: "app" | "sms" | "email";
+            waiting: number;
+            /** @description Everything that left with what arrived */
+            sent: number;
+            /** @description Only when the company says so */
+            arrived: number;
+            /** @description Only known in the app */
+            opened: number;
+            failed: number;
+        };
+        BulkMessage: {
+            /** Format: uuid */
+            id: string;
+            version: components["schemas"]["Version"];
+            content: components["schemas"]["BulkContent"];
+            state: components["schemas"]["BulkState"];
+            reason?: string;
+            people: number;
+            sms: number;
+            cost: string;
+            currency: string;
+            /** Format: date-time */
+            start_at: string;
+            /** Format: date-time */
+            ended_at?: string;
+            /** @description Clients who have it so far */
+            reached: number;
+            results: components["schemas"]["BulkResult"][];
+            /** Format: date-time */
+            counted_at?: string;
+            office_names?: string[];
+            group_names?: string[];
+            waits?: components["schemas"]["Waits"];
+        };
+        BulkMessageList: {
+            /** @description The main one first */
+            languages: components["schemas"]["MenuLanguage"][];
+            items: components["schemas"]["BulkMessage"][];
+        };
+        /** @enum {string} */
+        AutomaticWhen: "before_payment" | "before_deposit_end" | "after_joining" | "birthday" | "each_week" | "each_month" | "each_year";
+        AutomaticMessageInput: {
+            version: components["schemas"]["Version"];
+            name: string;
+            when: components["schemas"]["AutomaticWhen"];
+            /** @description Before or after the event */
+            days: number;
+            /** @description Monday is 1 */
+            weekday?: number;
+            /** @description The last day of the month when it is shorter */
+            day?: number;
+            month?: number;
+            /** @description Not before this time of the day */
+            at: string;
+            purpose: components["schemas"]["BulkPurpose"];
+            ways: components["schemas"]["BulkWay"][];
+            texts: components["schemas"]["MessageText"][];
+            active: boolean;
+        };
+        AutomaticMessage: {
+            /** Format: uuid */
+            id: string;
+            version: components["schemas"]["Version"];
+            name: string;
+            when: components["schemas"]["AutomaticWhen"];
+            days: number;
+            weekday?: number;
+            day?: number;
+            month?: number;
+            at: string;
+            purpose: components["schemas"]["BulkPurpose"];
+            ways: components["schemas"]["BulkWay"][];
+            texts: components["schemas"]["MessageText"][];
+            active: boolean;
+            stopped_why?: string;
+            last_on?: components["schemas"]["Day"];
+            /** @description In the last thirty days */
+            reached: number;
+            results: components["schemas"]["BulkResult"][];
+            waits?: components["schemas"]["Waits"];
+        };
+        AutomaticMessageList: {
+            /** @description The main one first */
+            languages: components["schemas"]["MenuLanguage"][];
+            items: components["schemas"]["AutomaticMessage"][];
+        };
+        BulkRule: {
+            version: components["schemas"]["Version"];
+            /** @description Of one part. The company that sends them says it */
+            sms_price: string;
+            currency: string;
+            /** @description Clients in a minute */
+            per_minute: number;
         };
         MiniAppList: {
             items: components["schemas"]["MiniApp"][];
@@ -37595,6 +37941,285 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listBulkMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The newest hundred */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkMessageList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    countBulkMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkContent"];
+            };
+        };
+        responses: {
+            /** @description The count of now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkCount"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    testBulkMessage: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkTest"];
+            };
+        };
+        responses: {
+            /** @description What became of it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionTested"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    sendBulkMessage: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkMessageInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    holdBulkMessage: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkHold"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    resumeBulkMessage: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkResume"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAutomaticMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All of them */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomaticMessageList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveAutomaticMessage: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutomaticMessageInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    stopAutomaticMessage: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerStop"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getBulkRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The rule */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkRule"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveBulkRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkRule"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };

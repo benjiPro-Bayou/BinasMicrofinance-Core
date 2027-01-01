@@ -95,4 +95,6 @@ miniapps: [organisation, clients, partners, forms]
 wallets: [organisation, ledger, products, accounts]
 # Loans that clients take on the phone. Every loan is one of loans.
 phoneloans: [organisation, products, clients, accounts, loans, forms]
+# One message to many clients, and messages that go out by themselves.
+bulk: [organisation, messages, clients, groups, accounts, loans]
 paying: [organisation, messages, numbers, clients, accounts, loans, aliases, partners, payments, miniapps, phoneloans]

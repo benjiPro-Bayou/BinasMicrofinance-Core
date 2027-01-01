@@ -727,6 +727,8 @@ func TestScreens(t *testing.T) {
 	go s.app.runSecrets(t.Context(), s.in())
 	go s.app.runClients(t.Context(), s.in())
 	go s.app.runMessages(t.Context(), s.in())
+	s.copy.db.Exec(t, `INSERT INTO bulk.rule (sms_price, currency, per_minute, change_id, version) SELECT 0.25, 'ETB', 6000, change_id, 1 FROM organisation.office LIMIT 1`)
+	go s.app.runBulk(t.Context(), s.in())
 	go s.app.runReports(t.Context(), s.in())
 	host := s.copy.config.Hosts[0]
 	phones := s.phoneSamples()

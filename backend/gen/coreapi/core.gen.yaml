@@ -10547,6 +10547,197 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Saved" }
         default: { $ref: "#/components/responses/Problem" }
+  /bulk-messages:
+    get:
+      operationId: listBulkMessages
+      summary: Messages to many clients, the newest first
+      x-action: bulk.message.view
+      responses:
+        "200":
+          description: The newest hundred
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BulkMessageList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /bulk-messages/count:
+    post:
+      operationId: countBulkMessage
+      summary: How many people a message would reach and what the SMS would cost
+      description: It changes nothing and sends nothing.
+      x-action: bulk.message.view
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BulkContent" }
+      responses:
+        "200":
+          description: The count of now
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BulkCount" }
+        default: { $ref: "#/components/responses/Problem" }
+  /bulk-messages/test:
+    post:
+      operationId: testBulkMessage
+      summary: Send a message to the own phone or email only
+      x-action: bulk.message.test
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BulkTest" }
+      responses:
+        "200":
+          description: What became of it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConnectionTested" }
+        default: { $ref: "#/components/responses/Problem" }
+  /bulk-messages/{id}:
+    put:
+      operationId: sendBulkMessage
+      summary: Send one message to many clients
+      description: |
+        Nothing leaves before a second person agrees. The request says how many
+        people get it and what it costs; when that grew by more than a
+        twentieth, it is refused and must be counted again.
+      x-action: bulk.message.send
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BulkMessageInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /bulk-messages/{id}/hold:
+    post:
+      operationId: holdBulkMessage
+      summary: Pause or stop a message to many clients
+      description: It works at once and a second person looks at it afterwards. What a company took already cannot come back.
+      x-action: bulk.message.stop
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BulkHold" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /bulk-messages/{id}/go-on:
+    post:
+      operationId: resumeBulkMessage
+      summary: Go on with a message that was paused
+      description: Who got it already does not get it again.
+      x-action: bulk.message.resume
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BulkResume" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /automatic-messages:
+    get:
+      operationId: listAutomaticMessages
+      summary: Messages that go out by themselves
+      x-action: bulk.automatic.view
+      responses:
+        "200":
+          description: All of them
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AutomaticMessageList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /automatic-messages/{id}:
+    put:
+      operationId: saveAutomaticMessage
+      summary: Add or change a message that goes out by itself
+      x-action: bulk.automatic.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AutomaticMessageInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /automatic-messages/{id}/stop:
+    post:
+      operationId: stopAutomaticMessage
+      summary: Send no more of an automatic message from now on
+      description: It works at once and a second person looks at it afterwards.
+      x-action: bulk.automatic.stop
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerStop" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /bulk-rule:
+    get:
+      operationId: getBulkRule
+      summary: The price of an SMS and how fast messages to many go out
+      x-action: bulk.rule.view
+      responses:
+        "200":
+          description: The rule
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BulkRule" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveBulkRule
+      summary: Change the price of an SMS and how fast messages to many go out
+      x-action: bulk.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BulkRule" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /my-menus:
     get:
       operationId: listMyMenus
@@ -21612,6 +21803,166 @@ components:
       required: [items]
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/PhoneLoanOffer" } }
+    BulkPurpose:
+      type: string
+      enum: [notice, offer]
+      x-enum-varnames: [BulkNotice, BulkOffer]
+      description: "notice: about our service; offer: only for clients who said yes to offers"
+    BulkWay:
+      type: string
+      enum: [sms, email]
+      x-enum-varnames: [BulkSms, BulkEmail]
+    BulkTo:
+      type: string
+      enum: [everyone, offices, groups]
+      x-enum-varnames: [BulkEveryone, BulkOffices, BulkGroups]
+    BulkState:
+      type: string
+      enum: [waiting, sending, paused, stopped, done]
+      x-enum-varnames: [BulkWaiting, BulkSending, BulkPaused, BulkStopped, BulkDone]
+    BulkContent:
+      type: object
+      required: [name, purpose, to, offices, groups, ways, texts]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, description: For staff only }
+        purpose: { $ref: "#/components/schemas/BulkPurpose" }
+        to: { $ref: "#/components/schemas/BulkTo" }
+        offices: { type: array, maxItems: 100, items: { type: string, format: uuid }, description: Each with all offices below it }
+        groups: { type: array, maxItems: 100, items: { type: string, format: uuid } }
+        ways: { type: array, maxItems: 2, items: { $ref: "#/components/schemas/BulkWay" }, description: Besides the app where it always stands }
+        texts: { type: array, minItems: 1, maxItems: 20, items: { $ref: "#/components/schemas/MessageText" } }
+    BulkCount:
+      type: object
+      required: [people, phones, emails, sms, cost, currency]
+      properties:
+        people: { type: integer, description: Who finds it in the app }
+        phones: { type: integer, description: Of them with a phone number }
+        emails: { type: integer }
+        sms: { type: integer, description: Parts of SMS at most because a client can switch them off }
+        cost: { type: string, description: Of the SMS at most }
+        currency: { type: string }
+    BulkMessageInput:
+      type: object
+      required: [content, people, sms, cost, currency]
+      properties:
+        content: { $ref: "#/components/schemas/BulkContent" }
+        people: { type: integer, minimum: 1, description: As it was counted }
+        sms: { type: integer, minimum: 0 }
+        cost: { type: string, maxLength: 30 }
+        currency: { type: string, maxLength: 3 }
+        start_at: { type: string, format: date-time, description: Empty means at once after the yes }
+    BulkTest:
+      type: object
+      required: [way, text]
+      properties:
+        way: { $ref: "#/components/schemas/BulkWay" }
+        text: { $ref: "#/components/schemas/MessageText" }
+    BulkHold:
+      type: object
+      required: [version, stop, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        stop: { type: boolean, description: "true: it ends for good; false: it can go on later" }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    BulkResume:
+      type: object
+      required: [version]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+    BulkResult:
+      type: object
+      description: How many, for one way
+      required: [way, waiting, sent, arrived, opened, failed]
+      properties:
+        way: { type: string, enum: [app, sms, email], x-enum-varnames: [ResultApp, ResultSms, ResultEmail] }
+        waiting: { type: integer }
+        sent: { type: integer, description: Everything that left with what arrived }
+        arrived: { type: integer, description: Only when the company says so }
+        opened: { type: integer, description: Only known in the app }
+        failed: { type: integer }
+    BulkMessage:
+      type: object
+      required: [id, version, content, state, people, sms, cost, currency, start_at, reached, results]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        content: { $ref: "#/components/schemas/BulkContent" }
+        state: { $ref: "#/components/schemas/BulkState" }
+        reason: { type: string }
+        people: { type: integer }
+        sms: { type: integer }
+        cost: { type: string }
+        currency: { type: string }
+        start_at: { type: string, format: date-time }
+        ended_at: { type: string, format: date-time }
+        reached: { type: integer, description: Clients who have it so far }
+        results: { type: array, items: { $ref: "#/components/schemas/BulkResult" } }
+        counted_at: { type: string, format: date-time }
+        office_names: { type: array, items: { type: string } }
+        group_names: { type: array, items: { type: string } }
+        waits: { $ref: "#/components/schemas/Waits" }
+    BulkMessageList:
+      type: object
+      required: [items, languages]
+      properties:
+        languages: { type: array, items: { $ref: "#/components/schemas/MenuLanguage" }, description: The main one first }
+        items: { type: array, items: { $ref: "#/components/schemas/BulkMessage" } }
+    AutomaticWhen:
+      type: string
+      enum: [before_payment, before_deposit_end, after_joining, birthday, each_week, each_month, each_year]
+      x-enum-varnames: [BeforePayment, BeforeDepositEnd, AfterJoining, Birthday, EachWeek, EachMonth, EachYear]
+    AutomaticMessageInput:
+      type: object
+      required: [version, name, when, days, at, purpose, ways, texts, active]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        when: { $ref: "#/components/schemas/AutomaticWhen" }
+        days: { type: integer, minimum: 0, maximum: 60, description: Before or after the event }
+        weekday: { type: integer, minimum: 1, maximum: 7, description: Monday is 1 }
+        day: { type: integer, minimum: 1, maximum: 31, description: The last day of the month when it is shorter }
+        month: { type: integer, minimum: 1, maximum: 12 }
+        at: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$", description: Not before this time of the day }
+        purpose: { $ref: "#/components/schemas/BulkPurpose" }
+        ways: { type: array, maxItems: 2, items: { $ref: "#/components/schemas/BulkWay" } }
+        texts: { type: array, minItems: 1, maxItems: 20, items: { $ref: "#/components/schemas/MessageText" } }
+        active: { type: boolean }
+    AutomaticMessage:
+      type: object
+      required: [id, version, name, when, days, at, purpose, ways, texts, active, reached, results]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string }
+        when: { $ref: "#/components/schemas/AutomaticWhen" }
+        days: { type: integer }
+        weekday: { type: integer }
+        day: { type: integer }
+        month: { type: integer }
+        at: { type: string }
+        purpose: { $ref: "#/components/schemas/BulkPurpose" }
+        ways: { type: array, items: { $ref: "#/components/schemas/BulkWay" } }
+        texts: { type: array, items: { $ref: "#/components/schemas/MessageText" } }
+        active: { type: boolean }
+        stopped_why: { type: string }
+        last_on: { $ref: "#/components/schemas/Day" }
+        reached: { type: integer, description: In the last thirty days }
+        results: { type: array, items: { $ref: "#/components/schemas/BulkResult" } }
+        waits: { $ref: "#/components/schemas/Waits" }
+    AutomaticMessageList:
+      type: object
+      required: [items, languages]
+      properties:
+        languages: { type: array, items: { $ref: "#/components/schemas/MenuLanguage" }, description: The main one first }
+        items: { type: array, items: { $ref: "#/components/schemas/AutomaticMessage" } }
+    BulkRule:
+      type: object
+      required: [version, sms_price, currency, per_minute]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        sms_price: { type: string, maxLength: 20, description: Of one part. The company that sends them says it }
+        currency: { type: string, minLength: 3, maxLength: 3 }
+        per_minute: { type: integer, minimum: 60, maximum: 60000, description: Clients in a minute }
     MiniAppList:
       type: object
       required: [items]
