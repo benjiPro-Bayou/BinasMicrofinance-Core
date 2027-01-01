@@ -4,7 +4,7 @@ import ts from 'typescript';
 
 const frontend = fileURLToPath(new URL('../../../', import.meta.url));
 
-/** Every text that the screens give to t(), in the order of the files. */
+/** Every text that the screens give to t(), in the order of the files, and then those that only stand on the PDF statement. */
 export function usedTexts(): string[] {
   const found = new Set<string>();
   const take = (x: ts.Expression): void => {
@@ -21,5 +21,6 @@ export function usedTexts(): string[] {
     };
     walk(source);
   }
+  for (const x of JSON.parse(readFileSync(frontend + '../contracts/texts/statement.json', 'utf8')) as string[]) found.add(x);
   return [...found];
 }

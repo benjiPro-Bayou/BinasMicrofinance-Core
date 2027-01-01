@@ -5257,6 +5257,91 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /client-requests:
+    get:
+      operationId: listClientRequests
+      summary: What clients asked for in the app. Those that wait come first
+      x-action: requests.request.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: list, in: query, description: Which ones, schema: { type: string, enum: [open, working, over], default: open, x-enum-varnames: [RequestsOpen, RequestsWorking, RequestsOver] } }
+        - { name: what, in: query, description: What they ask for, schema: { $ref: "#/components/schemas/ClientRequestWhat" } }
+        - { name: client, in: query, description: Of one client, schema: { type: string, format: uuid } }
+        - { name: search, in: query, description: The number of the request or the name of the client, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: What clients asked for in the app
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientRequestList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-requests/{id}:
+    get:
+      operationId: getClientRequest
+      summary: A request with what the client wrote
+      x-action: requests.request.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: A request with what the client wrote
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientRequestFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-requests/{id}/loan:
+    post:
+      operationId: startLoanOfRequest
+      summary: Make the loan application that a client asked for
+      x-action: requests.request.loan
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientRequestLoan" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-requests/{id}/answer:
+    post:
+      operationId: answerClientRequest
+      summary: Say that a request is done, or why not
+      x-action: requests.request.answer
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientRequestAnswer" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/permissions:
+    get:
+      operationId: listClientPermissions
+      summary: For what a client lets us use the own data
+      x-action: clients.client.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: For what a client lets us use the own data
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientPermissionList" }
+        default: { $ref: "#/components/responses/Problem" }
   /complaints:
     get:
       operationId: listComplaints
@@ -15943,14 +16028,99 @@ components:
         changed_app: { type: string, enum: [refuse, alert], x-enum-varnames: [AppRefuse, AppAlert] }
         oldest_app: { type: string, pattern: "^[0-9]{1,4}(\\.[0-9]{1,4}){0,2}$" }
         keep_months: { type: integer, minimum: 1, maximum: 120, description: After so many months a phone that is not used is deleted }
+    ClientRequestWhat:
+      type: string
+      enum: [loan, savings, fixed_deposit, recurring_deposit, share, data]
+      x-enum-varnames: [RequestLoan, RequestSavings, RequestFixed, RequestRecurring, RequestShare, RequestData]
+      description: "data: something about the client is wrong and must be corrected"
+    ClientRequestState:
+      type: string
+      enum: [open, working, done, refused, withdrawn]
+      x-enum-varnames: [RequestOpen, RequestWorking, RequestDone, RequestRefused, RequestWithdrawn]
+      description: "working: a loan application came of it, which says how far it is"
+    ClientRequest:
+      type: object
+      required: [id, version, number, client, office, what, asked_at, state]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        number: { type: string, description: "Such as R-12" }
+        client: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        what: { $ref: "#/components/schemas/ClientRequestWhat" }
+        product: { $ref: "#/components/schemas/Named" }
+        asked_at: { type: string, format: date-time }
+        state: { $ref: "#/components/schemas/ClientRequestState" }
+        result_id: { type: string, format: uuid, description: The loan application that came of it }
+        stage: { $ref: "#/components/schemas/LoanStage" }
+        answer: { type: string }
+        answered_on: { $ref: "#/components/schemas/Day" }
+        waits: { $ref: "#/components/schemas/Waits" }
+    ClientRequestList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ClientRequest" } }
+        next: { type: string }
+    ClientRequestDetails:
+      type: object
+      description: What the client wrote
+      properties:
+        amount: { $ref: "#/components/schemas/Amount" }
+        count: { type: integer, minimum: 1, maximum: 600, description: Installments of a loan or time of a deposit }
+        shares: { type: integer, minimum: 1, maximum: 1000000 }
+        purpose: { type: string, maxLength: 60 }
+        income: { $ref: "#/components/schemas/Amount", description: In a month }
+        expenses: { $ref: "#/components/schemas/Amount", description: In a month }
+        field: { type: string, enum: [name, mobile, email, address, paper, other], x-enum-varnames: [CorrectName, CorrectMobile, CorrectEmail, CorrectAddress, CorrectPaper, CorrectOther], description: What is wrong in the own data }
+        note: { type: string, maxLength: 500, description: "For a correction, how it is right" }
+    ClientRequestFull:
+      type: object
+      required: [request, currency, details]
+      properties:
+        request: { $ref: "#/components/schemas/ClientRequest" }
+        currency: { type: string }
+        details: { $ref: "#/components/schemas/ClientRequestDetails" }
+        officer: { $ref: "#/components/schemas/Named", description: The member of staff who looks after the client }
+    ClientRequestLoan:
+      type: object
+      required: [version, officer_id, payout_on]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        officer_id: { type: string, format: uuid }
+        payout_on: { $ref: "#/components/schemas/Day" }
+    ClientRequestAnswer:
+      type: object
+      required: [version, done]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        done: { type: boolean }
+        answer: { type: string, minLength: 1, maxLength: 500, description: "The client reads it. A no needs it" }
+    ClientPermissionWhat:
+      type: string
+      enum: [offers, bureau, partners]
+      x-enum-varnames: [PermissionOffers, PermissionBureau, PermissionPartners]
+      description: "offers: messages with offers; bureau: ask the credit bureau; partners: give data to partners for their offers"
+    ClientPermission:
+      type: object
+      required: [what, given]
+      properties:
+        what: { $ref: "#/components/schemas/ClientPermissionWhat" }
+        given: { type: boolean }
+        on_day: { $ref: "#/components/schemas/Day", description: "Missing when the client never said anything, which is a no" }
+    ClientPermissionList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ClientPermission" } }
     ComplaintAbout:
       type: string
       enum: [payment, loan, fee, account, person, other]
       x-enum-varnames: [ComplaintPayment, ComplaintLoan, ComplaintFee, ComplaintAccount, ComplaintPerson, ComplaintOther]
     ComplaintCame:
       type: string
-      enum: [branch, phone, letter, other_person]
-      x-enum-varnames: [CameToBranch, CameByPhone, CameByLetter, CameByOther]
+      enum: [branch, phone, letter, other_person, app]
+      x-enum-varnames: [CameToBranch, CameByPhone, CameByLetter, CameByOther, CameByApp]
       description: "How it came. other_person: somebody else said it for the client"
     ComplaintWay:
       type: string

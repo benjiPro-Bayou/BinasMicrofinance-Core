@@ -65,7 +65,7 @@ export const Eye = ({ on, of, onPress, tone, size = 25, box = 44 }: { on: boolea
 
 export const H = ({ children, more, onMore, eye }: { children: string; more?: string; onMore?: () => void; eye?: ReactNode }) => (
   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 6, marginBottom: -6, minHeight: more || eye ? 44 : 30 }}>
-    <Txt w="display" size={21} accessibilityRole="header" style={{ flex: 1 }}>{children}</Txt>
+    <Txt w="display" size={21} accessibilityRole="header" aria-level={2} style={{ flex: 1 }}>{children}</Txt>
     {eye}
     {more ? <Tap onPress={onMore} label={`${more}, ${children}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 3, minHeight: 44 }}><Txt w="semi" size={14.5} c={color.deep}>{more}</Txt><Icon name="chevron-right" size={16} /></Tap> : null}
   </View>
@@ -85,8 +85,8 @@ export const Ring = ({ children, size = 58, dark }: { children: ReactNode; size?
   </View>
 );
 
-export type RowProps = { icon?: IconName; letters?: string; lead?: ReactNode; title: string; sub?: string; value?: string; /** An amount below the title, with room for millions. */ amount?: string; valueColor?: string; under?: string; chip?: [Tone, string]; tag?: boolean; onPress?: () => void; right?: ReactNode; iconTone?: IconTone };
-export function Row({ icon, letters, lead, title, sub, amount, value, valueColor, under, chip, tag, onPress, right, iconTone }: RowProps) {
+export type RowProps = { icon?: IconName; letters?: string; lead?: ReactNode; title: string; sub?: string; value?: string; /** An amount below the title, with room for millions. */ amount?: string; valueColor?: string; under?: string; chip?: [Tone, string]; tag?: boolean; onPress?: () => void; right?: ReactNode; /** A button of its own beside the row. It lies outside of the row that can be pressed, for screen readers. */ button?: ReactNode; iconTone?: IconTone };
+export function Row({ icon, letters, lead, title, sub, amount, value, valueColor, under, chip, tag, onPress, right, button, iconTone }: RowProps) {
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 70, paddingVertical: 12 }}>
       {lead ?? (icon || letters ? <Bead icon={icon} letters={letters} tone={iconTone} /> : null)}
@@ -102,10 +102,11 @@ export function Row({ icon, letters, lead, title, sub, amount, value, valueColor
           {chip ? <Chip tone={chip[0]}>{chip[1]}</Chip> : null}
         </View>
       ) : null}
-      {right !== undefined ? right : onPress && !value ? <Icon name="chevron-right" size={18} /> : null}
+      {right !== undefined ? right : onPress && !value && !button ? <Icon name="chevron-right" size={18} /> : null}
     </View>
   );
-  return onPress ? <Tap onPress={onPress} to={0.985}>{body}</Tap> : body;
+  const row = onPress ? <Tap onPress={onPress} to={0.985} style={button ? { flex: 1 } : undefined}>{body}</Tap> : body;
+  return button ? <View style={{ flexDirection: 'row', alignItems: 'center' }}>{onPress ? row : <View style={{ flex: 1 }}>{row}</View>}{button}</View> : row;
 }
 /** White card with rows and a fine line between them. */
 export function Group({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {

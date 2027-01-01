@@ -31,6 +31,7 @@ import (
 func Actions() []action.Definition {
 	form := []action.Name{"organisation.office.view", "organisation.employee.view"}
 	return []action.Definition{
+		{Name: Permits, Kind: action.Guest, Text: "A client gives a permission or takes it back"},
 		{Name: "clients.client.view", Kind: action.View, Text: "Find and see clients", Needs: []action.Name{"organisation.office.view"}},
 		{Name: "clients.client.register", Kind: action.Change, Text: "Register a new client", Needs: form},
 		{Name: "clients.client.save", Kind: action.Change, Text: "Change the data of a client", Needs: form},

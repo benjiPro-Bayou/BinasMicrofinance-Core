@@ -213,7 +213,7 @@ func (l *looker) members() []coreapi.LoanMember {
 		if n < len(l.f.terms) {
 			x.Terms = l.f.terms[n]
 		} else {
-			x.Terms = coreapi.LoanAnswer{Currency: l.a.currency, Installments: []coreapi.LoanInstallment{}, Later: []string{}, StartFees: []coreapi.LoanStartFee{}}
+			x.Terms = coreapi.LoanAnswer{Currency: l.a.currency, Unit: coreapi.LoanMonths, Installments: []coreapi.LoanInstallment{}, Later: []string{}, StartFees: []coreapi.LoanStartFee{}}
 		}
 		out[n] = x
 	}

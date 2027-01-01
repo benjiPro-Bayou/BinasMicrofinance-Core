@@ -18,6 +18,7 @@ import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
 import { TextScale, color, isLight, setAppLook } from '@binas/ui-mobile';
 import { begin, idle, lock, onLocked, questions, tooOld, touched } from './data/session';
 import { getState, load, useStore, type State } from './data/store';
+import { clearShared } from './features/file';
 import { pageOf } from './features/signin/way';
 import { BannerHost } from './navigation/BannerHost';
 import { ButtonStrip } from './navigation/ButtonStrip';
@@ -44,7 +45,7 @@ export default function App() {
   const language = useStore((s) => s.language);
   const [page, setPage] = useState<string>();
   const ready = loaded && (fonts || !!fontError);
-  useEffect(() => { load().then(begin).catch(() => {}).finally(() => setLoaded(true)); }, []);
+  useEffect(() => { clearShared(); load().then(begin).catch(() => {}).finally(() => setLoaded(true)); }, []);
   useEffect(() => {
     if (!ready) return;
     SplashScreen.hideAsync().catch(() => {});

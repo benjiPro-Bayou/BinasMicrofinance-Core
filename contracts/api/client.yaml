@@ -189,10 +189,181 @@ paths:
   /accounts:
     get:
       operationId: listAccounts
-      summary: The accounts that may be seen in the app
+      summary: The accounts and loans of this client alone
       x-action: door.account.view
       responses:
         "200": { description: The accounts, content: { application/json: { schema: { $ref: "#/components/schemas/Accounts" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /accounts/{id}:
+    get:
+      operationId: getAccount
+      summary: One own account with its last payments
+      x-action: door.account.view
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/AccountPage" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /loans/{id}:
+    get:
+      operationId: getLoan
+      summary: One own loan with its plan
+      x-action: door.account.view
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/LoanPage" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /statement:
+    get:
+      operationId: getStatement
+      summary: What came in and went out of an account or a loan
+      x-action: door.account.view
+      parameters: [{ name: account, in: query, required: true, schema: { type: string, format: uuid } }, { name: from, in: query, required: true, schema: { $ref: "#/components/schemas/Day" } }, { name: until, in: query, required: true, schema: { $ref: "#/components/schemas/Day" } }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Statement" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /statement/file:
+    post:
+      operationId: makeStatementFile
+      summary: The same as a PDF that opens only with a password
+      x-action: door.statement.make
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/StatementFileInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/StatementFile" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /products:
+    get:
+      operationId: listProducts
+      summary: What a client can ask for
+      x-action: door.request.view
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Products" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-cost:
+    post:
+      operationId: askLoanCost
+      summary: What a loan costs before anybody asks for it
+      x-action: door.request.view
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/LoanCostInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/LoanCost" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /requests:
+    get:
+      operationId: listRequests
+      summary: What the client asked for and how far it is
+      x-action: door.request.view
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Requests" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: makeRequest
+      summary: Ask for a loan or an account or a correction
+      x-action: door.request.make
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RequestInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /requests/{id}/withdraw:
+    post:
+      operationId: withdrawRequest
+      summary: Take a request back
+      x-action: door.request.make
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /guarantees:
+    get:
+      operationId: listGuarantees
+      summary: Loans of others that the client stands for
+      x-action: door.request.view
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Guarantees" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /guarantees/{id}:
+    post:
+      operationId: answerGuarantee
+      summary: Say yes or no to a guarantee
+      x-action: door.request.make
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/GuaranteeReply" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /complaints:
+    get:
+      operationId: listComplaints
+      summary: The own complaints with their answers
+      x-action: door.complaint.view
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Complaints" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: makeComplaint
+      summary: Complain. The number comes at once
+      x-action: door.complaint.make
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ComplaintInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Complaint" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /inbox:
+    get:
+      operationId: listMessages
+      summary: Every message for this client
+      x-action: door.inbox.view
+      parameters: [{ name: cursor, in: query, required: false, schema: { type: string, maxLength: 200 } }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Inbox" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /inbox/read:
+    post:
+      operationId: readMessages
+      summary: Everything up to a message was seen
+      x-action: door.inbox.view
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InboxRead" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /ways:
+    get:
+      operationId: getWays
+      summary: On which other ways messages come
+      x-action: door.inbox.view
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Ways" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveWays
+      summary: Choose on which other ways messages come
+      x-action: door.settings.save
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Ways" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /my-data:
+    get:
+      operationId: getMyData
+      summary: What we know about the client
+      x-action: door.data.view
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/MyData" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /my-data/permissions:
+    put:
+      operationId: savePermission
+      summary: Give a permission or take it back
+      x-action: door.data.save
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PermissionInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /branches:
+    get:
+      operationId: listBranches
+      summary: Where clients can go
+      x-action: door.branch.view
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Branches" } } } }
         default: { $ref: "#/components/responses/Problem" }
 components:
   securitySchemes:
@@ -433,15 +604,372 @@ components:
         pin: { $ref: "#/components/schemas/PIN" }
     Accounts:
       type: object
-      required: [items]
+      required: [today, items]
       properties:
+        today: { $ref: "#/components/schemas/Day" }
         items: { type: array, items: { $ref: "#/components/schemas/Account" } }
+    Day:
+      type: string
+      format: date
+      description: A day without a time, always in the Gregorian calendar
+      x-go-type: day.Date
+      x-go-type-import: { path: binascore.local/backend/platform/day }
+    AccountKind: { type: string, enum: [savings, fixed_deposit, recurring_deposit, share, loan] }
     Account:
       type: object
-      required: [id, number, product, currency, free]
+      required: [id, kind, number, product, currency, balance, free, state, opened_on]
+      description: Only accounts that belong to this client alone
       properties:
         id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/AccountKind" }
         number: { type: string }
         product: { type: string }
         currency: { type: string }
-        free: { type: string }
+        balance: { type: string, description: "For a loan what is still owed, for shares what they are worth" }
+        free: { type: string, description: What can be used now }
+        state: { type: string, enum: [active, pending, dormant, unclaimed] }
+        opened_on: { $ref: "#/components/schemas/Day" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        shares: { type: integer, format: int64 }
+        late: { type: string, description: Of a loan what is past its day }
+        next_on: { $ref: "#/components/schemas/Day" }
+        next_amount: { type: string }
+        amount: { type: string, description: The loan as it was paid out }
+    Line:
+      type: object
+      required: [id, date, kind, amount]
+      properties:
+        id: { type: string, format: uuid }
+        date: { $ref: "#/components/schemas/Day" }
+        kind: { type: string, description: The app has a text for each kind }
+        amount: { type: string, description: "Above zero the balance went up. For a loan only what was owed of the loan itself" }
+        whole: { type: string, description: "Of a loan, all that was paid, with interest and fees" }
+        balance: { type: string, description: After it }
+        text: { type: string, description: "The other account, the name of a fee or a reference" }
+        undone: { type: boolean }
+        undoes: { type: boolean }
+    Fee:
+      type: object
+      required: [name, amount]
+      properties:
+        name: { type: string }
+        amount: { type: string }
+        due_on: { $ref: "#/components/schemas/Day" }
+    AccountPage:
+      type: object
+      required: [account, held, lines, fees, parts]
+      properties:
+        account: { $ref: "#/components/schemas/Account" }
+        held: { type: string, description: Money that waits for something }
+        least: { type: string, description: Must stay on the account }
+        rate: { type: string, description: Interest percent for a year }
+        interest: { type: string, description: Earned and not paid yet }
+        fees: { type: array, items: { $ref: "#/components/schemas/Fee" }, description: Not paid yet }
+        parts: { type: array, items: { $ref: "#/components/schemas/DepositPart" } }
+        price: { type: string, description: Of one share }
+        lines: { type: array, items: { $ref: "#/components/schemas/Line" } }
+    DepositPart:
+      type: object
+      required: [number, due_on, amount, paid, late]
+      properties:
+        number: { type: integer }
+        due_on: { $ref: "#/components/schemas/Day" }
+        amount: { type: string }
+        paid: { type: string }
+        late: { type: boolean }
+    LoanPage:
+      type: object
+      required: [account, rate, open, charged, paid, payments, paid_payments, plan, fees, guarantors, lines, late_days]
+      properties:
+        account: { $ref: "#/components/schemas/Account" }
+        rate: { type: string }
+        open: { type: string, description: All that is still to pay when everything is paid on its day }
+        charged: { $ref: "#/components/schemas/LoanSum" }
+        paid: { $ref: "#/components/schemas/LoanSum" }
+        late_days: { type: integer }
+        payments: { type: integer }
+        paid_payments: { type: integer }
+        plan: { type: array, items: { $ref: "#/components/schemas/LoanPayment" } }
+        fees: { type: array, items: { $ref: "#/components/schemas/Fee" }, description: At the start }
+        guarantors: { type: array, items: { $ref: "#/components/schemas/Fee" } }
+        lines: { type: array, items: { $ref: "#/components/schemas/Line" } }
+    LoanSum:
+      type: object
+      required: [principal, interest, fees, total]
+      properties:
+        principal: { type: string }
+        interest: { type: string }
+        fees: { type: string, description: With penalties and taxes }
+        total: { type: string }
+    LoanPayment:
+      type: object
+      required: [number, due_on, principal, interest, fees, total, open]
+      properties:
+        number: { type: integer }
+        due_on: { $ref: "#/components/schemas/Day" }
+        principal: { type: string }
+        interest: { type: string }
+        fees: { type: string }
+        total: { type: string }
+        open: { type: string }
+        done_on: { $ref: "#/components/schemas/Day" }
+    Statement:
+      type: object
+      required: [account, name, from, until, today, start, in, out, end, lines]
+      description: "start and in less out is end. For a loan in is what was borrowed and out what was paid back"
+      properties:
+        account: { $ref: "#/components/schemas/Account" }
+        name: { type: string }
+        from: { $ref: "#/components/schemas/Day" }
+        until: { $ref: "#/components/schemas/Day" }
+        today: { $ref: "#/components/schemas/Day" }
+        start: { type: string }
+        in: { type: string }
+        out: { type: string }
+        end: { type: string }
+        lines: { type: array, items: { $ref: "#/components/schemas/Line" } }
+    StatementFileInput:
+      type: object
+      required: [account, from, until, password]
+      properties:
+        account: { type: string, format: uuid }
+        from: { $ref: "#/components/schemas/Day" }
+        until: { $ref: "#/components/schemas/Day" }
+        password: { type: string, minLength: 6, maxLength: 60, description: Of the file. Nobody can find it again }
+        language: { $ref: "#/components/schemas/LanguageCode" }
+    StatementFile:
+      type: object
+      required: [number, name, content]
+      properties:
+        number: { type: string, description: To be found on the page for checks }
+        name: { type: string }
+        content: { type: string, format: byte }
+    Products:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Product" } }
+    Product:
+      type: object
+      required: [id, kind, name, currency]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/AccountKind" }
+        name: { type: string }
+        description: { type: string }
+        currency: { type: string }
+        rate: { type: string, description: The usual interest percent for a year }
+        least: { type: string }
+        usual: { type: string }
+        most: { type: string }
+        count_least: { type: integer, description: Installments of a loan or the time of a deposit }
+        count_usual: { type: integer }
+        count_most: { type: integer }
+        every: { type: integer, description: So often is paid }
+        unit: { type: string, enum: [days, weeks, months, years] }
+        price: { type: string, description: Of one share }
+    LoanCostInput:
+      type: object
+      required: [product_id, amount]
+      properties:
+        product_id: { type: string, format: uuid }
+        amount: { $ref: "#/components/schemas/Amount" }
+        count: { type: integer, minimum: 1, maximum: 600 }
+    Amount: { type: string, pattern: "^[0-9]{1,15}([.][0-9]{1,4})?$" }
+    LoanCost:
+      type: object
+      required: [currency, rate, payout, apart, interest, fees, cost, repaid, true_rate, plan, start_fees, later]
+      properties:
+        currency: { type: string }
+        rate: { type: string }
+        payout: { type: string, description: What the client gets }
+        apart: { type: string, description: Paid at the start }
+        interest: { type: string }
+        fees: { type: string, description: With taxes }
+        cost: { type: string, description: "All of it together" }
+        repaid: { type: string }
+        true_rate: { type: string, description: The whole cost as percent for a year }
+        plan: { type: array, items: { $ref: "#/components/schemas/LoanPayment" } }
+        start_fees: { type: array, items: { $ref: "#/components/schemas/Fee" } }
+        later: { type: array, items: { type: string } }
+    RequestInput:
+      type: object
+      required: [id, what, details]
+      properties:
+        id: { type: string, format: uuid, description: Made by the app. The same one twice is one request }
+        what: { $ref: "#/components/schemas/RequestWhat" }
+        product_id: { type: string, format: uuid }
+        details: { $ref: "#/components/schemas/RequestDetails" }
+    RequestWhat: { type: string, enum: [loan, savings, fixed_deposit, recurring_deposit, share, data] }
+    RequestDetails:
+      type: object
+      properties:
+        amount: { $ref: "#/components/schemas/Amount" }
+        count: { type: integer, minimum: 1, maximum: 600 }
+        shares: { type: integer, minimum: 1, maximum: 1000000 }
+        purpose: { type: string, maxLength: 60 }
+        income: { $ref: "#/components/schemas/Amount" }
+        expenses: { $ref: "#/components/schemas/Amount" }
+        field: { type: string, enum: [name, mobile, email, address, paper, other] }
+        note: { type: string, maxLength: 500 }
+    Requests:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Request" } }
+    Request:
+      type: object
+      required: [id, number, what, asked_at, state, details]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        what: { $ref: "#/components/schemas/RequestWhat" }
+        product_id: { type: string, format: uuid }
+        product: { type: string }
+        asked_at: { type: string, format: date-time }
+        state: { type: string, enum: [open, working, done, refused, withdrawn] }
+        stage: { type: string, enum: [contact, documents, checks, offer, ready, rejected, withdrawn, paid], description: Of the loan application }
+        answer: { type: string }
+        answered_on: { $ref: "#/components/schemas/Day" }
+        details: { $ref: "#/components/schemas/RequestDetails" }
+    Guarantees:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Guarantee" } }
+    Guarantee:
+      type: object
+      required: [id, borrower, product, currency, loan, amount, answer, may_answer]
+      properties:
+        id: { type: string, format: uuid }
+        borrower: { type: string }
+        product: { type: string }
+        currency: { type: string }
+        loan: { type: string }
+        amount: { type: string, description: What this client would have to pay }
+        answer: { type: string, enum: [waiting, "yes", "no"] }
+        may_answer: { type: boolean }
+    GuaranteeReply:
+      type: object
+      required: ["yes", pin]
+      properties:
+        "yes": { type: boolean }
+        pin: { $ref: "#/components/schemas/PIN" }
+    Complaints:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Complaint" } }
+    ComplaintAbout: { type: string, enum: [payment, loan, fee, account, person, other] }
+    Complaint:
+      type: object
+      required: [id, number, about, said, taken_at, due_on, state]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        about: { $ref: "#/components/schemas/ComplaintAbout" }
+        said: { type: string }
+        taken_at: { type: string, format: date-time }
+        due_on: { $ref: "#/components/schemas/Day" }
+        state: { type: string, enum: [open, answered] }
+        answer: { type: string }
+        answered_on: { $ref: "#/components/schemas/Day" }
+        money_back: { type: string, description: With the currency }
+    ComplaintInput:
+      type: object
+      required: [id, about, said]
+      properties:
+        id: { type: string, format: uuid }
+        about: { $ref: "#/components/schemas/ComplaintAbout" }
+        said: { type: string, minLength: 1, maxLength: 1000 }
+        call: { type: boolean, description: A person is to call the client }
+    Inbox:
+      type: object
+      required: [items, unread]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Message" } }
+        next: { type: string }
+        unread: { type: integer, description: 100 stands for 100 and more }
+    Message:
+      type: object
+      required: [id, kind, title, text, at, read]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string }
+        title: { type: string }
+        text: { type: string }
+        at: { type: string, format: date-time }
+        read: { type: boolean }
+    InboxRead:
+      type: object
+      required: [until]
+      properties:
+        until: { type: string, format: uuid }
+    Ways:
+      type: object
+      required: [sms, email]
+      description: The inbox of the app and messages about safety cannot be switched off
+      properties:
+        sms: { type: boolean }
+        email: { type: boolean }
+    MyData:
+      type: object
+      required: [name, number, branch, mobile, papers, permissions]
+      properties:
+        name: { type: string }
+        local_name: { type: string }
+        number: { type: string }
+        born_on: { $ref: "#/components/schemas/Day" }
+        mobile: { type: string, description: Only the last digits }
+        email: { type: string, description: Only the beginning and the end }
+        address: { type: string }
+        work: { type: string }
+        branch: { type: string }
+        officer: { type: string }
+        papers: { type: array, items: { $ref: "#/components/schemas/MyPaper" } }
+        permissions: { type: array, items: { $ref: "#/components/schemas/Permission" } }
+    MyPaper:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string }
+        number: { type: string, description: Only the last signs }
+        valid_until: { $ref: "#/components/schemas/Day" }
+    PermissionWhat: { type: string, enum: [offers, bureau, partners] }
+    Permission:
+      type: object
+      required: [what, given]
+      properties:
+        what: { $ref: "#/components/schemas/PermissionWhat" }
+        given: { type: boolean }
+        on_day: { $ref: "#/components/schemas/Day" }
+    PermissionInput:
+      type: object
+      required: [what, given]
+      properties:
+        what: { $ref: "#/components/schemas/PermissionWhat" }
+        given: { type: boolean }
+    Branches:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Branch" } }
+    Branch:
+      type: object
+      required: [name, own, services]
+      properties:
+        name: { type: string }
+        own: { type: boolean, description: The branch of this client }
+        place: { type: string }
+        phone: { type: string }
+        latitude: { type: string }
+        longitude: { type: string }
+        services: { type: array, items: { $ref: "#/components/schemas/BranchService" } }
+    BranchService:
+      type: object
+      required: [name, open]
+      properties:
+        name: { type: string }
+        open: { type: boolean }
+        opens: { type: string }
+        closes: { type: string }

@@ -1555,6 +1555,114 @@ func (e ClientPeriodWhat) Valid() bool {
 	}
 }
 
+// Defines values for ClientPermissionWhat.
+const (
+	PermissionBureau   ClientPermissionWhat = "bureau"
+	PermissionOffers   ClientPermissionWhat = "offers"
+	PermissionPartners ClientPermissionWhat = "partners"
+)
+
+// Valid indicates whether the value is a known member of the ClientPermissionWhat enum.
+func (e ClientPermissionWhat) Valid() bool {
+	switch e {
+	case PermissionBureau:
+		return true
+	case PermissionOffers:
+		return true
+	case PermissionPartners:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientRequestDetailsField.
+const (
+	CorrectAddress ClientRequestDetailsField = "address"
+	CorrectEmail   ClientRequestDetailsField = "email"
+	CorrectMobile  ClientRequestDetailsField = "mobile"
+	CorrectName    ClientRequestDetailsField = "name"
+	CorrectOther   ClientRequestDetailsField = "other"
+	CorrectPaper   ClientRequestDetailsField = "paper"
+)
+
+// Valid indicates whether the value is a known member of the ClientRequestDetailsField enum.
+func (e ClientRequestDetailsField) Valid() bool {
+	switch e {
+	case CorrectAddress:
+		return true
+	case CorrectEmail:
+		return true
+	case CorrectMobile:
+		return true
+	case CorrectName:
+		return true
+	case CorrectOther:
+		return true
+	case CorrectPaper:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientRequestState.
+const (
+	RequestDone      ClientRequestState = "done"
+	RequestOpen      ClientRequestState = "open"
+	RequestRefused   ClientRequestState = "refused"
+	RequestWithdrawn ClientRequestState = "withdrawn"
+	RequestWorking   ClientRequestState = "working"
+)
+
+// Valid indicates whether the value is a known member of the ClientRequestState enum.
+func (e ClientRequestState) Valid() bool {
+	switch e {
+	case RequestDone:
+		return true
+	case RequestOpen:
+		return true
+	case RequestRefused:
+		return true
+	case RequestWithdrawn:
+		return true
+	case RequestWorking:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientRequestWhat.
+const (
+	RequestData      ClientRequestWhat = "data"
+	RequestFixed     ClientRequestWhat = "fixed_deposit"
+	RequestLoan      ClientRequestWhat = "loan"
+	RequestRecurring ClientRequestWhat = "recurring_deposit"
+	RequestSavings   ClientRequestWhat = "savings"
+	RequestShare     ClientRequestWhat = "share"
+)
+
+// Valid indicates whether the value is a known member of the ClientRequestWhat enum.
+func (e ClientRequestWhat) Valid() bool {
+	switch e {
+	case RequestData:
+		return true
+	case RequestFixed:
+		return true
+	case RequestLoan:
+		return true
+	case RequestRecurring:
+		return true
+	case RequestSavings:
+		return true
+	case RequestShare:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ClientStatus.
 const (
 	ClientActive    ClientStatus = "active"
@@ -1749,6 +1857,7 @@ func (e ComplaintAbout) Valid() bool {
 
 // Defines values for ComplaintCame.
 const (
+	CameByApp    ComplaintCame = "app"
 	CameByLetter ComplaintCame = "letter"
 	CameByOther  ComplaintCame = "other_person"
 	CameByPhone  ComplaintCame = "phone"
@@ -1758,6 +1867,8 @@ const (
 // Valid indicates whether the value is a known member of the ComplaintCame enum.
 func (e ComplaintCame) Valid() bool {
 	switch e {
+	case CameByApp:
+		return true
 	case CameByLetter:
 		return true
 	case CameByOther:
@@ -8275,6 +8386,27 @@ func (e ListAuthorityReportsParamsList) Valid() bool {
 	}
 }
 
+// Defines values for ListClientRequestsParamsList.
+const (
+	RequestsOpen    ListClientRequestsParamsList = "open"
+	RequestsOver    ListClientRequestsParamsList = "over"
+	RequestsWorking ListClientRequestsParamsList = "working"
+)
+
+// Valid indicates whether the value is a known member of the ListClientRequestsParamsList enum.
+func (e ListClientRequestsParamsList) Valid() bool {
+	switch e {
+	case RequestsOpen:
+		return true
+	case RequestsOver:
+		return true
+	case RequestsWorking:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListClientsParamsKind.
 const (
 	ListClientsParamsKindCompany ListClientsParamsKind = "company"
@@ -11465,6 +11597,25 @@ type ClientPeriod struct {
 // ClientPeriodWhat defines model for ClientPeriod.What.
 type ClientPeriodWhat string
 
+// ClientPermission defines model for ClientPermission.
+type ClientPermission struct {
+	Given bool `json:"given"`
+
+	// OnDay A day without a time, always in the Gregorian calendar
+	OnDay *Day `json:"on_day,omitempty"`
+
+	// What offers: messages with offers; bureau: ask the credit bureau; partners: give data to partners for their offers
+	What ClientPermissionWhat `json:"what"`
+}
+
+// ClientPermissionList defines model for ClientPermissionList.
+type ClientPermissionList struct {
+	Items []ClientPermission `json:"items"`
+}
+
+// ClientPermissionWhat offers: messages with offers; bureau: ask the credit bureau; partners: give data to partners for their offers
+type ClientPermissionWhat string
+
 // ClientPerson defines model for ClientPerson.
 type ClientPerson struct {
 	// BornOn A day without a time, always in the Gregorian calendar
@@ -11525,6 +11676,102 @@ type ClientRelative struct {
 	Profession    *string `json:"profession,omitempty"`
 	Relationship  string  `json:"relationship"`
 }
+
+// ClientRequest defines model for ClientRequest.
+type ClientRequest struct {
+	Answer *string `json:"answer,omitempty"`
+
+	// AnsweredOn A day without a time, always in the Gregorian calendar
+	AnsweredOn *Day               `json:"answered_on,omitempty"`
+	AskedAt    time.Time          `json:"asked_at"`
+	Client     Named              `json:"client"`
+	Id         openapi_types.UUID `json:"id"`
+
+	// Number Such as R-12
+	Number  string `json:"number"`
+	Office  Named  `json:"office"`
+	Product *Named `json:"product,omitempty"`
+
+	// ResultId The loan application that came of it
+	ResultId *openapi_types.UUID `json:"result_id,omitempty"`
+
+	// Stage contact: first talk; documents: papers are missing; checks: ready to be looked at; offer: approved, the client reads the facts; ready: accepted, can be paid out; paid: paid out, the rest is on the loan account
+	Stage *LoanStage `json:"stage,omitempty"`
+
+	// State working: a loan application came of it, which says how far it is
+	State   ClientRequestState `json:"state"`
+	Version int                `json:"version"`
+	Waits   *Waits             `json:"waits,omitempty"`
+
+	// What data: something about the client is wrong and must be corrected
+	What ClientRequestWhat `json:"what"`
+}
+
+// ClientRequestAnswer defines model for ClientRequestAnswer.
+type ClientRequestAnswer struct {
+	// Answer The client reads it. A no needs it
+	Answer *string `json:"answer,omitempty"`
+	Done   bool    `json:"done"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ClientRequestDetails What the client wrote
+type ClientRequestDetails struct {
+	Amount *Amount `json:"amount,omitempty"`
+
+	// Count Installments of a loan or time of a deposit
+	Count    *int    `json:"count,omitempty"`
+	Expenses *Amount `json:"expenses,omitempty"`
+
+	// Field What is wrong in the own data
+	Field  *ClientRequestDetailsField `json:"field,omitempty"`
+	Income *Amount                    `json:"income,omitempty"`
+
+	// Note For a correction, how it is right
+	Note    *string `json:"note,omitempty"`
+	Purpose *string `json:"purpose,omitempty"`
+	Shares  *int    `json:"shares,omitempty"`
+}
+
+// ClientRequestDetailsField What is wrong in the own data
+type ClientRequestDetailsField string
+
+// ClientRequestFull defines model for ClientRequestFull.
+type ClientRequestFull struct {
+	Currency string `json:"currency"`
+
+	// Details What the client wrote
+	Details ClientRequestDetails `json:"details"`
+	Officer *Named               `json:"officer,omitempty"`
+	Request ClientRequest        `json:"request"`
+}
+
+// ClientRequestList defines model for ClientRequestList.
+type ClientRequestList struct {
+	Items []ClientRequest `json:"items"`
+	Next  *string         `json:"next,omitempty"`
+}
+
+// ClientRequestLoan defines model for ClientRequestLoan.
+type ClientRequestLoan struct {
+	OfficerId openapi_types.UUID `json:"officer_id"`
+
+	// PayoutOn A day without a time, always in the Gregorian calendar
+	PayoutOn Day `json:"payout_on"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ClientRequestState working: a loan application came of it, which says how far it is
+type ClientRequestState string
+
+// ClientRequestWhat data: something about the client is wrong and must be corrected
+type ClientRequestWhat string
 
 // ClientRiskInput defines model for ClientRiskInput.
 type ClientRiskInput struct {
@@ -23715,6 +23962,52 @@ type BlockClientPhoneParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListClientRequestsParams defines parameters for ListClientRequests.
+type ListClientRequestsParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// List Which ones
+	List *ListClientRequestsParamsList `form:"list,omitempty" json:"list,omitempty"`
+
+	// What What they ask for
+	What *ClientRequestWhat `form:"what,omitempty" json:"what,omitempty"`
+
+	// Client Of one client
+	Client *openapi_types.UUID `form:"client,omitempty" json:"client,omitempty"`
+
+	// Search The number of the request or the name of the client
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
+}
+
+// ListClientRequestsParamsList defines parameters for ListClientRequests.
+type ListClientRequestsParamsList string
+
+// AnswerClientRequestParams defines parameters for AnswerClientRequest.
+type AnswerClientRequestParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// StartLoanOfRequestParams defines parameters for StartLoanOfRequest.
+type StartLoanOfRequestParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // SaveClientRiskRulesParams defines parameters for SaveClientRiskRules.
 type SaveClientRiskRulesParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -27996,6 +28289,12 @@ type SavePhoneRuleJSONRequestBody = PhoneRule
 // BlockClientPhoneJSONRequestBody defines body for BlockClientPhone for application/json ContentType.
 type BlockClientPhoneJSONRequestBody = PhoneBlockAll
 
+// AnswerClientRequestJSONRequestBody defines body for AnswerClientRequest for application/json ContentType.
+type AnswerClientRequestJSONRequestBody = ClientRequestAnswer
+
+// StartLoanOfRequestJSONRequestBody defines body for StartLoanOfRequest for application/json ContentType.
+type StartLoanOfRequestJSONRequestBody = ClientRequestLoan
+
 // SaveClientRiskRulesJSONRequestBody defines body for SaveClientRiskRules for application/json ContentType.
 type SaveClientRiskRulesJSONRequestBody = RiskRules
 
@@ -29051,6 +29350,18 @@ type ServerInterface interface {
 	// GetClientPhoneNumber The whole number of a phone. The audit trail keeps who looked
 	// (GET /client-phones/{id}/number)
 	GetClientPhoneNumber(w http.ResponseWriter, r *http.Request, id Id)
+	// ListClientRequests What clients asked for in the app. Those that wait come first
+	// (GET /client-requests)
+	ListClientRequests(w http.ResponseWriter, r *http.Request, params ListClientRequestsParams)
+	// GetClientRequest A request with what the client wrote
+	// (GET /client-requests/{id})
+	GetClientRequest(w http.ResponseWriter, r *http.Request, id Id)
+	// AnswerClientRequest Say that a request is done, or why not
+	// (POST /client-requests/{id}/answer)
+	AnswerClientRequest(w http.ResponseWriter, r *http.Request, id Id, params AnswerClientRequestParams)
+	// StartLoanOfRequest Make the loan application that a client asked for
+	// (POST /client-requests/{id}/loan)
+	StartLoanOfRequest(w http.ResponseWriter, r *http.Request, id Id, params StartLoanOfRequestParams)
 	// GetClientRiskRules How the risk level of a client is found
 	// (GET /client-risk-rules)
 	GetClientRiskRules(w http.ResponseWriter, r *http.Request)
@@ -29129,6 +29440,9 @@ type ServerInterface interface {
 	// SaveClientPaper Add or replace a paper, a photo or a signature
 	// (PUT /clients/{id}/papers/{paper})
 	SaveClientPaper(w http.ResponseWriter, r *http.Request, id Id, paper WhichPaper, params SaveClientPaperParams)
+	// ListClientPermissions For what a client lets us use the own data
+	// (GET /clients/{id}/permissions)
+	ListClientPermissions(w http.ResponseWriter, r *http.Request, id Id)
 	// ListClientPhones Phones with which a client uses the app. The one in use comes first
 	// (GET /clients/{id}/phones)
 	ListClientPhones(w http.ResponseWriter, r *http.Request, id Id)
@@ -37149,6 +37463,314 @@ func (siw *ServerInterfaceWrapper) GetClientPhoneNumber(w http.ResponseWriter, r
 	handler.ServeHTTP(w, r)
 }
 
+// ListClientRequests operation middleware
+func (siw *ServerInterfaceWrapper) ListClientRequests(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListClientRequestsParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "list" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "list", r.URL.Query(), &params.List, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "list"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "list", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "what" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "what", r.URL.Query(), &params.What, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "what"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "what", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "client" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "client", r.URL.Query(), &params.Client, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "client"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "client", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClientRequests(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClientRequest operation middleware
+func (siw *ServerInterfaceWrapper) GetClientRequest(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClientRequest(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AnswerClientRequest operation middleware
+func (siw *ServerInterfaceWrapper) AnswerClientRequest(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AnswerClientRequestParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AnswerClientRequest(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartLoanOfRequest operation middleware
+func (siw *ServerInterfaceWrapper) StartLoanOfRequest(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StartLoanOfRequestParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartLoanOfRequest(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetClientRiskRules operation middleware
 func (siw *ServerInterfaceWrapper) GetClientRiskRules(w http.ResponseWriter, r *http.Request) {
 
@@ -38852,6 +39474,32 @@ func (siw *ServerInterfaceWrapper) SaveClientPaper(w http.ResponseWriter, r *htt
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveClientPaper(w, r, id, paper, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListClientPermissions operation middleware
+func (siw *ServerInterfaceWrapper) ListClientPermissions(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClientPermissions(w, r, id)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -71281,6 +71929,11 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/phone-registrations/{id}/block", wrapper.BlockPhoneRegistration)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/phone-registrations/{id}/open", wrapper.OpenPhoneRegistration)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/phone-registrations/{id}/decision", wrapper.DecidePhoneRegistration)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-requests", wrapper.ListClientRequests)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-requests/{id}", wrapper.GetClientRequest)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/client-requests/{id}/loan", wrapper.StartLoanOfRequest)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/client-requests/{id}/answer", wrapper.AnswerClientRequest)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/{id}/permissions", wrapper.ListClientPermissions)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/complaints", wrapper.ListComplaints)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/complaints/numbers", wrapper.CountComplaints)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/complaints/people", wrapper.ListComplaintPeople)
@@ -76088,6 +76741,194 @@ func (response GetClientPhoneNumberdefaultApplicationProblemPlusJSONResponse) Vi
 	return err
 }
 
+type ListClientRequestsRequestObject struct {
+	Params ListClientRequestsParams
+}
+
+type ListClientRequestsResponseObject interface {
+	VisitListClientRequestsResponse(w http.ResponseWriter) error
+}
+
+type ListClientRequests200JSONResponse ClientRequestList
+
+func (response ListClientRequests200JSONResponse) VisitListClientRequestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientRequestsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListClientRequestsdefaultApplicationProblemPlusJSONResponse) VisitListClientRequestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientRequestRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetClientRequestResponseObject interface {
+	VisitGetClientRequestResponse(w http.ResponseWriter) error
+}
+
+type GetClientRequest200JSONResponse ClientRequestFull
+
+func (response GetClientRequest200JSONResponse) VisitGetClientRequestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientRequestdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetClientRequestdefaultApplicationProblemPlusJSONResponse) VisitGetClientRequestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AnswerClientRequestRequestObject struct {
+	Id     Id `json:"id"`
+	Params AnswerClientRequestParams
+	Body   *AnswerClientRequestJSONRequestBody
+}
+
+type AnswerClientRequestResponseObject interface {
+	VisitAnswerClientRequestResponse(w http.ResponseWriter) error
+}
+
+type AnswerClientRequest200JSONResponse struct{ SavedJSONResponse }
+
+func (response AnswerClientRequest200JSONResponse) VisitAnswerClientRequestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AnswerClientRequest202JSONResponse struct{ WaitsJSONResponse }
+
+func (response AnswerClientRequest202JSONResponse) VisitAnswerClientRequestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AnswerClientRequestdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AnswerClientRequestdefaultApplicationProblemPlusJSONResponse) VisitAnswerClientRequestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartLoanOfRequestRequestObject struct {
+	Id     Id `json:"id"`
+	Params StartLoanOfRequestParams
+	Body   *StartLoanOfRequestJSONRequestBody
+}
+
+type StartLoanOfRequestResponseObject interface {
+	VisitStartLoanOfRequestResponse(w http.ResponseWriter) error
+}
+
+type StartLoanOfRequest200JSONResponse struct{ SavedJSONResponse }
+
+func (response StartLoanOfRequest200JSONResponse) VisitStartLoanOfRequestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartLoanOfRequest202JSONResponse struct{ WaitsJSONResponse }
+
+func (response StartLoanOfRequest202JSONResponse) VisitStartLoanOfRequestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartLoanOfRequestdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response StartLoanOfRequestdefaultApplicationProblemPlusJSONResponse) VisitStartLoanOfRequestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetClientRiskRulesRequestObject struct {
 }
 
@@ -77294,6 +78135,45 @@ type SaveClientPaperdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveClientPaperdefaultApplicationProblemPlusJSONResponse) VisitSaveClientPaperResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientPermissionsRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type ListClientPermissionsResponseObject interface {
+	VisitListClientPermissionsResponse(w http.ResponseWriter) error
+}
+
+type ListClientPermissions200JSONResponse ClientPermissionList
+
+func (response ListClientPermissions200JSONResponse) VisitListClientPermissionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientPermissionsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListClientPermissionsdefaultApplicationProblemPlusJSONResponse) VisitListClientPermissionsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -101012,6 +101892,18 @@ type StrictServerInterface interface {
 	// GetClientPhoneNumber The whole number of a phone. The audit trail keeps who looked
 	// (GET /client-phones/{id}/number)
 	GetClientPhoneNumber(ctx context.Context, request GetClientPhoneNumberRequestObject) (GetClientPhoneNumberResponseObject, error)
+	// ListClientRequests What clients asked for in the app. Those that wait come first
+	// (GET /client-requests)
+	ListClientRequests(ctx context.Context, request ListClientRequestsRequestObject) (ListClientRequestsResponseObject, error)
+	// GetClientRequest A request with what the client wrote
+	// (GET /client-requests/{id})
+	GetClientRequest(ctx context.Context, request GetClientRequestRequestObject) (GetClientRequestResponseObject, error)
+	// AnswerClientRequest Say that a request is done, or why not
+	// (POST /client-requests/{id}/answer)
+	AnswerClientRequest(ctx context.Context, request AnswerClientRequestRequestObject) (AnswerClientRequestResponseObject, error)
+	// StartLoanOfRequest Make the loan application that a client asked for
+	// (POST /client-requests/{id}/loan)
+	StartLoanOfRequest(ctx context.Context, request StartLoanOfRequestRequestObject) (StartLoanOfRequestResponseObject, error)
 	// GetClientRiskRules How the risk level of a client is found
 	// (GET /client-risk-rules)
 	GetClientRiskRules(ctx context.Context, request GetClientRiskRulesRequestObject) (GetClientRiskRulesResponseObject, error)
@@ -101090,6 +101982,9 @@ type StrictServerInterface interface {
 	// SaveClientPaper Add or replace a paper, a photo or a signature
 	// (PUT /clients/{id}/papers/{paper})
 	SaveClientPaper(ctx context.Context, request SaveClientPaperRequestObject) (SaveClientPaperResponseObject, error)
+	// ListClientPermissions For what a client lets us use the own data
+	// (GET /clients/{id}/permissions)
+	ListClientPermissions(ctx context.Context, request ListClientPermissionsRequestObject) (ListClientPermissionsResponseObject, error)
 	// ListClientPhones Phones with which a client uses the app. The one in use comes first
 	// (GET /clients/{id}/phones)
 	ListClientPhones(ctx context.Context, request ListClientPhonesRequestObject) (ListClientPhonesResponseObject, error)
@@ -105564,6 +106459,126 @@ func (sh *strictHandler) GetClientPhoneNumber(w http.ResponseWriter, r *http.Req
 	}
 }
 
+// ListClientRequests operation middleware
+func (sh *strictHandler) ListClientRequests(w http.ResponseWriter, r *http.Request, params ListClientRequestsParams) {
+	var request ListClientRequestsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListClientRequests(ctx, request.(ListClientRequestsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListClientRequests")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListClientRequestsResponseObject); ok {
+		if err := validResponse.VisitListClientRequestsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClientRequest operation middleware
+func (sh *strictHandler) GetClientRequest(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetClientRequestRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClientRequest(ctx, request.(GetClientRequestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClientRequest")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClientRequestResponseObject); ok {
+		if err := validResponse.VisitGetClientRequestResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AnswerClientRequest operation middleware
+func (sh *strictHandler) AnswerClientRequest(w http.ResponseWriter, r *http.Request, id Id, params AnswerClientRequestParams) {
+	var request AnswerClientRequestRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body AnswerClientRequestJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AnswerClientRequest(ctx, request.(AnswerClientRequestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AnswerClientRequest")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AnswerClientRequestResponseObject); ok {
+		if err := validResponse.VisitAnswerClientRequestResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StartLoanOfRequest operation middleware
+func (sh *strictHandler) StartLoanOfRequest(w http.ResponseWriter, r *http.Request, id Id, params StartLoanOfRequestParams) {
+	var request StartLoanOfRequestRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body StartLoanOfRequestJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StartLoanOfRequest(ctx, request.(StartLoanOfRequestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartLoanOfRequest")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StartLoanOfRequestResponseObject); ok {
+		if err := validResponse.VisitStartLoanOfRequestResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetClientRiskRules operation middleware
 func (sh *strictHandler) GetClientRiskRules(w http.ResponseWriter, r *http.Request) {
 	var request GetClientRiskRulesRequestObject
@@ -106337,6 +107352,32 @@ func (sh *strictHandler) SaveClientPaper(w http.ResponseWriter, r *http.Request,
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveClientPaperResponseObject); ok {
 		if err := validResponse.VisitSaveClientPaperResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListClientPermissions operation middleware
+func (sh *strictHandler) ListClientPermissions(w http.ResponseWriter, r *http.Request, id Id) {
+	var request ListClientPermissionsRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListClientPermissions(ctx, request.(ListClientPermissionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListClientPermissions")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListClientPermissionsResponseObject); ok {
+		if err := validResponse.VisitListClientPermissionsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

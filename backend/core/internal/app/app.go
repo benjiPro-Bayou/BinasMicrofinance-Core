@@ -48,6 +48,7 @@ import (
 	"binascore.local/backend/core/internal/recovery"
 	"binascore.local/backend/core/internal/remittances"
 	"binascore.local/backend/core/internal/reports"
+	"binascore.local/backend/core/internal/requests"
 	"binascore.local/backend/core/internal/secrets"
 	"binascore.local/backend/core/internal/setup"
 	"binascore.local/backend/core/internal/shares"
@@ -97,6 +98,7 @@ type App struct {
 	collections  collections.Module
 	deaths       deaths.Module
 	devices      devices.Module
+	requests     requests.Module
 	monitoring   monitoring.Module
 	authority    authority.Module
 	catalogue    *action.Catalogue
@@ -108,7 +110,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions(), aliases.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions(), aliases.Actions(), requests.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -119,7 +121,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		return nil, err
 	}
 	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}, message: inside.NewOther(cfg.Message, inside.CoreMessage())}
-	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), complaints.Messages(), recovery.Messages(), remittances.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages(), monitoring.Messages(), authority.Messages(), payments.Messages(), devices.Messages())
+	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), complaints.Messages(), recovery.Messages(), remittances.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages(), monitoring.Messages(), authority.Messages(), payments.Messages(), devices.Messages(), requests.Messages())
 	if err != nil {
 		return nil, err
 	}
@@ -175,6 +177,8 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.payments.Join()
 	a.devices = devices.Module{Access: a.access, Messages: a.messages, Files: a.files, Tell: a.tellClient, Those: a.access.TellAt}
 	a.devices.Join(&a.clients, &a.accounts)
+	a.requests = requests.Module{Tell: a.tellClient, Those: a.access.TellAt}
+	a.requests.Join(&a.clients)
 	collateral.Join(&a.clients)
 	possible.Join(&a.clients)
 	surveys.Join(&a.clients)

@@ -21,3 +21,4 @@ frontend/apps/*/ios/
 *.pem
 *.key
 /backend/core/core
+frontend/apps/client-app/modules/*/android/build/

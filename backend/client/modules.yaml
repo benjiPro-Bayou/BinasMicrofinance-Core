@@ -4,5 +4,7 @@
 guard: []
 # What a client chose for the own app.
 settings: []
+# Statements as files, and whether one of them was changed.
+paper: []
 # The door through which the app asks. What is asked, the core decides.
-door: [guard, settings]
+door: [guard, paper, settings]

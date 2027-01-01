@@ -52,6 +52,7 @@ func Actions() []action.Definition {
 		{Name: "complaints.complaint.take", Kind: action.Change, Check: action.Afterwards, Text: "Write down a complaint of a client", Needs: append(see, "organisation.employee.view")},
 		{Name: "complaints.complaint.pass", Kind: action.Change, Text: "Give a complaint to somebody else", Needs: see},
 		{Name: answers, Kind: action.Money, Text: "Answer a complaint, and give money back if it is right", Needs: append(see, "accounts.account.view")},
+		{Name: Says, Kind: action.Guest, Text: "A client complains in the app"},
 		{Name: "complaints.rule.view", Kind: action.View, Text: "See in how many days a complaint is answered"},
 		{Name: "complaints.rule.save", Kind: action.Change, Text: "Set in how many days a complaint is answered"},
 	}

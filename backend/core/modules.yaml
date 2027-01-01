@@ -85,3 +85,5 @@ authority: [organisation, messages, access, ledger, loans, reports]
 # The phones of clients: which one a client uses, how it is proved, and what
 # was done with it.
 devices: [organisation, messages, access, clients, accounts, files]
+# What clients ask for in the app. The loan application of it belongs to loans.
+requests: [organisation, messages, products, clients, loans]

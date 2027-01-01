@@ -358,6 +358,8 @@ const texts: Record<string, string> = {
   phone_no_access: 'This client does not use the app.',
   phone_username: 'Somebody else took this username meanwhile. The client has to join again in the app.',
   alert_looked: 'Somebody looked at this alert already.',
+  request_taken: 'A loan application came of this request already. Decide it there.',
+  request_no_loan: 'This request is not for a loan.',
   complaint_over: 'This complaint was answered already.',
   complaint_about_you: 'This complaint is about you. Somebody else writes it down.',
   complaint_not_yours: 'Only the one who has this complaint answers it. Pass it on first.',

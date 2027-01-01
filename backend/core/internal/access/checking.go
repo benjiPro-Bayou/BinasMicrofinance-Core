@@ -331,7 +331,11 @@ func Near(ctx context.Context, q database.Querier, users, offices []uuid.UUID, l
 // Employee gives the member of staff who a user is, or nothing.
 func Employee(ctx context.Context, q database.Querier, user uuid.UUID) (uuid.UUID, error) {
 	var id *uuid.UUID
-	if err := q.QueryRow(ctx, `SELECT employee_id FROM access.user_account WHERE id = $1`, user).Scan(&id); err != nil && !errors.Is(err, pgx.ErrNoRows) || id == nil {
+	err := q.QueryRow(ctx, `SELECT employee_id FROM access.user_account WHERE id = $1`, user).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) { // such as a client
+		return uuid.Nil, nil
+	}
+	if err != nil || id == nil {
 		return uuid.Nil, err
 	}
 	return *id, nil

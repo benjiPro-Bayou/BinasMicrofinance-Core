@@ -8,13 +8,156 @@ package clientapi
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"time"
 
+	"binascore.local/backend/platform/day"
 	"github.com/oapi-codegen/runtime"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
+
+// Defines values for AccountState.
+const (
+	Active    AccountState = "active"
+	Dormant   AccountState = "dormant"
+	Pending   AccountState = "pending"
+	Unclaimed AccountState = "unclaimed"
+)
+
+// Valid indicates whether the value is a known member of the AccountState enum.
+func (e AccountState) Valid() bool {
+	switch e {
+	case Active:
+		return true
+	case Dormant:
+		return true
+	case Pending:
+		return true
+	case Unclaimed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AccountKind.
+const (
+	AccountKindFixedDeposit     AccountKind = "fixed_deposit"
+	AccountKindLoan             AccountKind = "loan"
+	AccountKindRecurringDeposit AccountKind = "recurring_deposit"
+	AccountKindSavings          AccountKind = "savings"
+	AccountKindShare            AccountKind = "share"
+)
+
+// Valid indicates whether the value is a known member of the AccountKind enum.
+func (e AccountKind) Valid() bool {
+	switch e {
+	case AccountKindFixedDeposit:
+		return true
+	case AccountKindLoan:
+		return true
+	case AccountKindRecurringDeposit:
+		return true
+	case AccountKindSavings:
+		return true
+	case AccountKindShare:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ComplaintState.
+const (
+	ComplaintStateAnswered ComplaintState = "answered"
+	ComplaintStateOpen     ComplaintState = "open"
+)
+
+// Valid indicates whether the value is a known member of the ComplaintState enum.
+func (e ComplaintState) Valid() bool {
+	switch e {
+	case ComplaintStateAnswered:
+		return true
+	case ComplaintStateOpen:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ComplaintAbout.
+const (
+	ComplaintAboutAccount ComplaintAbout = "account"
+	ComplaintAboutFee     ComplaintAbout = "fee"
+	ComplaintAboutLoan    ComplaintAbout = "loan"
+	ComplaintAboutOther   ComplaintAbout = "other"
+	ComplaintAboutPayment ComplaintAbout = "payment"
+	ComplaintAboutPerson  ComplaintAbout = "person"
+)
+
+// Valid indicates whether the value is a known member of the ComplaintAbout enum.
+func (e ComplaintAbout) Valid() bool {
+	switch e {
+	case ComplaintAboutAccount:
+		return true
+	case ComplaintAboutFee:
+		return true
+	case ComplaintAboutLoan:
+		return true
+	case ComplaintAboutOther:
+		return true
+	case ComplaintAboutPayment:
+		return true
+	case ComplaintAboutPerson:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GuaranteeAnswer.
+const (
+	GuaranteeAnswerNo      GuaranteeAnswer = "no"
+	GuaranteeAnswerWaiting GuaranteeAnswer = "waiting"
+	GuaranteeAnswerYes     GuaranteeAnswer = "yes"
+)
+
+// Valid indicates whether the value is a known member of the GuaranteeAnswer enum.
+func (e GuaranteeAnswer) Valid() bool {
+	switch e {
+	case GuaranteeAnswerNo:
+		return true
+	case GuaranteeAnswerWaiting:
+		return true
+	case GuaranteeAnswerYes:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PermissionWhat.
+const (
+	Bureau   PermissionWhat = "bureau"
+	Offers   PermissionWhat = "offers"
+	Partners PermissionWhat = "partners"
+)
+
+// Valid indicates whether the value is a known member of the PermissionWhat enum.
+func (e PermissionWhat) Valid() bool {
+	switch e {
+	case Bureau:
+		return true
+	case Offers:
+		return true
+	case Partners:
+		return true
+	default:
+		return false
+	}
+}
 
 // Defines values for PhoneSystem.
 const (
@@ -34,21 +177,168 @@ func (e PhoneSystem) Valid() bool {
 	}
 }
 
+// Defines values for ProductUnit.
+const (
+	Days   ProductUnit = "days"
+	Months ProductUnit = "months"
+	Weeks  ProductUnit = "weeks"
+	Years  ProductUnit = "years"
+)
+
+// Valid indicates whether the value is a known member of the ProductUnit enum.
+func (e ProductUnit) Valid() bool {
+	switch e {
+	case Days:
+		return true
+	case Months:
+		return true
+	case Weeks:
+		return true
+	case Years:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ProofKind.
 const (
-	Branch   ProofKind = "branch"
-	OldPhone ProofKind = "old_phone"
-	Papers   ProofKind = "papers"
+	ProofKindBranch   ProofKind = "branch"
+	ProofKindOldPhone ProofKind = "old_phone"
+	ProofKindPapers   ProofKind = "papers"
 )
 
 // Valid indicates whether the value is a known member of the ProofKind enum.
 func (e ProofKind) Valid() bool {
 	switch e {
-	case Branch:
+	case ProofKindBranch:
 		return true
-	case OldPhone:
+	case ProofKindOldPhone:
 		return true
-	case Papers:
+	case ProofKindPapers:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RequestStage.
+const (
+	RequestStageChecks    RequestStage = "checks"
+	RequestStageContact   RequestStage = "contact"
+	RequestStageDocuments RequestStage = "documents"
+	RequestStageOffer     RequestStage = "offer"
+	RequestStagePaid      RequestStage = "paid"
+	RequestStageReady     RequestStage = "ready"
+	RequestStageRejected  RequestStage = "rejected"
+	RequestStageWithdrawn RequestStage = "withdrawn"
+)
+
+// Valid indicates whether the value is a known member of the RequestStage enum.
+func (e RequestStage) Valid() bool {
+	switch e {
+	case RequestStageChecks:
+		return true
+	case RequestStageContact:
+		return true
+	case RequestStageDocuments:
+		return true
+	case RequestStageOffer:
+		return true
+	case RequestStagePaid:
+		return true
+	case RequestStageReady:
+		return true
+	case RequestStageRejected:
+		return true
+	case RequestStageWithdrawn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RequestState.
+const (
+	RequestStateDone      RequestState = "done"
+	RequestStateOpen      RequestState = "open"
+	RequestStateRefused   RequestState = "refused"
+	RequestStateWithdrawn RequestState = "withdrawn"
+	RequestStateWorking   RequestState = "working"
+)
+
+// Valid indicates whether the value is a known member of the RequestState enum.
+func (e RequestState) Valid() bool {
+	switch e {
+	case RequestStateDone:
+		return true
+	case RequestStateOpen:
+		return true
+	case RequestStateRefused:
+		return true
+	case RequestStateWithdrawn:
+		return true
+	case RequestStateWorking:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RequestDetailsField.
+const (
+	RequestDetailsFieldAddress RequestDetailsField = "address"
+	RequestDetailsFieldEmail   RequestDetailsField = "email"
+	RequestDetailsFieldMobile  RequestDetailsField = "mobile"
+	RequestDetailsFieldName    RequestDetailsField = "name"
+	RequestDetailsFieldOther   RequestDetailsField = "other"
+	RequestDetailsFieldPaper   RequestDetailsField = "paper"
+)
+
+// Valid indicates whether the value is a known member of the RequestDetailsField enum.
+func (e RequestDetailsField) Valid() bool {
+	switch e {
+	case RequestDetailsFieldAddress:
+		return true
+	case RequestDetailsFieldEmail:
+		return true
+	case RequestDetailsFieldMobile:
+		return true
+	case RequestDetailsFieldName:
+		return true
+	case RequestDetailsFieldOther:
+		return true
+	case RequestDetailsFieldPaper:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RequestWhat.
+const (
+	RequestWhatData             RequestWhat = "data"
+	RequestWhatFixedDeposit     RequestWhat = "fixed_deposit"
+	RequestWhatLoan             RequestWhat = "loan"
+	RequestWhatRecurringDeposit RequestWhat = "recurring_deposit"
+	RequestWhatSavings          RequestWhat = "savings"
+	RequestWhatShare            RequestWhat = "share"
+)
+
+// Valid indicates whether the value is a known member of the RequestWhat enum.
+func (e RequestWhat) Valid() bool {
+	switch e {
+	case RequestWhatData:
+		return true
+	case RequestWhatFixedDeposit:
+		return true
+	case RequestWhatLoan:
+		return true
+	case RequestWhatRecurringDeposit:
+		return true
+	case RequestWhatSavings:
+		return true
+	case RequestWhatShare:
 		return true
 	default:
 		return false
@@ -172,19 +462,80 @@ func (e TryStep) Valid() bool {
 	}
 }
 
-// Account defines model for Account.
+// Account Only accounts that belong to this client alone
 type Account struct {
-	Currency string             `json:"currency"`
-	Free     string             `json:"free"`
-	Id       openapi_types.UUID `json:"id"`
-	Number   string             `json:"number"`
-	Product  string             `json:"product"`
+	// Amount The loan as it was paid out
+	Amount *string `json:"amount,omitempty"`
+
+	// Balance For a loan what is still owed, for shares what they are worth
+	Balance  string `json:"balance"`
+	Currency string `json:"currency"`
+
+	// EndsOn A day without a time, always in the Gregorian calendar
+	EndsOn *Day `json:"ends_on,omitempty"`
+
+	// Free What can be used now
+	Free string             `json:"free"`
+	Id   openapi_types.UUID `json:"id"`
+	Kind AccountKind        `json:"kind"`
+
+	// Late Of a loan what is past its day
+	Late       *string `json:"late,omitempty"`
+	NextAmount *string `json:"next_amount,omitempty"`
+
+	// NextOn A day without a time, always in the Gregorian calendar
+	NextOn *Day   `json:"next_on,omitempty"`
+	Number string `json:"number"`
+
+	// OpenedOn A day without a time, always in the Gregorian calendar
+	OpenedOn Day          `json:"opened_on"`
+	Product  string       `json:"product"`
+	Shares   *int64       `json:"shares,omitempty"`
+	State    AccountState `json:"state"`
+}
+
+// AccountState defines model for Account.State.
+type AccountState string
+
+// AccountKind defines model for AccountKind.
+type AccountKind string
+
+// AccountPage defines model for AccountPage.
+type AccountPage struct {
+	// Account Only accounts that belong to this client alone
+	Account Account `json:"account"`
+
+	// Fees Not paid yet
+	Fees []Fee `json:"fees"`
+
+	// Held Money that waits for something
+	Held string `json:"held"`
+
+	// Interest Earned and not paid yet
+	Interest *string `json:"interest,omitempty"`
+
+	// Least Must stay on the account
+	Least *string       `json:"least,omitempty"`
+	Lines []Line        `json:"lines"`
+	Parts []DepositPart `json:"parts"`
+
+	// Price Of one share
+	Price *string `json:"price,omitempty"`
+
+	// Rate Interest percent for a year
+	Rate *string `json:"rate,omitempty"`
 }
 
 // Accounts defines model for Accounts.
 type Accounts struct {
 	Items []Account `json:"items"`
+
+	// Today A day without a time, always in the Gregorian calendar
+	Today Day `json:"today"`
 }
+
+// Amount defines model for Amount.
+type Amount = string
 
 // AnswerInput defines model for AnswerInput.
 type AnswerInput struct {
@@ -192,6 +543,32 @@ type AnswerInput struct {
 	Number PhoneNumber `json:"number"`
 	Proof  Proof       `json:"proof"`
 	Yes    bool        `json:"yes"`
+}
+
+// Branch defines model for Branch.
+type Branch struct {
+	Latitude  *string `json:"latitude,omitempty"`
+	Longitude *string `json:"longitude,omitempty"`
+	Name      string  `json:"name"`
+
+	// Own The branch of this client
+	Own      bool            `json:"own"`
+	Phone    *string         `json:"phone,omitempty"`
+	Place    *string         `json:"place,omitempty"`
+	Services []BranchService `json:"services"`
+}
+
+// BranchService defines model for BranchService.
+type BranchService struct {
+	Closes *string `json:"closes,omitempty"`
+	Name   string  `json:"name"`
+	Open   bool    `json:"open"`
+	Opens  *string `json:"opens,omitempty"`
+}
+
+// Branches defines model for Branches.
+type Branches struct {
+	Items []Branch `json:"items"`
 }
 
 // Challenge defines model for Challenge.
@@ -205,9 +582,73 @@ type CodeInput struct {
 	Code string `json:"code"`
 }
 
+// Complaint defines model for Complaint.
+type Complaint struct {
+	About  ComplaintAbout `json:"about"`
+	Answer *string        `json:"answer,omitempty"`
+
+	// AnsweredOn A day without a time, always in the Gregorian calendar
+	AnsweredOn *Day `json:"answered_on,omitempty"`
+
+	// DueOn A day without a time, always in the Gregorian calendar
+	DueOn Day                `json:"due_on"`
+	Id    openapi_types.UUID `json:"id"`
+
+	// MoneyBack With the currency
+	MoneyBack *string        `json:"money_back,omitempty"`
+	Number    string         `json:"number"`
+	Said      string         `json:"said"`
+	State     ComplaintState `json:"state"`
+	TakenAt   time.Time      `json:"taken_at"`
+}
+
+// ComplaintState defines model for Complaint.State.
+type ComplaintState string
+
+// ComplaintAbout defines model for ComplaintAbout.
+type ComplaintAbout string
+
+// ComplaintInput defines model for ComplaintInput.
+type ComplaintInput struct {
+	About ComplaintAbout `json:"about"`
+
+	// Call A person is to call the client
+	Call *bool              `json:"call,omitempty"`
+	Id   openapi_types.UUID `json:"id"`
+	Said string             `json:"said"`
+}
+
+// Complaints defines model for Complaints.
+type Complaints struct {
+	Items []Complaint `json:"items"`
+}
+
+// Day A day without a time, always in the Gregorian calendar
+type Day = day.Date
+
+// DepositPart defines model for DepositPart.
+type DepositPart struct {
+	Amount string `json:"amount"`
+
+	// DueOn A day without a time, always in the Gregorian calendar
+	DueOn  Day    `json:"due_on"`
+	Late   bool   `json:"late"`
+	Number int    `json:"number"`
+	Paid   string `json:"paid"`
+}
+
 // Done defines model for Done.
 type Done struct {
 	Done bool `json:"done"`
+}
+
+// Fee defines model for Fee.
+type Fee struct {
+	Amount string `json:"amount"`
+
+	// DueOn A day without a time, always in the Gregorian calendar
+	DueOn *Day   `json:"due_on,omitempty"`
+	Name  string `json:"name"`
 }
 
 // ForgotInput defines model for ForgotInput.
@@ -219,6 +660,47 @@ type ForgotInput struct {
 	Other  Secret      `json:"other"`
 	Proof  Proof       `json:"proof"`
 	What   SecretKind  `json:"what"`
+}
+
+// Guarantee defines model for Guarantee.
+type Guarantee struct {
+	// Amount What this client would have to pay
+	Amount    string             `json:"amount"`
+	Answer    GuaranteeAnswer    `json:"answer"`
+	Borrower  string             `json:"borrower"`
+	Currency  string             `json:"currency"`
+	Id        openapi_types.UUID `json:"id"`
+	Loan      string             `json:"loan"`
+	MayAnswer bool               `json:"may_answer"`
+	Product   string             `json:"product"`
+}
+
+// GuaranteeAnswer defines model for Guarantee.Answer.
+type GuaranteeAnswer string
+
+// GuaranteeReply defines model for GuaranteeReply.
+type GuaranteeReply struct {
+	Pin PIN  `json:"pin"`
+	Yes bool `json:"yes"`
+}
+
+// Guarantees defines model for Guarantees.
+type Guarantees struct {
+	Items []Guarantee `json:"items"`
+}
+
+// Inbox defines model for Inbox.
+type Inbox struct {
+	Items []Message `json:"items"`
+	Next  *string   `json:"next,omitempty"`
+
+	// Unread 100 stands for 100 and more
+	Unread int `json:"unread"`
+}
+
+// InboxRead defines model for InboxRead.
+type InboxRead struct {
+	Until openapi_types.UUID `json:"until"`
 }
 
 // JoinInput defines model for JoinInput.
@@ -254,6 +736,107 @@ type Language struct {
 // LanguageCode Of the app. Messages before the sign in come in it
 type LanguageCode = string
 
+// Line defines model for Line.
+type Line struct {
+	// Amount Above zero the balance went up. For a loan only what was owed of the loan itself
+	Amount string `json:"amount"`
+
+	// Balance After it
+	Balance *string `json:"balance,omitempty"`
+
+	// Date A day without a time, always in the Gregorian calendar
+	Date Day                `json:"date"`
+	Id   openapi_types.UUID `json:"id"`
+
+	// Kind The app has a text for each kind
+	Kind string `json:"kind"`
+
+	// Text The other account, the name of a fee or a reference
+	Text   *string `json:"text,omitempty"`
+	Undoes *bool   `json:"undoes,omitempty"`
+	Undone *bool   `json:"undone,omitempty"`
+
+	// Whole Of a loan, all that was paid, with interest and fees
+	Whole *string `json:"whole,omitempty"`
+}
+
+// LoanCost defines model for LoanCost.
+type LoanCost struct {
+	// Apart Paid at the start
+	Apart string `json:"apart"`
+
+	// Cost All of it together
+	Cost     string `json:"cost"`
+	Currency string `json:"currency"`
+
+	// Fees With taxes
+	Fees     string   `json:"fees"`
+	Interest string   `json:"interest"`
+	Later    []string `json:"later"`
+
+	// Payout What the client gets
+	Payout    string        `json:"payout"`
+	Plan      []LoanPayment `json:"plan"`
+	Rate      string        `json:"rate"`
+	Repaid    string        `json:"repaid"`
+	StartFees []Fee         `json:"start_fees"`
+
+	// TrueRate The whole cost as percent for a year
+	TrueRate string `json:"true_rate"`
+}
+
+// LoanCostInput defines model for LoanCostInput.
+type LoanCostInput struct {
+	Amount    Amount             `json:"amount"`
+	Count     *int               `json:"count,omitempty"`
+	ProductId openapi_types.UUID `json:"product_id"`
+}
+
+// LoanPage defines model for LoanPage.
+type LoanPage struct {
+	// Account Only accounts that belong to this client alone
+	Account Account `json:"account"`
+	Charged LoanSum `json:"charged"`
+
+	// Fees At the start
+	Fees       []Fee  `json:"fees"`
+	Guarantors []Fee  `json:"guarantors"`
+	LateDays   int    `json:"late_days"`
+	Lines      []Line `json:"lines"`
+
+	// Open All that is still to pay when everything is paid on its day
+	Open         string        `json:"open"`
+	Paid         LoanSum       `json:"paid"`
+	PaidPayments int           `json:"paid_payments"`
+	Payments     int           `json:"payments"`
+	Plan         []LoanPayment `json:"plan"`
+	Rate         string        `json:"rate"`
+}
+
+// LoanPayment defines model for LoanPayment.
+type LoanPayment struct {
+	// DoneOn A day without a time, always in the Gregorian calendar
+	DoneOn *Day `json:"done_on,omitempty"`
+
+	// DueOn A day without a time, always in the Gregorian calendar
+	DueOn     Day    `json:"due_on"`
+	Fees      string `json:"fees"`
+	Interest  string `json:"interest"`
+	Number    int    `json:"number"`
+	Open      string `json:"open"`
+	Principal string `json:"principal"`
+	Total     string `json:"total"`
+}
+
+// LoanSum defines model for LoanSum.
+type LoanSum struct {
+	// Fees With penalties and taxes
+	Fees      string `json:"fees"`
+	Interest  string `json:"interest"`
+	Principal string `json:"principal"`
+	Total     string `json:"total"`
+}
+
 // LookInput defines model for LookInput.
 type LookInput struct {
 	// Number The name of the phone, such as BC-…
@@ -279,6 +862,49 @@ type Me struct {
 
 	// Token Only at the sign in
 	Token *string `json:"token,omitempty"`
+}
+
+// Message defines model for Message.
+type Message struct {
+	At    time.Time          `json:"at"`
+	Id    openapi_types.UUID `json:"id"`
+	Kind  string             `json:"kind"`
+	Read  bool               `json:"read"`
+	Text  string             `json:"text"`
+	Title string             `json:"title"`
+}
+
+// MyData defines model for MyData.
+type MyData struct {
+	Address *string `json:"address,omitempty"`
+
+	// BornOn A day without a time, always in the Gregorian calendar
+	BornOn *Day   `json:"born_on,omitempty"`
+	Branch string `json:"branch"`
+
+	// Email Only the beginning and the end
+	Email     *string `json:"email,omitempty"`
+	LocalName *string `json:"local_name,omitempty"`
+
+	// Mobile Only the last digits
+	Mobile      string       `json:"mobile"`
+	Name        string       `json:"name"`
+	Number      string       `json:"number"`
+	Officer     *string      `json:"officer,omitempty"`
+	Papers      []MyPaper    `json:"papers"`
+	Permissions []Permission `json:"permissions"`
+	Work        *string      `json:"work,omitempty"`
+}
+
+// MyPaper defines model for MyPaper.
+type MyPaper struct {
+	Kind string `json:"kind"`
+
+	// Number Only the last signs
+	Number *string `json:"number,omitempty"`
+
+	// ValidUntil A day without a time, always in the Gregorian calendar
+	ValidUntil *Day `json:"valid_until,omitempty"`
 }
 
 // NewPhoneInput defines model for NewPhoneInput.
@@ -314,6 +940,24 @@ type Paper struct {
 type PasswordInput struct {
 	Password Secret `json:"password"`
 }
+
+// Permission defines model for Permission.
+type Permission struct {
+	Given bool `json:"given"`
+
+	// OnDay A day without a time, always in the Gregorian calendar
+	OnDay *Day           `json:"on_day,omitempty"`
+	What  PermissionWhat `json:"what"`
+}
+
+// PermissionInput defines model for PermissionInput.
+type PermissionInput struct {
+	Given bool           `json:"given"`
+	What  PermissionWhat `json:"what"`
+}
+
+// PermissionWhat defines model for PermissionWhat.
+type PermissionWhat string
 
 // Phone Nothing of contacts, photos, messages or other apps
 type Phone struct {
@@ -363,6 +1007,40 @@ type Problem struct {
 	ServerTime time.Time `json:"server_time"`
 }
 
+// Product defines model for Product.
+type Product struct {
+	// CountLeast Installments of a loan or the time of a deposit
+	CountLeast  *int    `json:"count_least,omitempty"`
+	CountMost   *int    `json:"count_most,omitempty"`
+	CountUsual  *int    `json:"count_usual,omitempty"`
+	Currency    string  `json:"currency"`
+	Description *string `json:"description,omitempty"`
+
+	// Every So often is paid
+	Every *int               `json:"every,omitempty"`
+	Id    openapi_types.UUID `json:"id"`
+	Kind  AccountKind        `json:"kind"`
+	Least *string            `json:"least,omitempty"`
+	Most  *string            `json:"most,omitempty"`
+	Name  string             `json:"name"`
+
+	// Price Of one share
+	Price *string `json:"price,omitempty"`
+
+	// Rate The usual interest percent for a year
+	Rate  *string      `json:"rate,omitempty"`
+	Unit  *ProductUnit `json:"unit,omitempty"`
+	Usual *string      `json:"usual,omitempty"`
+}
+
+// ProductUnit defines model for Product.Unit.
+type ProductUnit string
+
+// Products defines model for Products.
+type Products struct {
+	Items []Product `json:"items"`
+}
+
 // Proof defines model for Proof.
 type Proof struct {
 	Nonce string `json:"nonce"`
@@ -397,6 +1075,64 @@ type Question struct {
 // Questions defines model for Questions.
 type Questions struct {
 	Items []Question `json:"items"`
+}
+
+// Request defines model for Request.
+type Request struct {
+	Answer *string `json:"answer,omitempty"`
+
+	// AnsweredOn A day without a time, always in the Gregorian calendar
+	AnsweredOn *Day                `json:"answered_on,omitempty"`
+	AskedAt    time.Time           `json:"asked_at"`
+	Details    RequestDetails      `json:"details"`
+	Id         openapi_types.UUID  `json:"id"`
+	Number     string              `json:"number"`
+	Product    *string             `json:"product,omitempty"`
+	ProductId  *openapi_types.UUID `json:"product_id,omitempty"`
+
+	// Stage Of the loan application
+	Stage *RequestStage `json:"stage,omitempty"`
+	State RequestState  `json:"state"`
+	What  RequestWhat   `json:"what"`
+}
+
+// RequestStage Of the loan application
+type RequestStage string
+
+// RequestState defines model for Request.State.
+type RequestState string
+
+// RequestDetails defines model for RequestDetails.
+type RequestDetails struct {
+	Amount   *Amount              `json:"amount,omitempty"`
+	Count    *int                 `json:"count,omitempty"`
+	Expenses *Amount              `json:"expenses,omitempty"`
+	Field    *RequestDetailsField `json:"field,omitempty"`
+	Income   *Amount              `json:"income,omitempty"`
+	Note     *string              `json:"note,omitempty"`
+	Purpose  *string              `json:"purpose,omitempty"`
+	Shares   *int                 `json:"shares,omitempty"`
+}
+
+// RequestDetailsField defines model for RequestDetails.Field.
+type RequestDetailsField string
+
+// RequestInput defines model for RequestInput.
+type RequestInput struct {
+	Details RequestDetails `json:"details"`
+
+	// Id Made by the app. The same one twice is one request
+	Id        openapi_types.UUID  `json:"id"`
+	ProductId *openapi_types.UUID `json:"product_id,omitempty"`
+	What      RequestWhat         `json:"what"`
+}
+
+// RequestWhat defines model for RequestWhat.
+type RequestWhat string
+
+// Requests defines model for Requests.
+type Requests struct {
+	Items []Request `json:"items"`
 }
 
 // Secret defines model for Secret.
@@ -458,6 +1194,53 @@ type Start struct {
 	Test bool `json:"test"`
 }
 
+// Statement start and in less out is end. For a loan in is what was borrowed and out what was paid back
+type Statement struct {
+	// Account Only accounts that belong to this client alone
+	Account Account `json:"account"`
+	End     string  `json:"end"`
+
+	// From A day without a time, always in the Gregorian calendar
+	From  Day    `json:"from"`
+	In    string `json:"in"`
+	Lines []Line `json:"lines"`
+	Name  string `json:"name"`
+	Out   string `json:"out"`
+	Start string `json:"start"`
+
+	// Today A day without a time, always in the Gregorian calendar
+	Today Day `json:"today"`
+
+	// Until A day without a time, always in the Gregorian calendar
+	Until Day `json:"until"`
+}
+
+// StatementFile defines model for StatementFile.
+type StatementFile struct {
+	Content []byte `json:"content"`
+	Name    string `json:"name"`
+
+	// Number To be found on the page for checks
+	Number string `json:"number"`
+}
+
+// StatementFileInput defines model for StatementFileInput.
+type StatementFileInput struct {
+	Account openapi_types.UUID `json:"account"`
+
+	// From A day without a time, always in the Gregorian calendar
+	From Day `json:"from"`
+
+	// Language Of the app. Messages before the sign in come in it
+	Language *LanguageCode `json:"language,omitempty"`
+
+	// Password Of the file. Nobody can find it again
+	Password string `json:"password"`
+
+	// Until A day without a time, always in the Gregorian calendar
+	Until Day `json:"until"`
+}
+
 // StopInput defines model for StopInput.
 type StopInput struct {
 	Pin PIN `json:"pin"`
@@ -507,14 +1290,44 @@ type TryStep string
 // Username defines model for Username.
 type Username = string
 
+// Ways The inbox of the app and messages about safety cannot be switched off
+type Ways struct {
+	Email bool `json:"email"`
+	Sms   bool `json:"sms"`
+}
+
 // Id defines model for Id.
 type Id = openapi_types.UUID
+
+// ListMessagesParams defines parameters for ListMessages.
+type ListMessagesParams struct {
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// GetStatementParams defines parameters for GetStatement.
+type GetStatementParams struct {
+	Account openapi_types.UUID `form:"account" json:"account"`
+	From    Day                `form:"from" json:"from"`
+	Until   Day                `form:"until" json:"until"`
+}
+
+// MakeComplaintJSONRequestBody defines body for MakeComplaint for application/json ContentType.
+type MakeComplaintJSONRequestBody = ComplaintInput
 
 // ForgotJSONRequestBody defines body for Forgot for application/json ContentType.
 type ForgotJSONRequestBody = ForgotInput
 
+// AnswerGuaranteeJSONRequestBody defines body for AnswerGuarantee for application/json ContentType.
+type AnswerGuaranteeJSONRequestBody = GuaranteeReply
+
+// ReadMessagesJSONRequestBody defines body for ReadMessages for application/json ContentType.
+type ReadMessagesJSONRequestBody = InboxRead
+
 // JoinJSONRequestBody defines body for Join for application/json ContentType.
 type JoinJSONRequestBody = JoinInput
+
+// AskLoanCostJSONRequestBody defines body for AskLoanCost for application/json ContentType.
+type AskLoanCostJSONRequestBody = LoanCostInput
 
 // StopPhoneJSONRequestBody defines body for StopPhone for application/json ContentType.
 type StopPhoneJSONRequestBody = StopInput
@@ -525,6 +1338,9 @@ type ChangeSecretJSONRequestBody = SecretInput
 // SaveSettingsJSONRequestBody defines body for SaveSettings for application/json ContentType.
 type SaveSettingsJSONRequestBody = Settings
 
+// SavePermissionJSONRequestBody defines body for SavePermission for application/json ContentType.
+type SavePermissionJSONRequestBody = PermissionInput
+
 // ComeWithNewPhoneJSONRequestBody defines body for ComeWithNewPhone for application/json ContentType.
 type ComeWithNewPhoneJSONRequestBody = NewPhoneInput
 
@@ -534,8 +1350,14 @@ type GetQuestionsJSONRequestBody = LookInput
 // AnswerQuestionJSONRequestBody defines body for AnswerQuestion for application/json ContentType.
 type AnswerQuestionJSONRequestBody = AnswerInput
 
+// MakeRequestJSONRequestBody defines body for MakeRequest for application/json ContentType.
+type MakeRequestJSONRequestBody = RequestInput
+
 // SignInJSONRequestBody defines body for SignIn for application/json ContentType.
 type SignInJSONRequestBody = SignInInput
+
+// MakeStatementFileJSONRequestBody defines body for MakeStatementFile for application/json ContentType.
+type MakeStatementFileJSONRequestBody = StatementFileInput
 
 // GiveCodeJSONRequestBody defines body for GiveCode for application/json ContentType.
 type GiveCodeJSONRequestBody = CodeInput
@@ -549,20 +1371,53 @@ type GivePINJSONRequestBody = PINInput
 // GiveProofJSONRequestBody defines body for GiveProof for application/json ContentType.
 type GiveProofJSONRequestBody = ProofInput
 
+// SaveWaysJSONRequestBody defines body for SaveWays for application/json ContentType.
+type SaveWaysJSONRequestBody = Ways
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
-	// ListAccounts The accounts that may be seen in the app
+	// ListAccounts The accounts and loans of this client alone
 	// (GET /accounts)
 	ListAccounts(w http.ResponseWriter, r *http.Request)
+	// GetAccount One own account with its last payments
+	// (GET /accounts/{id})
+	GetAccount(w http.ResponseWriter, r *http.Request, id Id)
+	// ListBranches Where clients can go
+	// (GET /branches)
+	ListBranches(w http.ResponseWriter, r *http.Request)
 	// NewChallenge Something for the phone to sign once
 	// (POST /challenge)
 	NewChallenge(w http.ResponseWriter, r *http.Request)
+	// ListComplaints The own complaints with their answers
+	// (GET /complaints)
+	ListComplaints(w http.ResponseWriter, r *http.Request)
+	// MakeComplaint Complain. The number comes at once
+	// (POST /complaints)
+	MakeComplaint(w http.ResponseWriter, r *http.Request)
 	// Forgot A new PIN or password on the phone in use
 	// (POST /forgot)
 	Forgot(w http.ResponseWriter, r *http.Request)
+	// ListGuarantees Loans of others that the client stands for
+	// (GET /guarantees)
+	ListGuarantees(w http.ResponseWriter, r *http.Request)
+	// AnswerGuarantee Say yes or no to a guarantee
+	// (POST /guarantees/{id})
+	AnswerGuarantee(w http.ResponseWriter, r *http.Request, id Id)
+	// ListMessages Every message for this client
+	// (GET /inbox)
+	ListMessages(w http.ResponseWriter, r *http.Request, params ListMessagesParams)
+	// ReadMessages Everything up to a message was seen
+	// (POST /inbox/read)
+	ReadMessages(w http.ResponseWriter, r *http.Request)
 	// Join A client who has no access yet asks for it
 	// (POST /join)
 	Join(w http.ResponseWriter, r *http.Request)
+	// AskLoanCost What a loan costs before anybody asks for it
+	// (POST /loan-cost)
+	AskLoanCost(w http.ResponseWriter, r *http.Request)
+	// GetLoan One own loan with its plan
+	// (GET /loans/{id})
+	GetLoan(w http.ResponseWriter, r *http.Request, id Id)
 	// GetMe Who is signed in
 	// (GET /me)
 	GetMe(w http.ResponseWriter, r *http.Request)
@@ -578,15 +1433,33 @@ type ServerInterface interface {
 	// SaveSettings The language and the look of the app. Messages come in this language too
 	// (PUT /me/settings)
 	SaveSettings(w http.ResponseWriter, r *http.Request)
+	// GetMyData What we know about the client
+	// (GET /my-data)
+	GetMyData(w http.ResponseWriter, r *http.Request)
+	// SavePermission Give a permission or take it back
+	// (PUT /my-data/permissions)
+	SavePermission(w http.ResponseWriter, r *http.Request)
 	// ComeWithNewPhone A client who knows user name and password comes with another phone
 	// (POST /new-phone)
 	ComeWithNewPhone(w http.ResponseWriter, r *http.Request)
+	// ListProducts What a client can ask for
+	// (GET /products)
+	ListProducts(w http.ResponseWriter, r *http.Request)
 	// GetQuestions The phone in use asks whether another phone wants to come in
 	// (POST /questions)
 	GetQuestions(w http.ResponseWriter, r *http.Request)
 	// AnswerQuestion Lets the new phone in, or stops it
 	// (POST /questions/{id}/answer)
 	AnswerQuestion(w http.ResponseWriter, r *http.Request, id Id)
+	// ListRequests What the client asked for and how far it is
+	// (GET /requests)
+	ListRequests(w http.ResponseWriter, r *http.Request)
+	// MakeRequest Ask for a loan or an account or a correction
+	// (POST /requests)
+	MakeRequest(w http.ResponseWriter, r *http.Request)
+	// WithdrawRequest Take a request back
+	// (POST /requests/{id}/withdraw)
+	WithdrawRequest(w http.ResponseWriter, r *http.Request, id Id)
 	// SignIn The PIN opens the app on the phone in use
 	// (POST /sign-in)
 	SignIn(w http.ResponseWriter, r *http.Request)
@@ -596,6 +1469,12 @@ type ServerInterface interface {
 	// GetStart What the app needs before anybody signs in
 	// (GET /start)
 	GetStart(w http.ResponseWriter, r *http.Request)
+	// GetStatement What came in and went out of an account or a loan
+	// (GET /statement)
+	GetStatement(w http.ResponseWriter, r *http.Request, params GetStatementParams)
+	// MakeStatementFile The same as a PDF that opens only with a password
+	// (POST /statement/file)
+	MakeStatementFile(w http.ResponseWriter, r *http.Request)
 	// GetTry Where a try stands. The header carries the token of the try
 	// (GET /try)
 	GetTry(w http.ResponseWriter, r *http.Request)
@@ -614,6 +1493,12 @@ type ServerInterface interface {
 	// GiveProof How the client shows who it is
 	// (POST /try/proof)
 	GiveProof(w http.ResponseWriter, r *http.Request)
+	// GetWays On which other ways messages come
+	// (GET /ways)
+	GetWays(w http.ResponseWriter, r *http.Request)
+	// SaveWays Choose on which other ways messages come
+	// (PUT /ways)
+	SaveWays(w http.ResponseWriter, r *http.Request)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -639,11 +1524,79 @@ func (siw *ServerInterfaceWrapper) ListAccounts(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// GetAccount operation middleware
+func (siw *ServerInterfaceWrapper) GetAccount(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAccount(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListBranches operation middleware
+func (siw *ServerInterfaceWrapper) ListBranches(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListBranches(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // NewChallenge operation middleware
 func (siw *ServerInterfaceWrapper) NewChallenge(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.NewChallenge(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListComplaints operation middleware
+func (siw *ServerInterfaceWrapper) ListComplaints(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListComplaints(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MakeComplaint operation middleware
+func (siw *ServerInterfaceWrapper) MakeComplaint(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MakeComplaint(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -667,11 +1620,138 @@ func (siw *ServerInterfaceWrapper) Forgot(w http.ResponseWriter, r *http.Request
 	handler.ServeHTTP(w, r)
 }
 
+// ListGuarantees operation middleware
+func (siw *ServerInterfaceWrapper) ListGuarantees(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListGuarantees(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AnswerGuarantee operation middleware
+func (siw *ServerInterfaceWrapper) AnswerGuarantee(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AnswerGuarantee(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListMessages operation middleware
+func (siw *ServerInterfaceWrapper) ListMessages(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListMessagesParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMessages(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReadMessages operation middleware
+func (siw *ServerInterfaceWrapper) ReadMessages(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReadMessages(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // Join operation middleware
 func (siw *ServerInterfaceWrapper) Join(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.Join(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AskLoanCost operation middleware
+func (siw *ServerInterfaceWrapper) AskLoanCost(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AskLoanCost(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetLoan operation middleware
+func (siw *ServerInterfaceWrapper) GetLoan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetLoan(w, r, id)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -763,11 +1843,53 @@ func (siw *ServerInterfaceWrapper) SaveSettings(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// GetMyData operation middleware
+func (siw *ServerInterfaceWrapper) GetMyData(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMyData(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SavePermission operation middleware
+func (siw *ServerInterfaceWrapper) SavePermission(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SavePermission(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ComeWithNewPhone operation middleware
 func (siw *ServerInterfaceWrapper) ComeWithNewPhone(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ComeWithNewPhone(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListProducts operation middleware
+func (siw *ServerInterfaceWrapper) ListProducts(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListProducts(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -817,6 +1939,60 @@ func (siw *ServerInterfaceWrapper) AnswerQuestion(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// ListRequests operation middleware
+func (siw *ServerInterfaceWrapper) ListRequests(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListRequests(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MakeRequest operation middleware
+func (siw *ServerInterfaceWrapper) MakeRequest(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MakeRequest(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// WithdrawRequest operation middleware
+func (siw *ServerInterfaceWrapper) WithdrawRequest(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.WithdrawRequest(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // SignIn operation middleware
 func (siw *ServerInterfaceWrapper) SignIn(w http.ResponseWriter, r *http.Request) {
 
@@ -850,6 +2026,79 @@ func (siw *ServerInterfaceWrapper) GetStart(w http.ResponseWriter, r *http.Reque
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetStart(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetStatement operation middleware
+func (siw *ServerInterfaceWrapper) GetStatement(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetStatementParams
+
+	// ------------- Required query parameter "account" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "account", r.URL.Query(), &params.Account, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "account"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "account", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "until" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "until", r.URL.Query(), &params.Until, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "until"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "until", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetStatement(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MakeStatementFile operation middleware
+func (siw *ServerInterfaceWrapper) MakeStatementFile(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MakeStatementFile(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -934,6 +2183,34 @@ func (siw *ServerInterfaceWrapper) GiveProof(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GiveProof(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetWays operation middleware
+func (siw *ServerInterfaceWrapper) GetWays(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetWays(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveWays operation middleware
+func (siw *ServerInterfaceWrapper) SaveWays(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveWays(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1084,6 +2361,26 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/me/phones", wrapper.ListPhones)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/me/phones/{id}/stop", wrapper.StopPhone)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/accounts", wrapper.ListAccounts)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/accounts/{id}", wrapper.GetAccount)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/loans/{id}", wrapper.GetLoan)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/statement", wrapper.GetStatement)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/statement/file", wrapper.MakeStatementFile)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/products", wrapper.ListProducts)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/loan-cost", wrapper.AskLoanCost)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/requests", wrapper.ListRequests)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/requests", wrapper.MakeRequest)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/requests/{id}/withdraw", wrapper.WithdrawRequest)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/guarantees", wrapper.ListGuarantees)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/guarantees/{id}", wrapper.AnswerGuarantee)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/complaints", wrapper.ListComplaints)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/complaints", wrapper.MakeComplaint)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/inbox", wrapper.ListMessages)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/inbox/read", wrapper.ReadMessages)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ways", wrapper.GetWays)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/ways", wrapper.SaveWays)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/my-data", wrapper.GetMyData)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/my-data/permissions", wrapper.SavePermission)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/branches", wrapper.ListBranches)
 
 	return m
 }
@@ -1128,6 +2425,83 @@ func (response ListAccountsdefaultApplicationProblemPlusJSONResponse) VisitListA
 	return err
 }
 
+type GetAccountRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetAccountResponseObject interface {
+	VisitGetAccountResponse(w http.ResponseWriter) error
+}
+
+type GetAccount200JSONResponse AccountPage
+
+func (response GetAccount200JSONResponse) VisitGetAccountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAccountdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetAccountdefaultApplicationProblemPlusJSONResponse) VisitGetAccountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListBranchesRequestObject struct {
+}
+
+type ListBranchesResponseObject interface {
+	VisitListBranchesResponse(w http.ResponseWriter) error
+}
+
+type ListBranches200JSONResponse Branches
+
+func (response ListBranches200JSONResponse) VisitListBranchesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListBranchesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListBranchesdefaultApplicationProblemPlusJSONResponse) VisitListBranchesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type NewChallengeRequestObject struct {
 }
 
@@ -1155,6 +2529,83 @@ type NewChallengedefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response NewChallengedefaultApplicationProblemPlusJSONResponse) VisitNewChallengeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListComplaintsRequestObject struct {
+}
+
+type ListComplaintsResponseObject interface {
+	VisitListComplaintsResponse(w http.ResponseWriter) error
+}
+
+type ListComplaints200JSONResponse Complaints
+
+func (response ListComplaints200JSONResponse) VisitListComplaintsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListComplaintsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListComplaintsdefaultApplicationProblemPlusJSONResponse) VisitListComplaintsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeComplaintRequestObject struct {
+	Body *MakeComplaintJSONRequestBody
+}
+
+type MakeComplaintResponseObject interface {
+	VisitMakeComplaintResponse(w http.ResponseWriter) error
+}
+
+type MakeComplaint200JSONResponse Complaint
+
+func (response MakeComplaint200JSONResponse) VisitMakeComplaintResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeComplaintdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response MakeComplaintdefaultApplicationProblemPlusJSONResponse) VisitMakeComplaintResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -1205,6 +2656,162 @@ func (response ForgotdefaultApplicationProblemPlusJSONResponse) VisitForgotRespo
 	return err
 }
 
+type ListGuaranteesRequestObject struct {
+}
+
+type ListGuaranteesResponseObject interface {
+	VisitListGuaranteesResponse(w http.ResponseWriter) error
+}
+
+type ListGuarantees200JSONResponse Guarantees
+
+func (response ListGuarantees200JSONResponse) VisitListGuaranteesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListGuaranteesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListGuaranteesdefaultApplicationProblemPlusJSONResponse) VisitListGuaranteesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AnswerGuaranteeRequestObject struct {
+	Id   Id `json:"id"`
+	Body *AnswerGuaranteeJSONRequestBody
+}
+
+type AnswerGuaranteeResponseObject interface {
+	VisitAnswerGuaranteeResponse(w http.ResponseWriter) error
+}
+
+type AnswerGuarantee200JSONResponse Done
+
+func (response AnswerGuarantee200JSONResponse) VisitAnswerGuaranteeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AnswerGuaranteedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AnswerGuaranteedefaultApplicationProblemPlusJSONResponse) VisitAnswerGuaranteeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMessagesRequestObject struct {
+	Params ListMessagesParams
+}
+
+type ListMessagesResponseObject interface {
+	VisitListMessagesResponse(w http.ResponseWriter) error
+}
+
+type ListMessages200JSONResponse Inbox
+
+func (response ListMessages200JSONResponse) VisitListMessagesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMessagesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListMessagesdefaultApplicationProblemPlusJSONResponse) VisitListMessagesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReadMessagesRequestObject struct {
+	Body *ReadMessagesJSONRequestBody
+}
+
+type ReadMessagesResponseObject interface {
+	VisitReadMessagesResponse(w http.ResponseWriter) error
+}
+
+type ReadMessages200JSONResponse Done
+
+func (response ReadMessages200JSONResponse) VisitReadMessagesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReadMessagesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ReadMessagesdefaultApplicationProblemPlusJSONResponse) VisitReadMessagesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type JoinRequestObject struct {
 	Body *JoinJSONRequestBody
 }
@@ -1233,6 +2840,84 @@ type JoindefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response JoindefaultApplicationProblemPlusJSONResponse) VisitJoinResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskLoanCostRequestObject struct {
+	Body *AskLoanCostJSONRequestBody
+}
+
+type AskLoanCostResponseObject interface {
+	VisitAskLoanCostResponse(w http.ResponseWriter) error
+}
+
+type AskLoanCost200JSONResponse LoanCost
+
+func (response AskLoanCost200JSONResponse) VisitAskLoanCostResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskLoanCostdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AskLoanCostdefaultApplicationProblemPlusJSONResponse) VisitAskLoanCostResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetLoanRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetLoanResponseObject interface {
+	VisitGetLoanResponse(w http.ResponseWriter) error
+}
+
+type GetLoan200JSONResponse LoanPage
+
+func (response GetLoan200JSONResponse) VisitGetLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetLoandefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetLoandefaultApplicationProblemPlusJSONResponse) VisitGetLoanResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -1438,6 +3123,83 @@ func (response SaveSettingsdefaultApplicationProblemPlusJSONResponse) VisitSaveS
 	return err
 }
 
+type GetMyDataRequestObject struct {
+}
+
+type GetMyDataResponseObject interface {
+	VisitGetMyDataResponse(w http.ResponseWriter) error
+}
+
+type GetMyData200JSONResponse MyData
+
+func (response GetMyData200JSONResponse) VisitGetMyDataResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMyDatadefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetMyDatadefaultApplicationProblemPlusJSONResponse) VisitGetMyDataResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SavePermissionRequestObject struct {
+	Body *SavePermissionJSONRequestBody
+}
+
+type SavePermissionResponseObject interface {
+	VisitSavePermissionResponse(w http.ResponseWriter) error
+}
+
+type SavePermission200JSONResponse Done
+
+func (response SavePermission200JSONResponse) VisitSavePermissionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SavePermissiondefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SavePermissiondefaultApplicationProblemPlusJSONResponse) VisitSavePermissionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ComeWithNewPhoneRequestObject struct {
 	Body *ComeWithNewPhoneJSONRequestBody
 }
@@ -1466,6 +3228,44 @@ type ComeWithNewPhonedefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response ComeWithNewPhonedefaultApplicationProblemPlusJSONResponse) VisitComeWithNewPhoneResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListProductsRequestObject struct {
+}
+
+type ListProductsResponseObject interface {
+	VisitListProductsResponse(w http.ResponseWriter) error
+}
+
+type ListProducts200JSONResponse Products
+
+func (response ListProducts200JSONResponse) VisitListProductsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListProductsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListProductsdefaultApplicationProblemPlusJSONResponse) VisitListProductsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -1545,6 +3345,122 @@ type AnswerQuestiondefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response AnswerQuestiondefaultApplicationProblemPlusJSONResponse) VisitAnswerQuestionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRequestsRequestObject struct {
+}
+
+type ListRequestsResponseObject interface {
+	VisitListRequestsResponse(w http.ResponseWriter) error
+}
+
+type ListRequests200JSONResponse Requests
+
+func (response ListRequests200JSONResponse) VisitListRequestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRequestsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListRequestsdefaultApplicationProblemPlusJSONResponse) VisitListRequestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeRequestRequestObject struct {
+	Body *MakeRequestJSONRequestBody
+}
+
+type MakeRequestResponseObject interface {
+	VisitMakeRequestResponse(w http.ResponseWriter) error
+}
+
+type MakeRequest200JSONResponse Done
+
+func (response MakeRequest200JSONResponse) VisitMakeRequestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeRequestdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response MakeRequestdefaultApplicationProblemPlusJSONResponse) VisitMakeRequestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type WithdrawRequestRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type WithdrawRequestResponseObject interface {
+	VisitWithdrawRequestResponse(w http.ResponseWriter) error
+}
+
+type WithdrawRequest200JSONResponse Done
+
+func (response WithdrawRequest200JSONResponse) VisitWithdrawRequestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type WithdrawRequestdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response WithdrawRequestdefaultApplicationProblemPlusJSONResponse) VisitWithdrawRequestResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -1660,6 +3576,84 @@ type GetStartdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response GetStartdefaultApplicationProblemPlusJSONResponse) VisitGetStartResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetStatementRequestObject struct {
+	Params GetStatementParams
+}
+
+type GetStatementResponseObject interface {
+	VisitGetStatementResponse(w http.ResponseWriter) error
+}
+
+type GetStatement200JSONResponse Statement
+
+func (response GetStatement200JSONResponse) VisitGetStatementResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetStatementdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetStatementdefaultApplicationProblemPlusJSONResponse) VisitGetStatementResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeStatementFileRequestObject struct {
+	Body *MakeStatementFileJSONRequestBody
+}
+
+type MakeStatementFileResponseObject interface {
+	VisitMakeStatementFileResponse(w http.ResponseWriter) error
+}
+
+type MakeStatementFile200JSONResponse StatementFile
+
+func (response MakeStatementFile200JSONResponse) VisitMakeStatementFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeStatementFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response MakeStatementFiledefaultApplicationProblemPlusJSONResponse) VisitMakeStatementFileResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -1903,20 +3897,127 @@ func (response GiveProofdefaultApplicationProblemPlusJSONResponse) VisitGiveProo
 	return err
 }
 
+type GetWaysRequestObject struct {
+}
+
+type GetWaysResponseObject interface {
+	VisitGetWaysResponse(w http.ResponseWriter) error
+}
+
+type GetWays200JSONResponse Ways
+
+func (response GetWays200JSONResponse) VisitGetWaysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetWaysdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetWaysdefaultApplicationProblemPlusJSONResponse) VisitGetWaysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveWaysRequestObject struct {
+	Body *SaveWaysJSONRequestBody
+}
+
+type SaveWaysResponseObject interface {
+	VisitSaveWaysResponse(w http.ResponseWriter) error
+}
+
+type SaveWays200JSONResponse Done
+
+func (response SaveWays200JSONResponse) VisitSaveWaysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveWaysdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveWaysdefaultApplicationProblemPlusJSONResponse) VisitSaveWaysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
-	// ListAccounts The accounts that may be seen in the app
+	// ListAccounts The accounts and loans of this client alone
 	// (GET /accounts)
 	ListAccounts(ctx context.Context, request ListAccountsRequestObject) (ListAccountsResponseObject, error)
+	// GetAccount One own account with its last payments
+	// (GET /accounts/{id})
+	GetAccount(ctx context.Context, request GetAccountRequestObject) (GetAccountResponseObject, error)
+	// ListBranches Where clients can go
+	// (GET /branches)
+	ListBranches(ctx context.Context, request ListBranchesRequestObject) (ListBranchesResponseObject, error)
 	// NewChallenge Something for the phone to sign once
 	// (POST /challenge)
 	NewChallenge(ctx context.Context, request NewChallengeRequestObject) (NewChallengeResponseObject, error)
+	// ListComplaints The own complaints with their answers
+	// (GET /complaints)
+	ListComplaints(ctx context.Context, request ListComplaintsRequestObject) (ListComplaintsResponseObject, error)
+	// MakeComplaint Complain. The number comes at once
+	// (POST /complaints)
+	MakeComplaint(ctx context.Context, request MakeComplaintRequestObject) (MakeComplaintResponseObject, error)
 	// Forgot A new PIN or password on the phone in use
 	// (POST /forgot)
 	Forgot(ctx context.Context, request ForgotRequestObject) (ForgotResponseObject, error)
+	// ListGuarantees Loans of others that the client stands for
+	// (GET /guarantees)
+	ListGuarantees(ctx context.Context, request ListGuaranteesRequestObject) (ListGuaranteesResponseObject, error)
+	// AnswerGuarantee Say yes or no to a guarantee
+	// (POST /guarantees/{id})
+	AnswerGuarantee(ctx context.Context, request AnswerGuaranteeRequestObject) (AnswerGuaranteeResponseObject, error)
+	// ListMessages Every message for this client
+	// (GET /inbox)
+	ListMessages(ctx context.Context, request ListMessagesRequestObject) (ListMessagesResponseObject, error)
+	// ReadMessages Everything up to a message was seen
+	// (POST /inbox/read)
+	ReadMessages(ctx context.Context, request ReadMessagesRequestObject) (ReadMessagesResponseObject, error)
 	// Join A client who has no access yet asks for it
 	// (POST /join)
 	Join(ctx context.Context, request JoinRequestObject) (JoinResponseObject, error)
+	// AskLoanCost What a loan costs before anybody asks for it
+	// (POST /loan-cost)
+	AskLoanCost(ctx context.Context, request AskLoanCostRequestObject) (AskLoanCostResponseObject, error)
+	// GetLoan One own loan with its plan
+	// (GET /loans/{id})
+	GetLoan(ctx context.Context, request GetLoanRequestObject) (GetLoanResponseObject, error)
 	// GetMe Who is signed in
 	// (GET /me)
 	GetMe(ctx context.Context, request GetMeRequestObject) (GetMeResponseObject, error)
@@ -1932,15 +4033,33 @@ type StrictServerInterface interface {
 	// SaveSettings The language and the look of the app. Messages come in this language too
 	// (PUT /me/settings)
 	SaveSettings(ctx context.Context, request SaveSettingsRequestObject) (SaveSettingsResponseObject, error)
+	// GetMyData What we know about the client
+	// (GET /my-data)
+	GetMyData(ctx context.Context, request GetMyDataRequestObject) (GetMyDataResponseObject, error)
+	// SavePermission Give a permission or take it back
+	// (PUT /my-data/permissions)
+	SavePermission(ctx context.Context, request SavePermissionRequestObject) (SavePermissionResponseObject, error)
 	// ComeWithNewPhone A client who knows user name and password comes with another phone
 	// (POST /new-phone)
 	ComeWithNewPhone(ctx context.Context, request ComeWithNewPhoneRequestObject) (ComeWithNewPhoneResponseObject, error)
+	// ListProducts What a client can ask for
+	// (GET /products)
+	ListProducts(ctx context.Context, request ListProductsRequestObject) (ListProductsResponseObject, error)
 	// GetQuestions The phone in use asks whether another phone wants to come in
 	// (POST /questions)
 	GetQuestions(ctx context.Context, request GetQuestionsRequestObject) (GetQuestionsResponseObject, error)
 	// AnswerQuestion Lets the new phone in, or stops it
 	// (POST /questions/{id}/answer)
 	AnswerQuestion(ctx context.Context, request AnswerQuestionRequestObject) (AnswerQuestionResponseObject, error)
+	// ListRequests What the client asked for and how far it is
+	// (GET /requests)
+	ListRequests(ctx context.Context, request ListRequestsRequestObject) (ListRequestsResponseObject, error)
+	// MakeRequest Ask for a loan or an account or a correction
+	// (POST /requests)
+	MakeRequest(ctx context.Context, request MakeRequestRequestObject) (MakeRequestResponseObject, error)
+	// WithdrawRequest Take a request back
+	// (POST /requests/{id}/withdraw)
+	WithdrawRequest(ctx context.Context, request WithdrawRequestRequestObject) (WithdrawRequestResponseObject, error)
 	// SignIn The PIN opens the app on the phone in use
 	// (POST /sign-in)
 	SignIn(ctx context.Context, request SignInRequestObject) (SignInResponseObject, error)
@@ -1950,6 +4069,12 @@ type StrictServerInterface interface {
 	// GetStart What the app needs before anybody signs in
 	// (GET /start)
 	GetStart(ctx context.Context, request GetStartRequestObject) (GetStartResponseObject, error)
+	// GetStatement What came in and went out of an account or a loan
+	// (GET /statement)
+	GetStatement(ctx context.Context, request GetStatementRequestObject) (GetStatementResponseObject, error)
+	// MakeStatementFile The same as a PDF that opens only with a password
+	// (POST /statement/file)
+	MakeStatementFile(ctx context.Context, request MakeStatementFileRequestObject) (MakeStatementFileResponseObject, error)
 	// GetTry Where a try stands. The header carries the token of the try
 	// (GET /try)
 	GetTry(ctx context.Context, request GetTryRequestObject) (GetTryResponseObject, error)
@@ -1968,6 +4093,12 @@ type StrictServerInterface interface {
 	// GiveProof How the client shows who it is
 	// (POST /try/proof)
 	GiveProof(ctx context.Context, request GiveProofRequestObject) (GiveProofResponseObject, error)
+	// GetWays On which other ways messages come
+	// (GET /ways)
+	GetWays(ctx context.Context, request GetWaysRequestObject) (GetWaysResponseObject, error)
+	// SaveWays Choose on which other ways messages come
+	// (PUT /ways)
+	SaveWays(ctx context.Context, request SaveWaysRequestObject) (SaveWaysResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -2036,6 +4167,56 @@ func (sh *strictHandler) ListAccounts(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// GetAccount operation middleware
+func (sh *strictHandler) GetAccount(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetAccountRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAccount(ctx, request.(GetAccountRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAccount")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAccountResponseObject); ok {
+		if err := validResponse.VisitGetAccountResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListBranches operation middleware
+func (sh *strictHandler) ListBranches(w http.ResponseWriter, r *http.Request) {
+	var request ListBranchesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListBranches(ctx, request.(ListBranchesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListBranches")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListBranchesResponseObject); ok {
+		if err := validResponse.VisitListBranchesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // NewChallenge operation middleware
 func (sh *strictHandler) NewChallenge(w http.ResponseWriter, r *http.Request) {
 	var request NewChallengeRequestObject
@@ -2053,6 +4234,61 @@ func (sh *strictHandler) NewChallenge(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(NewChallengeResponseObject); ok {
 		if err := validResponse.VisitNewChallengeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListComplaints operation middleware
+func (sh *strictHandler) ListComplaints(w http.ResponseWriter, r *http.Request) {
+	var request ListComplaintsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListComplaints(ctx, request.(ListComplaintsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListComplaints")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListComplaintsResponseObject); ok {
+		if err := validResponse.VisitListComplaintsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MakeComplaint operation middleware
+func (sh *strictHandler) MakeComplaint(w http.ResponseWriter, r *http.Request) {
+	var request MakeComplaintRequestObject
+
+	var body MakeComplaintJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.MakeComplaint(ctx, request.(MakeComplaintRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MakeComplaint")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MakeComplaintResponseObject); ok {
+		if err := validResponse.VisitMakeComplaintResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -2091,6 +4327,120 @@ func (sh *strictHandler) Forgot(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// ListGuarantees operation middleware
+func (sh *strictHandler) ListGuarantees(w http.ResponseWriter, r *http.Request) {
+	var request ListGuaranteesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListGuarantees(ctx, request.(ListGuaranteesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListGuarantees")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListGuaranteesResponseObject); ok {
+		if err := validResponse.VisitListGuaranteesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AnswerGuarantee operation middleware
+func (sh *strictHandler) AnswerGuarantee(w http.ResponseWriter, r *http.Request, id Id) {
+	var request AnswerGuaranteeRequestObject
+
+	request.Id = id
+
+	var body AnswerGuaranteeJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AnswerGuarantee(ctx, request.(AnswerGuaranteeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AnswerGuarantee")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AnswerGuaranteeResponseObject); ok {
+		if err := validResponse.VisitAnswerGuaranteeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListMessages operation middleware
+func (sh *strictHandler) ListMessages(w http.ResponseWriter, r *http.Request, params ListMessagesParams) {
+	var request ListMessagesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListMessages(ctx, request.(ListMessagesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMessages")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListMessagesResponseObject); ok {
+		if err := validResponse.VisitListMessagesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ReadMessages operation middleware
+func (sh *strictHandler) ReadMessages(w http.ResponseWriter, r *http.Request) {
+	var request ReadMessagesRequestObject
+
+	var body ReadMessagesJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ReadMessages(ctx, request.(ReadMessagesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ReadMessages")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ReadMessagesResponseObject); ok {
+		if err := validResponse.VisitReadMessagesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // Join operation middleware
 func (sh *strictHandler) Join(w http.ResponseWriter, r *http.Request) {
 	var request JoinRequestObject
@@ -2115,6 +4465,63 @@ func (sh *strictHandler) Join(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(JoinResponseObject); ok {
 		if err := validResponse.VisitJoinResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AskLoanCost operation middleware
+func (sh *strictHandler) AskLoanCost(w http.ResponseWriter, r *http.Request) {
+	var request AskLoanCostRequestObject
+
+	var body AskLoanCostJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AskLoanCost(ctx, request.(AskLoanCostRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AskLoanCost")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AskLoanCostResponseObject); ok {
+		if err := validResponse.VisitAskLoanCostResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetLoan operation middleware
+func (sh *strictHandler) GetLoan(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetLoanRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetLoan(ctx, request.(GetLoanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetLoan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetLoanResponseObject); ok {
+		if err := validResponse.VisitGetLoanResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -2265,6 +4672,61 @@ func (sh *strictHandler) SaveSettings(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// GetMyData operation middleware
+func (sh *strictHandler) GetMyData(w http.ResponseWriter, r *http.Request) {
+	var request GetMyDataRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetMyData(ctx, request.(GetMyDataRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyData")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetMyDataResponseObject); ok {
+		if err := validResponse.VisitGetMyDataResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SavePermission operation middleware
+func (sh *strictHandler) SavePermission(w http.ResponseWriter, r *http.Request) {
+	var request SavePermissionRequestObject
+
+	var body SavePermissionJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SavePermission(ctx, request.(SavePermissionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SavePermission")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SavePermissionResponseObject); ok {
+		if err := validResponse.VisitSavePermissionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ComeWithNewPhone operation middleware
 func (sh *strictHandler) ComeWithNewPhone(w http.ResponseWriter, r *http.Request) {
 	var request ComeWithNewPhoneRequestObject
@@ -2289,6 +4751,30 @@ func (sh *strictHandler) ComeWithNewPhone(w http.ResponseWriter, r *http.Request
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ComeWithNewPhoneResponseObject); ok {
 		if err := validResponse.VisitComeWithNewPhoneResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListProducts operation middleware
+func (sh *strictHandler) ListProducts(w http.ResponseWriter, r *http.Request) {
+	var request ListProductsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListProducts(ctx, request.(ListProductsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListProducts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListProductsResponseObject); ok {
+		if err := validResponse.VisitListProductsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -2353,6 +4839,87 @@ func (sh *strictHandler) AnswerQuestion(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(AnswerQuestionResponseObject); ok {
 		if err := validResponse.VisitAnswerQuestionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListRequests operation middleware
+func (sh *strictHandler) ListRequests(w http.ResponseWriter, r *http.Request) {
+	var request ListRequestsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListRequests(ctx, request.(ListRequestsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListRequests")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListRequestsResponseObject); ok {
+		if err := validResponse.VisitListRequestsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MakeRequest operation middleware
+func (sh *strictHandler) MakeRequest(w http.ResponseWriter, r *http.Request) {
+	var request MakeRequestRequestObject
+
+	var body MakeRequestJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.MakeRequest(ctx, request.(MakeRequestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MakeRequest")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MakeRequestResponseObject); ok {
+		if err := validResponse.VisitMakeRequestResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// WithdrawRequest operation middleware
+func (sh *strictHandler) WithdrawRequest(w http.ResponseWriter, r *http.Request, id Id) {
+	var request WithdrawRequestRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.WithdrawRequest(ctx, request.(WithdrawRequestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "WithdrawRequest")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(WithdrawRequestResponseObject); ok {
+		if err := validResponse.VisitWithdrawRequestResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -2432,6 +4999,63 @@ func (sh *strictHandler) GetStart(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetStartResponseObject); ok {
 		if err := validResponse.VisitGetStartResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetStatement operation middleware
+func (sh *strictHandler) GetStatement(w http.ResponseWriter, r *http.Request, params GetStatementParams) {
+	var request GetStatementRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetStatement(ctx, request.(GetStatementRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetStatement")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetStatementResponseObject); ok {
+		if err := validResponse.VisitGetStatementResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MakeStatementFile operation middleware
+func (sh *strictHandler) MakeStatementFile(w http.ResponseWriter, r *http.Request) {
+	var request MakeStatementFileRequestObject
+
+	var body MakeStatementFileJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.MakeStatementFile(ctx, request.(MakeStatementFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MakeStatementFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MakeStatementFileResponseObject); ok {
+		if err := validResponse.VisitMakeStatementFileResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -2604,6 +5228,61 @@ func (sh *strictHandler) GiveProof(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GiveProofResponseObject); ok {
 		if err := validResponse.VisitGiveProofResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetWays operation middleware
+func (sh *strictHandler) GetWays(w http.ResponseWriter, r *http.Request) {
+	var request GetWaysRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetWays(ctx, request.(GetWaysRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetWays")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetWaysResponseObject); ok {
+		if err := validResponse.VisitGetWaysResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveWays operation middleware
+func (sh *strictHandler) SaveWays(w http.ResponseWriter, r *http.Request) {
+	var request SaveWaysRequestObject
+
+	var body SaveWaysJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveWays(ctx, request.(SaveWaysRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveWays")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveWaysResponseObject); ok {
+		if err := validResponse.VisitSaveWaysResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

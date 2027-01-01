@@ -6,7 +6,7 @@ import type { Schemas } from '@binas/api-client';
 import { core } from '@binas/staff-web/core';
 import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
 import { useRights } from '@binas/staff-web/me';
-import { Form, fullTime, Loaded, SentForApproval } from '@binas/staff-web/parts';
+import { Form, fullDay, fullTime, Loaded, SentForApproval } from '@binas/staff-web/parts';
 import { ends, Number, PhoneState, placeOfPhone } from './words';
 
 type Of = Schemas['ClientPhones'];
@@ -22,6 +22,7 @@ export function PhonesOfClient({ id }: { id: string }) {
         {p.waits && <Note tone="wait"><SentForApproval of={p.waits} /></Note>}
         {p.access ? <Access of={p.access} /> : <Note>This client does not use the client app. The client joins in the app itself, with an account number, the name and the phone number that are known here.</Note>}
         <PhoneTable of={p.items} />
+        <Permissions id={id} />
         {p.access && !p.waits && makes(right) && <Reset id={id} done={phones.again} />}
       </>
     )}</Loaded>
@@ -38,6 +39,19 @@ const Access = ({ of: a }: { of: NonNullable<Of['access']> }) => (
     <p className="soft">Nobody can see the PIN or the password. A client who forgot one of them makes a new one in the app, with the other one and a code.</p>
   </Card>
 );
+
+const uses: Record<Schemas['ClientPermissionWhat'], string> = { offers: 'Messages with offers', bureau: 'Questions to the credit bureau', partners: 'Data for partners and their offers' };
+/** Only the client gives and takes these, in the app. */
+function Permissions({ id }: { id: string }) {
+  const list = useLoad(`permissions of ${id}`, (signal) => core.GET('/clients/{id}/permissions', { params: { path: { id } }, signal }));
+  return (
+    <Table label="What the client allows" rows={list.data?.items} rowKey={(p) => p.what} problem={list.problem?.text} empty="Nothing" columns={[
+      { name: 'What the client allows', cell: (p) => uses[p.what] },
+      { name: 'Answer', cell: (p) => <Chip tone={p.given ? 'good' : 'off'}>{p.given ? 'Yes' : 'No'}</Chip> },
+      { name: 'Since', cell: (p) => (p.on_day ? fullDay(p.on_day) : 'Never asked') },
+    ]} />
+  );
+}
 
 export const PhoneTable = ({ of }: { of: Of['items'] }) => (
   <>
