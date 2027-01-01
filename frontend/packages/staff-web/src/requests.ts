@@ -36,7 +36,7 @@ const pages: Record<string, [path: string, own?: boolean]> = {
   'imports.file': ['all-organization/bulk-import/files', true], 'imports.money': ['all-organization/bulk-import/files', true],
   'secrets.secret': ['secrets-vault'], 'secrets.key': ['secrets-vault'],
   'setup.step': ['setup-wizard'],
-  'partners.partner': ['integrations', true], 'partners.settings': ['integrations', true], 'partners.bank': ['integrations/banks'], 'partners.choice': ['integrations/partner-choice'],
+  'partners.partner': ['integrations', true], 'partners.settings': ['integrations', true], 'partners.service': ['integrations', true], 'partners.bank': ['integrations/banks'], 'partners.choice': ['integrations/partner-choice'],
   'numbers.format': ['account-numbers'], 'numbers.office_code': ['offices', true],
 };
 
@@ -44,13 +44,14 @@ const accounting: Record<string, [path: string, own?: boolean]> = {
   'ledger.account': ['chart-of-accounts', true], 'ledger.mapping': ['activity-mappings'], 'ledger.rule': ['accounting-rules'], 'ledger.entry': ['new-entry'], 'ledger.opening': ['opening-balances'],
   'ledger.closing': ['closures'], 'ledger.year': ['closures?tab=year'], 'ledger.suspense': ['suspense', true],
   'provisions.month': ['provisions', true], 'provisions.entry': ['provisions', true], 'provisions.rule': ['provisions'], 'possible.debt': ['possible-debts', true],
+  'payments.load': ['prefunded-accounts', true], 'payments.payment': ['partner-payments', true],
 };
 
 /** Pages of the branch portal. */
 const cash: Record<string, string> = {
   'cash.counter.open': '/teller', 'cash.counter.ask': '/teller/vault-requests', 'cash.counter.return': '/teller/vault-requests', 'cash.counter.give': '/teller/teller-to-teller', 'cash.counter.close': '/teller/end-of-day',
   'cash.drawer.save': '/supervisor/tellers', 'cash.drawer.close': '/supervisor/tellers', 'cash.drawer.assign': '/supervisor/cashiers', 'cash.vault.give': '/supervisor/cashiers',
-  'counter.deposit.make': '/teller/deposit', 'counter.withdrawal.make': '/teller/withdrawal', 'counter.transfer.make': '/teller/transfer', 'counter.opening.make': '/teller/new-savings', 'counter.loan.make': '/teller/loan-payment',
+  'counter.deposit.make': '/teller/deposit', 'counter.withdrawal.make': '/teller/withdrawal', 'counter.transfer.make': '/teller/transfer', 'payments.payment.make': '/teller/other-bank/send', 'counter.opening.make': '/teller/new-savings', 'counter.loan.make': '/teller/loan-payment',
   'counter.payment.undo': '/teller/reversals', 'counter.cheque.end': '/teller/returned-cheques',
   'cash.vault.bank': '/supervisor/vault', 'cash.vault.count': '/supervisor/vault', 'cash.vault.close_day': '/supervisor/vault',
 };

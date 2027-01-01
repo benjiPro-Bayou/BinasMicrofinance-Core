@@ -11,8 +11,11 @@ import { useChart, useCurrencies } from '@binas/staff-web/ledger';
 import { useRights } from '@binas/staff-web/me';
 import { fullDay, fullTime, Loaded, SentForApproval } from '@binas/staff-web/parts';
 import { PartnerForm } from '../partner-form';
-import { begin, connections, directions, home, missing, settlements, types } from '../words';
+import { begin, connections, directions, home, missing, settlements, StateChip, types } from '../words';
+import { Messages } from './messages';
+import { Health, Running } from './running';
 import { SettingsForm } from './settings-form';
+import { Tests } from './tests';
 
 type Full = Schemas['PartnerFull'];
 const right = 'partners.settings.save';
@@ -22,7 +25,7 @@ export function OnePartner({ id }: { id: string }) {
   const [version, setVersion] = useState<number>();
   const [tab, setTab] = useState(() => (corrected(right) ? 1 : 0));
   const [edit, setEdit] = useState(() => !!corrected('partners.partner.save'));
-  const { makes } = useRights();
+  const { makes, sees } = useRights();
   const full = useLoad(`partner ${id} ${version ?? ''}`, (signal) => core.GET('/partners/{id}', { params: { path: { id }, query: { settings: version } }, signal }));
   useFresh(full.again);
   const chart = useChart();
@@ -40,13 +43,15 @@ export function OnePartner({ id }: { id: string }) {
           {/* A form that was just sent says so itself. */}
           {p.waits && tab !== 1 && !edit && <Note tone="wait"><SentForApproval of={p.waits} /></Note>}
           <Tabs label="About this partner" open={tab} onOpen={setTab} items={[
-            { name: 'Overview', content: edit ? <PartnerForm of={p} done={() => { setEdit(false); full.again(); }} cancel={() => setEdit(false)} /> : <Overview of={all} /> },
+            { name: 'Overview', content: edit ? <PartnerForm of={p} done={() => { setEdit(false); full.again(); }} cancel={() => setEdit(false)} /> : <Overview of={all} again={full.again} /> },
             { name: 'Settings', content: (
               <>
                 {version && version !== newest && <Note tone="wait">These are the settings of version {version}. When you send them, they become version {newest + 1}.</Note>}
                 <Loaded from={chart}>{({ items }) => start ? <SettingsForm key={`${all.settings_number ?? 0} ${newest}`} id={id} of={start} newest={newest} accounts={items} currencies={currencies} done={() => { setVersion(undefined); full.again(); }} /> : null}</Loaded>
               </>
             ) },
+            ...(s ? [{ name: 'Tests', content: version ? <Note>The tests are for the newest settings. <Button onClick={() => setVersion(undefined)}>Back to them</Button></Note> : <Tests id={id} tests={all.tests} settings={s} ran={full.again} /> }] : []),
+            ...(sees('partners.message.view') ? [{ name: 'Messages', content: <Messages id={id} /> }] : []),
             { name: 'Versions', content: <Versions of={all} open={(n) => { setVersion(n); setTab(1); }} /> },
           ]} />
         </>
@@ -55,10 +60,13 @@ export function OnePartner({ id }: { id: string }) {
   );
 }
 
-function Overview({ of: { partner: p, missing: open } }: { of: Full }) {
+function Overview({ of: { partner: p, missing: open, tests, secrets }, again }: { of: Full; again: () => void }) {
+  const failed = tests.filter((t) => !t.ok).length;
   return (
     <>
-      <Card title="Partner" right={<Chip tone="off">Being set up</Chip>}>
+      <Running of={p} ready={!open.length && !failed} again={again} />
+      {p.state !== 'set_up' && <Health id={p.id} />}
+      <Card title="Partner" right={<StateChip of={p} />}>
         <Details items={[
           ['Code', p.code], ['Type', types[p.type]], ['Country', p.country],
           ['Contract', p.contract_from ? `${fullDay(p.contract_from)}${p.contract_until ? ` until ${fullDay(p.contract_until)}` : ', no end'}` : 'Not filled in'],
@@ -68,8 +76,10 @@ function Overview({ of: { partner: p, missing: open } }: { of: Full }) {
           ['Settings that count now', p.settings ? `Version ${p.settings}` : 'None yet'],
         ]} />
       </Card>
-      <Card title="Before tests can begin">
-        {open.length ? <ul>{open.map((m) => <li key={m}>{missing[m]}</li>)}</ul> : <Note tone="good">Everything is filled in.</Note>}
+      <Card title="Before real payments">
+        {open.length ? <><p>Before tests can begin, this is missing:</p><ul>{open.map((m) => <li key={m}>{missing[m]}</li>)}</ul></> : <Note tone="good">Everything is filled in.</Note>}
+        {!open.length && (failed ? <Note tone="wait">{failed === 1 ? '1 test has' : `${failed} tests have`} not passed yet.</Note> : <Note tone="good">All tests have passed.</Note>)}
+        {!!secrets?.length && <p className="soft">Its passwords and keys belong in the <Link href="/administration/secrets-vault">secrets vault</Link>, as {secrets.join(' and ')}.</p>}
       </Card>
     </>
   );

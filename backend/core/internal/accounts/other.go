@@ -12,6 +12,7 @@ import (
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
+	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/reach"
 )
 
@@ -29,6 +30,15 @@ type Other struct {
 	Owed     bool         // the institution must hand it over, so the account may hold more than its rules allow
 	What     string       // for the audit trail
 	Note     string
+	// Fee and Tax are what the client pays for it to another module. The
+	// charges of the product are not taken beside them.
+	Fee, Tax  decimal.Decimal
+	OwnFee    bool
+	Reference string
+	// Channel and Office say where the client asked, when it is not at the
+	// counter of the own branch.
+	Channel coreapi.PayChannel
+	Office  uuid.UUID
 }
 
 // Book checks what every payment of the client is checked for, and books it.
@@ -39,7 +49,7 @@ func (m *Module) Book(ctx context.Context, tx pgx.Tx, c change.Record, o Other) 
 		return done, err
 	}
 	h := all[o.Account]
-	b := booking{source: o.Source, about: o.SourceID, office: h.office, note: o.Note, lines: o.Lines}
+	b := booking{source: o.Source, about: o.SourceID, office: h.office, note: o.Note, lines: o.Lines, reference: o.Reference, ownFee: o.OwnFee, extra: o.Fee.Add(o.Tax)}
 	v := move{h: h, kind: o.Kind, amount: o.Amount}
 	if o.Amount.IsNegative() {
 		err = m.leaves(ctx, tx, c, h, &b, v, o.Signed)
@@ -54,7 +64,16 @@ func (m *Module) Book(ctx context.Context, tx pgx.Tx, c change.Record, o Other) 
 	if err != nil {
 		return done, err
 	}
-	if err := m.checks(ctx, tx, c, &b, h.payment(o.Kind, o.Amount, uuid.Nil)); err != nil {
+	b.move(move{h: h, kind: coreapi.MoveCharge, amount: o.Fee.Neg()})
+	b.move(move{h: h, kind: coreapi.MoveChargeTax, amount: o.Tax.Neg()})
+	p := h.payment(o.Kind, o.Amount, uuid.Nil)
+	if o.Channel != "" {
+		p.Channel = o.Channel
+	}
+	if o.Office != uuid.Nil {
+		p.Office = o.Office
+	}
+	if err := m.checks(ctx, tx, c, &b, p); err != nil {
 		return done, err
 	}
 	if done, err = b.book(ctx, tx, c); err != nil {
@@ -67,6 +86,12 @@ func (m *Module) Book(ctx context.Context, tx pgx.Tx, c change.Record, o Other) 
 // belongs to it.
 func (m *Module) TakeBack(ctx context.Context, tx pgx.Tx, c change.Record, entry uuid.UUID, reason string) (coreapi.AccountBooked, error) {
 	return m.undo(ctx, tx, c, entry, reason, coreapi.MoveShares)
+}
+
+// GiveBack undoes a payment that Book sent out of the institution and that did
+// not arrive, also long after. It counts as if it had never been sent.
+func (m *Module) GiveBack(ctx context.Context, tx pgx.Tx, c change.Record, entry uuid.UUID, reason string, since day.Date) (coreapi.AccountBooked, error) {
+	return m.undoSince(ctx, tx, c, entry, reason, since, coreapi.MoveTransfer, coreapi.MoveCharge, coreapi.MoveChargeTax)
 }
 
 // Brief is what other modules know of an account.

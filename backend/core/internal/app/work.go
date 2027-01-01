@@ -38,6 +38,7 @@ func (a *App) Work(ctx context.Context) {
 		go a.runLimits(ctx, i)
 		go a.runReports(ctx, i)
 		go a.runMonitoring(ctx, i)
+		go a.runPayments(ctx, i)
 	}
 	a.institutions.Each(ctx, time.Minute, func(ctx context.Context, i *program.Institution) error {
 		return errors.Join(a.keeper(i).Work(ctx), a.access.KeepReviews(ctx, i), a.approvals.Keep(ctx, i))

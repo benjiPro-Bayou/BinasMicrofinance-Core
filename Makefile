@@ -24,14 +24,14 @@ test: test-backend test-frontend
 
 test-backend: ## on a real PostgreSQL, Vault and storage that live only for the test
 	tests/servers.sh start $(TEST_PORT)
-	cd backend && $$(../tests/servers.sh settings $(TEST_PORT)) go test -race -timeout 25m ./...; \
-		result=$$?; ../tests/servers.sh stop $(TEST_PORT); exit $$result
+	tests/backend.sh $(TEST_PORT) $(PART); \
+		result=$$?; tests/servers.sh stop $(TEST_PORT); exit $$result
 
 test-frontend:
 	cd frontend && npm run typecheck && npm test
 
-images: ## binas-core, binas-message, binas-report, binas-office-portal and binas-branch-portal, all :$(RELEASE)
-	for program in core message report; do \
+images: ## binas-core, binas-message, binas-report, binas-partner, binas-office-portal and binas-branch-portal, all :$(RELEASE)
+	for program in core message report partner; do \
 		docker build -f deploy/docker/backend.Dockerfile $(BUILD_ARGS) --build-arg PROGRAM=$$program --build-arg RELEASE=$(RELEASE) \
 			-t binas-$$program:$(RELEASE) backend || exit 1; done
 	for portal in office branch; do \
@@ -53,7 +53,7 @@ test-vault: ## the Vault closed, back and lost, on real containers
 	$(MAKE) images RELEASE=one
 	tests/end-to-end/vault_test.sh
 
-test-message: ## the message program next to the core, on real containers
+test-message: ## the message, report and partner program next to the core, on real containers
 	$(MAKE) images RELEASE=one
 	$(MAKE) images RELEASE=two
 	tests/end-to-end/message_test.sh

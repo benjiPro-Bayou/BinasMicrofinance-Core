@@ -564,7 +564,9 @@ const named = new Set(['line_refused', 'person_outside', 'person_no_report', 'pe
   'above_limit', 'client_blocked', 'no_new_services', 'has_limit', 'above_higher_office', 'above_national', 'not_lower', 'help_missing', 'too_long',
   'payout_early', 'payout_late', 'loan_late', 'too_many_parts', 'group_loan_open', 'ending_changed', 'day_outside', 'death_loan_first', 'held_for_loan', 'office_in_use', 'consent_missing', 'kind_of_loan',
   'value_wrong', 'country_unknown', 'contract_order', 'partner_code_fixed', 'address_form', 'address_twice', 'service_twice', 'direction_wrong', 'field_twice', 'secret_in_settings', 'answer_twice', 'levels_order', 'use_twice', 'use_kind', 'limits_order', 'hours_order', 'fee_steps_order', 'simulator_live',
-  'partner_unknown', 'partner_twice', 'bank_unknown', 'choice_twice', 'partner_code_used']);
+  'partner_unknown', 'partner_twice', 'bank_unknown', 'choice_twice', 'partner_code_used',
+  'partner_hours', 'partner_amount', 'partner_client_day', 'partner_day_full', 'partner_money_low', 'partner_open_full', 'no_partner', 'cost_changed', 'message_wrong', 'partner_not_ready', 'partner_service_off', 'partner_program_away', 'partner_no_secret', 'partner_on', 'partner_off', 'settings_later', 'contract_over', 'partner_not_tested', 'service_not_stopped',
+  'load_twice', 'partner_no_load', 'payment_not_open', 'bank_closed', 'fee_too_high', 'name_missing', 'service_missing']);
 
 export type Problem = { code: string; text: string; field?: string };
 

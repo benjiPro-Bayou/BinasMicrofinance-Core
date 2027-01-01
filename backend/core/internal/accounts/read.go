@@ -388,7 +388,8 @@ func Movements(ctx context.Context, q database.Querier, id uuid.UUID, p coreapi.
 		if l.Amount = amount.StringFixed(places); balance != nil {
 			l.Balance = ptr(balance.StringFixed(places))
 		}
-		l.MayUndo = !l.Undone && l.Undoes == nil && !a.over() && !l.Date.Before(today.Add(-lateDays)) && slices.Contains([]coreapi.MovementKind{coreapi.MoveDeposit, coreapi.MoveWithdrawal, coreapi.MoveTransfer, coreapi.MoveCharge}, l.Kind)
+		outside := l.Kind == coreapi.MoveTransfer && l.other == nil && amount.IsNegative() // went to another bank
+		l.MayUndo = !outside && !l.Undone && l.Undoes == nil && !a.over() && !l.Date.Before(today.Add(-lateDays)) && slices.Contains([]coreapi.MovementKind{coreapi.MoveDeposit, coreapi.MoveWithdrawal, coreapi.MoveTransfer, coreapi.MoveCharge}, l.Kind)
 		return l, nil
 	})
 	if err != nil {

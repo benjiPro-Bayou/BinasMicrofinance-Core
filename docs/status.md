@@ -1253,15 +1253,42 @@ wallets, and which partner is used for what. Decision 43 says why it is built li
 | Criterion | Proven by | Limits |
 |---|---|---|
 | A partner is added with its type, contacts and contract, and a second person approves | `TestPartners`, `partners.spec.ts` in the browser, at computer and phone size | |
-| The direction of each service is set and seen from our client | `TestPartners`: money cannot be set to go the wrong way | It is not enforced on payments, because there are none yet |
+| The direction of each service is set and seen from our client | `TestPartners`: money cannot be set to go the wrong way | |
 | New settings count from a time on, older ones stay and can be used again | `TestPartners`, `partners.spec.ts` | |
 | Settings that can never work are refused: 33 cases | `TestPartners` | |
 | Passwords are not in the settings | `TestPartners`: a fixed value for a field with such a name is refused | The name decides. A password under a harmless name is not found |
-| Banks and wallets with the form of their account numbers, and the partner for each amount | `TestBanksAndChoices`, `partners.spec.ts` | Nobody pays to them yet |
+| Banks and wallets with the form of their account numbers, and the partner for each amount | `TestBanksAndChoices`, `partners.spec.ts` | |
 
 Limits:
 
-- **No payment goes through a partner, and no message is sent to one.** Every partner stands as "being set up". Sending,
-  tests, start and stop, health and messages come with the partner program, the next part.
 - There is no contract with any partner, so every setting in the tests is invented.
-- Secrets of partners are not in the Vault yet. They come with the partner program.
+
+## 3A Partners, the second part: money goes out
+
+The partner program, tests, start and stop of a partner, payments from the counter to another bank or wallet, and the
+money that lies with a partner. Pages: Administration, Partner integrations; Accounting, Prefunded accounts and
+Partner payments; Teller, To another bank. Decision 44 says why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A11.10 no answer: the money is held, the partner is asked again, and it ends paid or given back | `TestPaymentWithoutAnswer`, `cash.spec.ts` | |
+| A19.2 the name and the total are shown before the client says yes | `TestPaymentToAnotherBank`, `cash.spec.ts` | At the counter only. The client app comes later |
+| A19.4 the finished message can be seen, and an unknown code never counts as paid | `TestPreview`, `TestPartnerStartsAndStops`, `TestPaymentWithoutAnswer` | |
+| A19.5, A19.11 real payments start only with all accounts, passed tests, the secret in the Vault and a second person | `TestPartnerStartsAndStops`, `TestPartnerNeedsItsSecret`, `partners.spec.ts` | |
+| A19.6 every entry balances | `TestPaymentToAnotherBank` | |
+| A19.7 two payments of 700 with 1,000 free: one goes, one is refused and costs nothing | `TestSecondPartnerAndMoney` | |
+| A19.8 loading needs a second person; low money warns and then stops payments | `TestSecondPartnerAndMoney`, `partners.spec.ts` | The transfer at our own bank is made by hand |
+| A19.9 over a limit or outside the hours: refused before any money moves | `TestPaymentToAnotherBank` | |
+| A19.10 the second partner only when the first one surely did not get it | `TestSecondPartnerAndMoney` | |
+| A19.12 a service stops by itself after failures, and the record hides names, numbers and keys | `TestPaymentWithoutAnswer`, `TestTheRecordHidesPeople` | |
+| A19.16 a payment ends by the settings with which it began | `TestPaymentToAnotherBank` | |
+| A25.12 a stopped partner gets nothing more, and only an approval opens it again | `TestPartnerStartsAndStops`, `partners.spec.ts` | |
+
+Limits:
+
+- **No real partner was ever connected.** There is no contract. Everything was tried against partners that we play ourselves.
+- The program speaks JSON, XML, ISO 20022 and ISO 8583 messages. Real switches differ in details, so each one needs its own
+  settings and tests. Files by SFTP come with the third part.
+- Money from other banks to our clients, settlement with the partner, matching, returns and bills are the third part.
+- When money cannot be given back because the account was closed meanwhile, the payment stays on hold and is tried again.
+- An institution that exists already must give its roles the rights "Payments to other banks".

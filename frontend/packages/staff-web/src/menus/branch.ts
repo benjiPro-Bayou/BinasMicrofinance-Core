@@ -18,6 +18,7 @@ export const branch: Workspace[] = [
       { name: 'Loan payment', path: '/teller/loan-payment', sees: ['counter.loan.make'] },
       { name: 'Collection sheets', path: '/teller/collection-sheets', sees: ['collections.sheet.receive'] },
       { name: 'Transfer', path: '/teller/transfer', sees: ['counter.transfer.make'] },
+      { name: 'To another bank', path: '/teller/other-bank', sees: ['payments.payment.view'] },
       { name: 'Bills', path: '/teller/bills', waits: bills },
       { name: 'Exchange', path: '/teller/exchange', waits: exchange },
       { name: 'Cash salary', path: '/teller/cash-salary', waits: salaries },

@@ -4882,6 +4882,30 @@ func (e PartnerFullMissing) Valid() bool {
 	}
 }
 
+// Defines values for PartnerLevel.
+const (
+	LevelGood PartnerLevel = "good"
+	LevelLoad PartnerLevel = "load"
+	LevelStop PartnerLevel = "stop"
+	LevelWarn PartnerLevel = "warn"
+)
+
+// Valid indicates whether the value is a known member of the PartnerLevel enum.
+func (e PartnerLevel) Valid() bool {
+	switch e {
+	case LevelGood:
+		return true
+	case LevelLoad:
+		return true
+	case LevelStop:
+		return true
+	case LevelWarn:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PartnerOurField.
 const (
 	OursAmount           PartnerOurField = "amount"
@@ -4951,6 +4975,129 @@ func (e PartnerOurField) Valid() bool {
 	}
 }
 
+// Defines values for PartnerPaymentDecisionResult.
+const (
+	DecideFailed PartnerPaymentDecisionResult = "failed"
+	DecidePaid   PartnerPaymentDecisionResult = "paid"
+)
+
+// Valid indicates whether the value is a known member of the PartnerPaymentDecisionResult enum.
+func (e PartnerPaymentDecisionResult) Valid() bool {
+	switch e {
+	case DecideFailed:
+		return true
+	case DecidePaid:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PartnerPaymentState.
+const (
+	PayApproved PartnerPaymentState = "approved"
+	PayFailed   PartnerPaymentState = "failed"
+	PayPaid     PartnerPaymentState = "paid"
+	PaySending  PartnerPaymentState = "sending"
+	PayUnknown  PartnerPaymentState = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the PartnerPaymentState enum.
+func (e PartnerPaymentState) Valid() bool {
+	switch e {
+	case PayApproved:
+		return true
+	case PayFailed:
+		return true
+	case PayPaid:
+		return true
+	case PaySending:
+		return true
+	case PayUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PartnerPaymentStepWhat.
+const (
+	StepAsked        PartnerPaymentStepWhat = "asked"
+	StepBooked       PartnerPaymentStepWhat = "booked"
+	StepDecided      PartnerPaymentStepWhat = "decided"
+	StepFailed       PartnerPaymentStepWhat = "failed"
+	StepNoAnswer     PartnerPaymentStepWhat = "no_answer"
+	StepNotSent      PartnerPaymentStepWhat = "not_sent"
+	StepOtherPartner PartnerPaymentStepWhat = "other_partner"
+	StepPaid         PartnerPaymentStepWhat = "paid"
+	StepSent         PartnerPaymentStepWhat = "sent"
+)
+
+// Valid indicates whether the value is a known member of the PartnerPaymentStepWhat enum.
+func (e PartnerPaymentStepWhat) Valid() bool {
+	switch e {
+	case StepAsked:
+		return true
+	case StepBooked:
+		return true
+	case StepDecided:
+		return true
+	case StepFailed:
+		return true
+	case StepNoAnswer:
+		return true
+	case StepNotSent:
+		return true
+	case StepOtherPartner:
+		return true
+	case StepPaid:
+		return true
+	case StepSent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PartnerPotKind.
+const (
+	PotOpen        PartnerPotKind = "open"
+	PotWithPartner PartnerPotKind = "with_partner"
+	PotWithUs      PartnerPotKind = "with_us"
+)
+
+// Valid indicates whether the value is a known member of the PartnerPotKind enum.
+func (e PartnerPotKind) Valid() bool {
+	switch e {
+	case PotOpen:
+		return true
+	case PotWithPartner:
+		return true
+	case PotWithUs:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PartnerQuoteProblem.
+const (
+	CheckNoAnswer PartnerQuoteProblem = "no_answer"
+	CheckNotFound PartnerQuoteProblem = "not_found"
+)
+
+// Valid indicates whether the value is a known member of the PartnerQuoteProblem enum.
+func (e PartnerQuoteProblem) Valid() bool {
+	switch e {
+	case CheckNoAnswer:
+		return true
+	case CheckNotFound:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PartnerReadWhat.
 const (
 	ReadAmount           PartnerReadWhat = "amount"
@@ -4981,6 +5128,30 @@ func (e PartnerReadWhat) Valid() bool {
 	case ReadText:
 		return true
 	case ReadToken:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PartnerResult.
+const (
+	ResultFailed  PartnerResult = "failed"
+	ResultNotSent PartnerResult = "not_sent"
+	ResultPaid    PartnerResult = "paid"
+	ResultUnknown PartnerResult = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the PartnerResult enum.
+func (e PartnerResult) Valid() bool {
+	switch e {
+	case ResultFailed:
+		return true
+	case ResultNotSent:
+		return true
+	case ResultPaid:
+		return true
+	case ResultUnknown:
 		return true
 	default:
 		return false
@@ -5082,13 +5253,46 @@ func (e PartnerSignIn) Valid() bool {
 
 // Defines values for PartnerState.
 const (
-	PartnerSetUp PartnerState = "set_up"
+	PartnerOn      PartnerState = "on"
+	PartnerSetUp   PartnerState = "set_up"
+	PartnerStopped PartnerState = "stopped"
+	PartnerWaits   PartnerState = "waits_for_start"
 )
 
 // Valid indicates whether the value is a known member of the PartnerState enum.
 func (e PartnerState) Valid() bool {
 	switch e {
+	case PartnerOn:
+		return true
 	case PartnerSetUp:
+		return true
+	case PartnerStopped:
+		return true
+	case PartnerWaits:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PartnerTestKind.
+const (
+	TestAccepted  PartnerTestKind = "accepted"
+	TestNameCheck PartnerTestKind = "name_check"
+	TestNoAnswer  PartnerTestKind = "no_answer"
+	TestRefused   PartnerTestKind = "refused"
+)
+
+// Valid indicates whether the value is a known member of the PartnerTestKind enum.
+func (e PartnerTestKind) Valid() bool {
+	switch e {
+	case TestAccepted:
+		return true
+	case TestNameCheck:
+		return true
+	case TestNoAnswer:
+		return true
+	case TestRefused:
 		return true
 	default:
 		return false
@@ -16182,12 +16386,21 @@ type Partner struct {
 	// Out with_partner: we load money there first; with_us: the partner loads money here first; net: one sum at set times; each: every payment alone
 	Out *PartnerSettlement `json:"out,omitempty"`
 
-	// Settings The version of the settings that counts now
-	Settings *int `json:"settings,omitempty"`
+	// Run The version of its start and stop
+	Run int `json:"run"`
 
-	// State set_up: written down, and no payment goes through it
-	State PartnerState `json:"state"`
-	Type  PartnerType  `json:"type"`
+	// ServicesStopped Stopped by themselves after failures
+	ServicesStopped []PartnerServiceName `json:"services_stopped"`
+
+	// Settings The version of the settings that counts now
+	Settings *int       `json:"settings,omitempty"`
+	StartsAt *time.Time `json:"starts_at,omitempty"`
+
+	// State set_up: written down, and no payment goes through it; waits_for_start: approved, and the time has not come yet
+	State      PartnerState `json:"state"`
+	StopReason *string      `json:"stop_reason,omitempty"`
+	StoppedAt  *time.Time   `json:"stopped_at,omitempty"`
+	Type       PartnerType  `json:"type"`
 
 	// Version 0 for a new record, otherwise the version that was read. When somebody
 	// else changed the record since, the change is refused.
@@ -16318,6 +16531,22 @@ type PartnerConnectionJoined string
 // PartnerConnectionType simulator: a partner that we play ourselves. The live system refuses it
 type PartnerConnectionType string
 
+// PartnerCost defines model for PartnerCost.
+type PartnerCost struct {
+	Amount string `json:"amount"`
+
+	// Arrives What the receiver gets
+	Arrives  string `json:"arrives"`
+	Currency string `json:"currency"`
+
+	// Fee What our client pays of it
+	Fee string `json:"fee"`
+	Tax string `json:"tax"`
+
+	// Total What leaves the account
+	Total string `json:"total"`
+}
+
 // PartnerDirection Seen from the account of our client. debit: money can only leave it; none: no money moves
 type PartnerDirection string
 
@@ -16373,15 +16602,38 @@ type PartnerFieldChange string
 // PartnerFull defines model for PartnerFull.
 type PartnerFull struct {
 	// Missing What must still be filled in before tests can begin
-	Missing        []PartnerFullMissing `json:"missing"`
-	Partner        Partner              `json:"partner"`
-	Settings       *PartnerSettings     `json:"settings,omitempty"`
-	SettingsNumber *int                 `json:"settings_number,omitempty"`
-	Versions       []PartnerVersion     `json:"versions"`
+	Missing []PartnerFullMissing `json:"missing"`
+	Partner Partner              `json:"partner"`
+
+	// Secrets The names of its two secrets in the secrets vault
+	Secrets        *[]string        `json:"secrets,omitempty"`
+	Settings       *PartnerSettings `json:"settings,omitempty"`
+	SettingsNumber *int             `json:"settings_number,omitempty"`
+
+	// Tests The tests that must pass before the start
+	Tests    []PartnerTest    `json:"tests"`
+	Versions []PartnerVersion `json:"versions"`
 }
 
 // PartnerFullMissing defines model for PartnerFull.Missing.
 type PartnerFullMissing string
+
+// PartnerHealth defines model for PartnerHealth.
+type PartnerHealth struct {
+	// Away The partner program does not answer
+	Away   bool `json:"away"`
+	Failed int  `json:"failed"`
+	Hours  []struct {
+		Count int `json:"count"`
+		Hour  int `json:"hour"`
+	} `json:"hours"`
+	Paid     int `json:"paid"`
+	Payments int `json:"payments"`
+	Unknown  int `json:"unknown"`
+
+	// UsualMs Half of the answers came faster
+	UsualMs *int `json:"usual_ms,omitempty"`
+}
 
 // PartnerInput defines model for PartnerInput.
 type PartnerInput struct {
@@ -16403,6 +16655,9 @@ type PartnerInput struct {
 	Version Version `json:"version"`
 }
 
+// PartnerLevel defines model for PartnerLevel.
+type PartnerLevel string
+
 // PartnerLimits defines model for PartnerLimits.
 type PartnerLimits struct {
 	ClientDay  Amount     `json:"client_day"`
@@ -16420,6 +16675,53 @@ type PartnerLimits struct {
 // PartnerList defines model for PartnerList.
 type PartnerList struct {
 	Items []Partner `json:"items"`
+}
+
+// PartnerLoad defines model for PartnerLoad.
+type PartnerLoad struct {
+	Amount    string             `json:"amount"`
+	At        time.Time          `json:"at"`
+	By        string             `json:"by"`
+	Id        openapi_types.UUID `json:"id"`
+	Note      *string            `json:"note,omitempty"`
+	Reference string             `json:"reference"`
+}
+
+// PartnerLoadInput defines model for PartnerLoadInput.
+type PartnerLoadInput struct {
+	Amount Amount  `json:"amount"`
+	Note   *string `json:"note,omitempty"`
+
+	// Reference The number of the transfer at our bank
+	Reference string `json:"reference"`
+}
+
+// PartnerMessage defines model for PartnerMessage.
+type PartnerMessage struct {
+	Amount    *string            `json:"amount,omitempty"`
+	Answered  string             `json:"answered"`
+	At        time.Time          `json:"at"`
+	Code      *string            `json:"code,omitempty"`
+	Id        openapi_types.UUID `json:"id"`
+	Problem   *string            `json:"problem,omitempty"`
+	Reference string             `json:"reference"`
+
+	// Result not_sent: the partner surely did not get it
+	Result *PartnerResult `json:"result,omitempty"`
+
+	// Sent Names and numbers are hidden
+	Sent    string             `json:"sent"`
+	Service PartnerServiceName `json:"service"`
+	Test    bool               `json:"test"`
+	TookMs  *int               `json:"took_ms,omitempty"`
+}
+
+// PartnerMessageList defines model for PartnerMessageList.
+type PartnerMessageList struct {
+	// Away The partner program does not answer
+	Away  bool             `json:"away"`
+	Items []PartnerMessage `json:"items"`
+	Next  *string          `json:"next,omitempty"`
 }
 
 // PartnerMoney defines model for PartnerMoney.
@@ -16442,8 +16744,177 @@ type PartnerMoney struct {
 	WarnAt   *Amount           `json:"warn_at,omitempty"`
 }
 
+// PartnerMoneyNow defines model for PartnerMoneyNow.
+type PartnerMoneyNow struct {
+	// Loads The newest 50
+	Loads []PartnerLoad `json:"loads"`
+	Pots  []PartnerPot  `json:"pots"`
+	Waits *Waits        `json:"waits,omitempty"`
+}
+
 // PartnerOurField defines model for PartnerOurField.
 type PartnerOurField string
+
+// PartnerPayment defines model for PartnerPayment.
+type PartnerPayment struct {
+	Account CounterParty `json:"account"`
+
+	// AskAt When the partner is asked again
+	AskAt *time.Time `json:"ask_at,omitempty"`
+	At    time.Time  `json:"at"`
+	Bank  Named      `json:"bank"`
+
+	// Channel How a client pays or takes money. Standing instructions run at night
+	Channel PayChannel  `json:"channel"`
+	Cost    PartnerCost `json:"cost"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day Day                `json:"day"`
+	Id  openapi_types.UUID `json:"id"`
+
+	// Name Who gets it
+	Name *string `json:"name,omitempty"`
+	Note *string `json:"note,omitempty"`
+
+	// Number Only its last digits
+	Number           string             `json:"number"`
+	Office           Named              `json:"office"`
+	Partner          Named              `json:"partner"`
+	PartnerReference *string            `json:"partner_reference,omitempty"`
+	Reference        string             `json:"reference"`
+	Service          PartnerServiceName `json:"service"`
+
+	// Settings The version of the settings with which it began
+	Settings int `json:"settings"`
+
+	// State approved: booked and not sent yet; unknown: no clear answer, and the money stays on hold
+	State PartnerPaymentState  `json:"state"`
+	Steps []PartnerPaymentStep `json:"steps"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+	Waits   *Waits  `json:"waits,omitempty"`
+
+	// Why Why it failed
+	Why *string `json:"why,omitempty"`
+}
+
+// PartnerPaymentDecision defines model for PartnerPaymentDecision.
+type PartnerPaymentDecision struct {
+	PartnerReference *string                      `json:"partner_reference,omitempty"`
+	Reason           string                       `json:"reason"`
+	Result           PartnerPaymentDecisionResult `json:"result"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// PartnerPaymentDecisionResult defines model for PartnerPaymentDecision.Result.
+type PartnerPaymentDecisionResult string
+
+// PartnerPaymentInput defines model for PartnerPaymentInput.
+type PartnerPaymentInput struct {
+	AccountId openapi_types.UUID  `json:"account_id"`
+	Amount    Amount              `json:"amount"`
+	BankId    openapi_types.UUID  `json:"bank_id"`
+	CheckId   *openapi_types.UUID `json:"check_id,omitempty"`
+
+	// Name Only when the partner has no name check
+	Name   *string `json:"name,omitempty"`
+	Note   *string `json:"note,omitempty"`
+	Number string  `json:"number"`
+
+	// Seen The teller compared the ID of the client
+	Seen     bool                  `json:"seen"`
+	SignedBy *[]openapi_types.UUID `json:"signed_by,omitempty"`
+	Total    Amount                `json:"total"`
+}
+
+// PartnerPaymentList defines model for PartnerPaymentList.
+type PartnerPaymentList struct {
+	Items []PartnerPayment `json:"items"`
+	Next  *string          `json:"next,omitempty"`
+}
+
+// PartnerPaymentMade defines model for PartnerPaymentMade.
+type PartnerPaymentMade struct {
+	Id        openapi_types.UUID `json:"id"`
+	Reference string             `json:"reference"`
+}
+
+// PartnerPaymentState approved: booked and not sent yet; unknown: no clear answer, and the money stays on hold
+type PartnerPaymentState string
+
+// PartnerPaymentStep defines model for PartnerPaymentStep.
+type PartnerPaymentStep struct {
+	About   *string                `json:"about,omitempty"`
+	At      time.Time              `json:"at"`
+	Partner *string                `json:"partner,omitempty"`
+	What    PartnerPaymentStepWhat `json:"what"`
+}
+
+// PartnerPaymentStepWhat defines model for PartnerPaymentStep.What.
+type PartnerPaymentStepWhat string
+
+// PartnerPot defines model for PartnerPot.
+type PartnerPot struct {
+	Balance  string `json:"balance"`
+	Currency string `json:"currency"`
+	Free     string `json:"free"`
+
+	// Kind with_partner: our money there; with_us: money of the partner here; open: paid and not settled yet
+	Kind  PartnerPotKind `json:"kind"`
+	Level PartnerLevel   `json:"level"`
+
+	// Reserved For payments on their way
+	Reserved string `json:"reserved"`
+}
+
+// PartnerPotKind with_partner: our money there; with_us: money of the partner here; open: paid and not settled yet
+type PartnerPotKind string
+
+// PartnerPreview defines model for PartnerPreview.
+type PartnerPreview struct {
+	Body string `json:"body"`
+	Head string `json:"head"`
+}
+
+// PartnerPreviewInput defines model for PartnerPreviewInput.
+type PartnerPreviewInput struct {
+	Service  PartnerServiceName `json:"service"`
+	Settings PartnerSettings    `json:"settings"`
+}
+
+// PartnerQuote defines model for PartnerQuote.
+type PartnerQuote struct {
+	// CheckId The answer of the name check
+	CheckId *openapi_types.UUID `json:"check_id,omitempty"`
+	Cost    PartnerCost         `json:"cost"`
+
+	// Name The name that the partner gives for this number
+	Name    *string `json:"name,omitempty"`
+	Partner string  `json:"partner"`
+
+	// Problem Why there is no name
+	Problem *PartnerQuoteProblem `json:"problem,omitempty"`
+
+	// SameDay False after the last time for the settlement of today
+	SameDay bool    `json:"same_day"`
+	Why     *string `json:"why,omitempty"`
+}
+
+// PartnerQuoteProblem Why there is no name
+type PartnerQuoteProblem string
+
+// PartnerQuoteInput defines model for PartnerQuoteInput.
+type PartnerQuoteInput struct {
+	AccountId openapi_types.UUID `json:"account_id"`
+	Amount    Amount             `json:"amount"`
+	BankId    openapi_types.UUID `json:"bank_id"`
+	Number    string             `json:"number"`
+}
 
 // PartnerRead defines model for PartnerRead.
 type PartnerRead struct {
@@ -16453,6 +16924,9 @@ type PartnerRead struct {
 
 // PartnerReadWhat defines model for PartnerRead.What.
 type PartnerReadWhat string
+
+// PartnerResult not_sent: the partner surely did not get it
+type PartnerResult string
 
 // PartnerService defines model for PartnerService.
 type PartnerService struct {
@@ -16476,6 +16950,15 @@ type PartnerService struct {
 
 // PartnerServiceName defines model for PartnerServiceName.
 type PartnerServiceName string
+
+// PartnerServiceOpen defines model for PartnerServiceOpen.
+type PartnerServiceOpen struct {
+	Reason  string             `json:"reason"`
+	Service PartnerServiceName `json:"service"`
+
+	// Version The run of the partner, as it was read
+	Version int `json:"version"`
+}
 
 // PartnerSettings defines model for PartnerSettings.
 type PartnerSettings struct {
@@ -16507,8 +16990,50 @@ type PartnerSettlement string
 // PartnerSignIn defines model for PartnerSignIn.
 type PartnerSignIn string
 
-// PartnerState set_up: written down, and no payment goes through it
+// PartnerStart defines model for PartnerStart.
+type PartnerStart struct {
+	// StartsAt At once when it is missing
+	StartsAt *time.Time `json:"starts_at,omitempty"`
+
+	// Version The run of the partner, as it was read
+	Version int `json:"version"`
+}
+
+// PartnerState set_up: written down, and no payment goes through it; waits_for_start: approved, and the time has not come yet
 type PartnerState string
+
+// PartnerStop defines model for PartnerStop.
+type PartnerStop struct {
+	Reason string `json:"reason"`
+}
+
+// PartnerTest defines model for PartnerTest.
+type PartnerTest struct {
+	Kind PartnerTestKind `json:"kind"`
+	Ok   bool            `json:"ok"`
+
+	// RanAt Nothing when it never ran with these settings
+	RanAt *time.Time `json:"ran_at,omitempty"`
+
+	// What What came back
+	What *string `json:"what,omitempty"`
+}
+
+// PartnerTestInput defines model for PartnerTestInput.
+type PartnerTestInput struct {
+	Amount *Amount `json:"amount,omitempty"`
+
+	// Bank The code of the bank where this account is
+	Bank *string         `json:"bank,omitempty"`
+	Kind PartnerTestKind `json:"kind"`
+
+	// Number An account or bill at the partner for which this answer comes
+	Number   string           `json:"number"`
+	Settings *PartnerSettings `json:"settings,omitempty"`
+}
+
+// PartnerTestKind defines model for PartnerTestKind.
+type PartnerTestKind string
 
 // PartnerType defines model for PartnerType.
 type PartnerType string
@@ -23406,6 +23931,47 @@ type SavePartnerChoicesParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListPartnerPaymentsParams defines parameters for ListPartnerPayments.
+type ListPartnerPaymentsParams struct {
+	Partner *openapi_types.UUID  `form:"partner,omitempty" json:"partner,omitempty"`
+	Account *openapi_types.UUID  `form:"account,omitempty" json:"account,omitempty"`
+	State   *PartnerPaymentState `form:"state,omitempty" json:"state,omitempty"`
+
+	// Reference Ours or that of the partner
+	Reference *string `form:"reference,omitempty" json:"reference,omitempty"`
+
+	// Request The approval that made it
+	Request *openapi_types.UUID `form:"request,omitempty" json:"request,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// MakePartnerPaymentParams defines parameters for MakePartnerPayment.
+type MakePartnerPaymentParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// DecidePartnerPaymentParams defines parameters for DecidePartnerPayment.
+type DecidePartnerPaymentParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // GetPartnerParams defines parameters for GetPartner.
 type GetPartnerParams struct {
 	// Settings An older version of the settings
@@ -23424,8 +23990,65 @@ type SavePartnerParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// LoadPartnerParams defines parameters for LoadPartner.
+type LoadPartnerParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListPartnerMessagesParams defines parameters for ListPartnerMessages.
+type ListPartnerMessagesParams struct {
+	Reference *string        `form:"reference,omitempty" json:"reference,omitempty"`
+	Result    *PartnerResult `form:"result,omitempty" json:"result,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// OpenPartnerServiceParams defines parameters for OpenPartnerService.
+type OpenPartnerServiceParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // SavePartnerSettingsParams defines parameters for SavePartnerSettings.
 type SavePartnerSettingsParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// StartPartnerParams defines parameters for StartPartner.
+type StartPartnerParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// StopPartnerParams defines parameters for StopPartner.
+type StopPartnerParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 
@@ -25018,11 +25641,38 @@ type GiveFromVaultJSONRequestBody = CashGive
 // SavePartnerChoicesJSONRequestBody defines body for SavePartnerChoices for application/json ContentType.
 type SavePartnerChoicesJSONRequestBody = PartnerChoices
 
+// MakePartnerPaymentJSONRequestBody defines body for MakePartnerPayment for application/json ContentType.
+type MakePartnerPaymentJSONRequestBody = PartnerPaymentInput
+
+// QuotePartnerPaymentJSONRequestBody defines body for QuotePartnerPayment for application/json ContentType.
+type QuotePartnerPaymentJSONRequestBody = PartnerQuoteInput
+
+// DecidePartnerPaymentJSONRequestBody defines body for DecidePartnerPayment for application/json ContentType.
+type DecidePartnerPaymentJSONRequestBody = PartnerPaymentDecision
+
 // SavePartnerJSONRequestBody defines body for SavePartner for application/json ContentType.
 type SavePartnerJSONRequestBody = PartnerInput
 
+// LoadPartnerJSONRequestBody defines body for LoadPartner for application/json ContentType.
+type LoadPartnerJSONRequestBody = PartnerLoadInput
+
+// PreviewPartnerMessageJSONRequestBody defines body for PreviewPartnerMessage for application/json ContentType.
+type PreviewPartnerMessageJSONRequestBody = PartnerPreviewInput
+
+// OpenPartnerServiceJSONRequestBody defines body for OpenPartnerService for application/json ContentType.
+type OpenPartnerServiceJSONRequestBody = PartnerServiceOpen
+
 // SavePartnerSettingsJSONRequestBody defines body for SavePartnerSettings for application/json ContentType.
 type SavePartnerSettingsJSONRequestBody = PartnerSettingsInput
+
+// StartPartnerJSONRequestBody defines body for StartPartner for application/json ContentType.
+type StartPartnerJSONRequestBody = PartnerStart
+
+// StopPartnerJSONRequestBody defines body for StopPartner for application/json ContentType.
+type StopPartnerJSONRequestBody = PartnerStop
+
+// TestPartnerJSONRequestBody defines body for TestPartner for application/json ContentType.
+type TestPartnerJSONRequestBody = PartnerTestInput
 
 // ForgotPasswordJSONRequestBody defines body for ForgotPassword for application/json ContentType.
 type ForgotPasswordJSONRequestBody = WhoForgot
@@ -26484,6 +27134,21 @@ type ServerInterface interface {
 	// SavePartnerChoices Change which partner is used for what
 	// (PUT /partner-choices)
 	SavePartnerChoices(w http.ResponseWriter, r *http.Request, params SavePartnerChoicesParams)
+	// ListPartnerPayments Payments through partners, the newest first
+	// (GET /partner-payments)
+	ListPartnerPayments(w http.ResponseWriter, r *http.Request, params ListPartnerPaymentsParams)
+	// MakePartnerPayment Send money from an account of a client to another bank or wallet
+	// (POST /partner-payments)
+	MakePartnerPayment(w http.ResponseWriter, r *http.Request, params MakePartnerPaymentParams)
+	// QuotePartnerPayment Ask the partner for the name and see the fee, before the client says yes
+	// (POST /partner-payments/quotes)
+	QuotePartnerPayment(w http.ResponseWriter, r *http.Request)
+	// GetPartnerPayment One payment through a partner with its steps
+	// (GET /partner-payments/{id})
+	GetPartnerPayment(w http.ResponseWriter, r *http.Request, id Id)
+	// DecidePartnerPayment Write down what the partner said about a payment without an answer
+	// (POST /partner-payments/{id}/answer)
+	DecidePartnerPayment(w http.ResponseWriter, r *http.Request, id Id, params DecidePartnerPaymentParams)
 	// ListPartners Partners for payments
 	// (GET /partners)
 	ListPartners(w http.ResponseWriter, r *http.Request)
@@ -26493,9 +27158,36 @@ type ServerInterface interface {
 	// SavePartner Write a partner down or change who it is
 	// (PUT /partners/{id})
 	SavePartner(w http.ResponseWriter, r *http.Request, id Id, params SavePartnerParams)
+	// GetPartnerHealth How a partner is doing today
+	// (GET /partners/{id}/health)
+	GetPartnerHealth(w http.ResponseWriter, r *http.Request, id Id)
+	// LoadPartner Load money to a partner from our bank account
+	// (POST /partners/{id}/loads)
+	LoadPartner(w http.ResponseWriter, r *http.Request, id Id, params LoadPartnerParams)
+	// PreviewPartnerMessage The message that these settings make, with hidden names and numbers
+	// (POST /partners/{id}/message)
+	PreviewPartnerMessage(w http.ResponseWriter, r *http.Request, id Id)
+	// ListPartnerMessages Messages to a partner, the newest first
+	// (GET /partners/{id}/messages)
+	ListPartnerMessages(w http.ResponseWriter, r *http.Request, id Id, params ListPartnerMessagesParams)
+	// GetPartnerMoney Money that lies with a partner or is on its way
+	// (GET /partners/{id}/money)
+	GetPartnerMoney(w http.ResponseWriter, r *http.Request, id Id)
+	// OpenPartnerService Open one service again after it stopped by itself
+	// (POST /partners/{id}/services)
+	OpenPartnerService(w http.ResponseWriter, r *http.Request, id Id, params OpenPartnerServiceParams)
 	// SavePartnerSettings Give a partner new settings from a time on
 	// (POST /partners/{id}/settings)
 	SavePartnerSettings(w http.ResponseWriter, r *http.Request, id Id, params SavePartnerSettingsParams)
+	// StartPartner Let real payments go through a partner from a time on
+	// (POST /partners/{id}/start)
+	StartPartner(w http.ResponseWriter, r *http.Request, id Id, params StartPartnerParams)
+	// StopPartner Stop a partner at once
+	// (POST /partners/{id}/stop)
+	StopPartner(w http.ResponseWriter, r *http.Request, id Id, params StopPartnerParams)
+	// TestPartner Run one test at the test address of the partner
+	// (POST /partners/{id}/tests)
+	TestPartner(w http.ResponseWriter, r *http.Request, id Id)
 	// ForgotPassword Ask for a code for a new password
 	// (POST /password/forgotten)
 	ForgotPassword(w http.ResponseWriter, r *http.Request)
@@ -54619,6 +55311,332 @@ func (siw *ServerInterfaceWrapper) SavePartnerChoices(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
+// ListPartnerPayments operation middleware
+func (siw *ServerInterfaceWrapper) ListPartnerPayments(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPartnerPaymentsParams
+
+	// ------------- Optional query parameter "partner" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "partner", r.URL.Query(), &params.Partner, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "partner"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "partner", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "account" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "account", r.URL.Query(), &params.Account, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "account"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "account", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "reference" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "reference", r.URL.Query(), &params.Reference, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "reference"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "reference", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "request" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "request", r.URL.Query(), &params.Request, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "request"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "request", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListPartnerPayments(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MakePartnerPayment operation middleware
+func (siw *ServerInterfaceWrapper) MakePartnerPayment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params MakePartnerPaymentParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MakePartnerPayment(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// QuotePartnerPayment operation middleware
+func (siw *ServerInterfaceWrapper) QuotePartnerPayment(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.QuotePartnerPayment(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPartnerPayment operation middleware
+func (siw *ServerInterfaceWrapper) GetPartnerPayment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPartnerPayment(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DecidePartnerPayment operation middleware
+func (siw *ServerInterfaceWrapper) DecidePartnerPayment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DecidePartnerPaymentParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DecidePartnerPayment(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListPartners operation middleware
 func (siw *ServerInterfaceWrapper) ListPartners(w http.ResponseWriter, r *http.Request) {
 
@@ -54767,6 +55785,336 @@ func (siw *ServerInterfaceWrapper) SavePartner(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// GetPartnerHealth operation middleware
+func (siw *ServerInterfaceWrapper) GetPartnerHealth(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPartnerHealth(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// LoadPartner operation middleware
+func (siw *ServerInterfaceWrapper) LoadPartner(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params LoadPartnerParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.LoadPartner(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PreviewPartnerMessage operation middleware
+func (siw *ServerInterfaceWrapper) PreviewPartnerMessage(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PreviewPartnerMessage(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListPartnerMessages operation middleware
+func (siw *ServerInterfaceWrapper) ListPartnerMessages(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPartnerMessagesParams
+
+	// ------------- Optional query parameter "reference" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "reference", r.URL.Query(), &params.Reference, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "reference"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "reference", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "result" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "result", r.URL.Query(), &params.Result, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "result"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "result", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListPartnerMessages(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPartnerMoney operation middleware
+func (siw *ServerInterfaceWrapper) GetPartnerMoney(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPartnerMoney(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// OpenPartnerService operation middleware
+func (siw *ServerInterfaceWrapper) OpenPartnerService(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params OpenPartnerServiceParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.OpenPartnerService(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // SavePartnerSettings operation middleware
 func (siw *ServerInterfaceWrapper) SavePartnerSettings(w http.ResponseWriter, r *http.Request) {
 
@@ -54850,6 +56198,216 @@ func (siw *ServerInterfaceWrapper) SavePartnerSettings(w http.ResponseWriter, r 
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SavePartnerSettings(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartPartner operation middleware
+func (siw *ServerInterfaceWrapper) StartPartner(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StartPartnerParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartPartner(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StopPartner operation middleware
+func (siw *ServerInterfaceWrapper) StopPartner(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StopPartnerParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StopPartner(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TestPartner operation middleware
+func (siw *ServerInterfaceWrapper) TestPartner(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TestPartner(w, r, id)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -63588,6 +65146,20 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/banks/{id}", wrapper.SaveBank)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partner-choices", wrapper.GetPartnerChoices)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/partner-choices", wrapper.SavePartnerChoices)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partners/{id}/message", wrapper.PreviewPartnerMessage)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partners/{id}/tests", wrapper.TestPartner)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partners/{id}/start", wrapper.StartPartner)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partners/{id}/stop", wrapper.StopPartner)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partners/{id}/services", wrapper.OpenPartnerService)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partners/{id}/health", wrapper.GetPartnerHealth)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partners/{id}/messages", wrapper.ListPartnerMessages)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partners/{id}/money", wrapper.GetPartnerMoney)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partners/{id}/loads", wrapper.LoadPartner)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partner-payments/quotes", wrapper.QuotePartnerPayment)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partner-payments", wrapper.ListPartnerPayments)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partner-payments", wrapper.MakePartnerPayment)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partner-payments/{id}", wrapper.GetPartnerPayment)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partner-payments/{id}/answer", wrapper.DecidePartnerPayment)
 
 	return m
 }
@@ -83085,6 +84657,232 @@ func (response SavePartnerChoicesdefaultApplicationProblemPlusJSONResponse) Visi
 	return err
 }
 
+type ListPartnerPaymentsRequestObject struct {
+	Params ListPartnerPaymentsParams
+}
+
+type ListPartnerPaymentsResponseObject interface {
+	VisitListPartnerPaymentsResponse(w http.ResponseWriter) error
+}
+
+type ListPartnerPayments200JSONResponse PartnerPaymentList
+
+func (response ListPartnerPayments200JSONResponse) VisitListPartnerPaymentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPartnerPaymentsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListPartnerPaymentsdefaultApplicationProblemPlusJSONResponse) VisitListPartnerPaymentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakePartnerPaymentRequestObject struct {
+	Params MakePartnerPaymentParams
+	Body   *MakePartnerPaymentJSONRequestBody
+}
+
+type MakePartnerPaymentResponseObject interface {
+	VisitMakePartnerPaymentResponse(w http.ResponseWriter) error
+}
+
+type MakePartnerPayment200JSONResponse PartnerPaymentMade
+
+func (response MakePartnerPayment200JSONResponse) VisitMakePartnerPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakePartnerPayment202JSONResponse struct{ WaitsJSONResponse }
+
+func (response MakePartnerPayment202JSONResponse) VisitMakePartnerPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakePartnerPaymentdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response MakePartnerPaymentdefaultApplicationProblemPlusJSONResponse) VisitMakePartnerPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type QuotePartnerPaymentRequestObject struct {
+	Body *QuotePartnerPaymentJSONRequestBody
+}
+
+type QuotePartnerPaymentResponseObject interface {
+	VisitQuotePartnerPaymentResponse(w http.ResponseWriter) error
+}
+
+type QuotePartnerPayment200JSONResponse PartnerQuote
+
+func (response QuotePartnerPayment200JSONResponse) VisitQuotePartnerPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type QuotePartnerPaymentdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response QuotePartnerPaymentdefaultApplicationProblemPlusJSONResponse) VisitQuotePartnerPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPartnerPaymentRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetPartnerPaymentResponseObject interface {
+	VisitGetPartnerPaymentResponse(w http.ResponseWriter) error
+}
+
+type GetPartnerPayment200JSONResponse PartnerPayment
+
+func (response GetPartnerPayment200JSONResponse) VisitGetPartnerPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPartnerPaymentdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetPartnerPaymentdefaultApplicationProblemPlusJSONResponse) VisitGetPartnerPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecidePartnerPaymentRequestObject struct {
+	Id     Id `json:"id"`
+	Params DecidePartnerPaymentParams
+	Body   *DecidePartnerPaymentJSONRequestBody
+}
+
+type DecidePartnerPaymentResponseObject interface {
+	VisitDecidePartnerPaymentResponse(w http.ResponseWriter) error
+}
+
+type DecidePartnerPayment200JSONResponse struct{ SavedJSONResponse }
+
+func (response DecidePartnerPayment200JSONResponse) VisitDecidePartnerPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecidePartnerPayment202JSONResponse struct{ WaitsJSONResponse }
+
+func (response DecidePartnerPayment202JSONResponse) VisitDecidePartnerPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecidePartnerPaymentdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response DecidePartnerPaymentdefaultApplicationProblemPlusJSONResponse) VisitDecidePartnerPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListPartnersRequestObject struct {
 }
 
@@ -83218,6 +85016,274 @@ func (response SavePartnerdefaultApplicationProblemPlusJSONResponse) VisitSavePa
 	return err
 }
 
+type GetPartnerHealthRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetPartnerHealthResponseObject interface {
+	VisitGetPartnerHealthResponse(w http.ResponseWriter) error
+}
+
+type GetPartnerHealth200JSONResponse PartnerHealth
+
+func (response GetPartnerHealth200JSONResponse) VisitGetPartnerHealthResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPartnerHealthdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetPartnerHealthdefaultApplicationProblemPlusJSONResponse) VisitGetPartnerHealthResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LoadPartnerRequestObject struct {
+	Id     Id `json:"id"`
+	Params LoadPartnerParams
+	Body   *LoadPartnerJSONRequestBody
+}
+
+type LoadPartnerResponseObject interface {
+	VisitLoadPartnerResponse(w http.ResponseWriter) error
+}
+
+type LoadPartner200JSONResponse PartnerMoneyNow
+
+func (response LoadPartner200JSONResponse) VisitLoadPartnerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LoadPartner202JSONResponse struct{ WaitsJSONResponse }
+
+func (response LoadPartner202JSONResponse) VisitLoadPartnerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LoadPartnerdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response LoadPartnerdefaultApplicationProblemPlusJSONResponse) VisitLoadPartnerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PreviewPartnerMessageRequestObject struct {
+	Id   Id `json:"id"`
+	Body *PreviewPartnerMessageJSONRequestBody
+}
+
+type PreviewPartnerMessageResponseObject interface {
+	VisitPreviewPartnerMessageResponse(w http.ResponseWriter) error
+}
+
+type PreviewPartnerMessage200JSONResponse PartnerPreview
+
+func (response PreviewPartnerMessage200JSONResponse) VisitPreviewPartnerMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PreviewPartnerMessagedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response PreviewPartnerMessagedefaultApplicationProblemPlusJSONResponse) VisitPreviewPartnerMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPartnerMessagesRequestObject struct {
+	Id     Id `json:"id"`
+	Params ListPartnerMessagesParams
+}
+
+type ListPartnerMessagesResponseObject interface {
+	VisitListPartnerMessagesResponse(w http.ResponseWriter) error
+}
+
+type ListPartnerMessages200JSONResponse PartnerMessageList
+
+func (response ListPartnerMessages200JSONResponse) VisitListPartnerMessagesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPartnerMessagesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListPartnerMessagesdefaultApplicationProblemPlusJSONResponse) VisitListPartnerMessagesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPartnerMoneyRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetPartnerMoneyResponseObject interface {
+	VisitGetPartnerMoneyResponse(w http.ResponseWriter) error
+}
+
+type GetPartnerMoney200JSONResponse PartnerMoneyNow
+
+func (response GetPartnerMoney200JSONResponse) VisitGetPartnerMoneyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPartnerMoneydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetPartnerMoneydefaultApplicationProblemPlusJSONResponse) VisitGetPartnerMoneyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenPartnerServiceRequestObject struct {
+	Id     Id `json:"id"`
+	Params OpenPartnerServiceParams
+	Body   *OpenPartnerServiceJSONRequestBody
+}
+
+type OpenPartnerServiceResponseObject interface {
+	VisitOpenPartnerServiceResponse(w http.ResponseWriter) error
+}
+
+type OpenPartnerService200JSONResponse struct{ SavedJSONResponse }
+
+func (response OpenPartnerService200JSONResponse) VisitOpenPartnerServiceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenPartnerService202JSONResponse struct{ WaitsJSONResponse }
+
+func (response OpenPartnerService202JSONResponse) VisitOpenPartnerServiceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenPartnerServicedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response OpenPartnerServicedefaultApplicationProblemPlusJSONResponse) VisitOpenPartnerServiceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type SavePartnerSettingsRequestObject struct {
 	Id     Id `json:"id"`
 	Params SavePartnerSettingsParams
@@ -83262,6 +85328,142 @@ type SavePartnerSettingsdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SavePartnerSettingsdefaultApplicationProblemPlusJSONResponse) VisitSavePartnerSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartPartnerRequestObject struct {
+	Id     Id `json:"id"`
+	Params StartPartnerParams
+	Body   *StartPartnerJSONRequestBody
+}
+
+type StartPartnerResponseObject interface {
+	VisitStartPartnerResponse(w http.ResponseWriter) error
+}
+
+type StartPartner200JSONResponse struct{ SavedJSONResponse }
+
+func (response StartPartner200JSONResponse) VisitStartPartnerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartPartner202JSONResponse struct{ WaitsJSONResponse }
+
+func (response StartPartner202JSONResponse) VisitStartPartnerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartPartnerdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response StartPartnerdefaultApplicationProblemPlusJSONResponse) VisitStartPartnerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopPartnerRequestObject struct {
+	Id     Id `json:"id"`
+	Params StopPartnerParams
+	Body   *StopPartnerJSONRequestBody
+}
+
+type StopPartnerResponseObject interface {
+	VisitStopPartnerResponse(w http.ResponseWriter) error
+}
+
+type StopPartner200JSONResponse struct{ SavedJSONResponse }
+
+func (response StopPartner200JSONResponse) VisitStopPartnerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopPartnerdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response StopPartnerdefaultApplicationProblemPlusJSONResponse) VisitStopPartnerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TestPartnerRequestObject struct {
+	Id   Id `json:"id"`
+	Body *TestPartnerJSONRequestBody
+}
+
+type TestPartnerResponseObject interface {
+	VisitTestPartnerResponse(w http.ResponseWriter) error
+}
+
+type TestPartner200JSONResponse PartnerTest
+
+func (response TestPartner200JSONResponse) VisitTestPartnerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TestPartnerdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TestPartnerdefaultApplicationProblemPlusJSONResponse) VisitTestPartnerResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -90659,6 +92861,21 @@ type StrictServerInterface interface {
 	// SavePartnerChoices Change which partner is used for what
 	// (PUT /partner-choices)
 	SavePartnerChoices(ctx context.Context, request SavePartnerChoicesRequestObject) (SavePartnerChoicesResponseObject, error)
+	// ListPartnerPayments Payments through partners, the newest first
+	// (GET /partner-payments)
+	ListPartnerPayments(ctx context.Context, request ListPartnerPaymentsRequestObject) (ListPartnerPaymentsResponseObject, error)
+	// MakePartnerPayment Send money from an account of a client to another bank or wallet
+	// (POST /partner-payments)
+	MakePartnerPayment(ctx context.Context, request MakePartnerPaymentRequestObject) (MakePartnerPaymentResponseObject, error)
+	// QuotePartnerPayment Ask the partner for the name and see the fee, before the client says yes
+	// (POST /partner-payments/quotes)
+	QuotePartnerPayment(ctx context.Context, request QuotePartnerPaymentRequestObject) (QuotePartnerPaymentResponseObject, error)
+	// GetPartnerPayment One payment through a partner with its steps
+	// (GET /partner-payments/{id})
+	GetPartnerPayment(ctx context.Context, request GetPartnerPaymentRequestObject) (GetPartnerPaymentResponseObject, error)
+	// DecidePartnerPayment Write down what the partner said about a payment without an answer
+	// (POST /partner-payments/{id}/answer)
+	DecidePartnerPayment(ctx context.Context, request DecidePartnerPaymentRequestObject) (DecidePartnerPaymentResponseObject, error)
 	// ListPartners Partners for payments
 	// (GET /partners)
 	ListPartners(ctx context.Context, request ListPartnersRequestObject) (ListPartnersResponseObject, error)
@@ -90668,9 +92885,36 @@ type StrictServerInterface interface {
 	// SavePartner Write a partner down or change who it is
 	// (PUT /partners/{id})
 	SavePartner(ctx context.Context, request SavePartnerRequestObject) (SavePartnerResponseObject, error)
+	// GetPartnerHealth How a partner is doing today
+	// (GET /partners/{id}/health)
+	GetPartnerHealth(ctx context.Context, request GetPartnerHealthRequestObject) (GetPartnerHealthResponseObject, error)
+	// LoadPartner Load money to a partner from our bank account
+	// (POST /partners/{id}/loads)
+	LoadPartner(ctx context.Context, request LoadPartnerRequestObject) (LoadPartnerResponseObject, error)
+	// PreviewPartnerMessage The message that these settings make, with hidden names and numbers
+	// (POST /partners/{id}/message)
+	PreviewPartnerMessage(ctx context.Context, request PreviewPartnerMessageRequestObject) (PreviewPartnerMessageResponseObject, error)
+	// ListPartnerMessages Messages to a partner, the newest first
+	// (GET /partners/{id}/messages)
+	ListPartnerMessages(ctx context.Context, request ListPartnerMessagesRequestObject) (ListPartnerMessagesResponseObject, error)
+	// GetPartnerMoney Money that lies with a partner or is on its way
+	// (GET /partners/{id}/money)
+	GetPartnerMoney(ctx context.Context, request GetPartnerMoneyRequestObject) (GetPartnerMoneyResponseObject, error)
+	// OpenPartnerService Open one service again after it stopped by itself
+	// (POST /partners/{id}/services)
+	OpenPartnerService(ctx context.Context, request OpenPartnerServiceRequestObject) (OpenPartnerServiceResponseObject, error)
 	// SavePartnerSettings Give a partner new settings from a time on
 	// (POST /partners/{id}/settings)
 	SavePartnerSettings(ctx context.Context, request SavePartnerSettingsRequestObject) (SavePartnerSettingsResponseObject, error)
+	// StartPartner Let real payments go through a partner from a time on
+	// (POST /partners/{id}/start)
+	StartPartner(ctx context.Context, request StartPartnerRequestObject) (StartPartnerResponseObject, error)
+	// StopPartner Stop a partner at once
+	// (POST /partners/{id}/stop)
+	StopPartner(ctx context.Context, request StopPartnerRequestObject) (StopPartnerResponseObject, error)
+	// TestPartner Run one test at the test address of the partner
+	// (POST /partners/{id}/tests)
+	TestPartner(ctx context.Context, request TestPartnerRequestObject) (TestPartnerResponseObject, error)
 	// ForgotPassword Ask for a code for a new password
 	// (POST /password/forgotten)
 	ForgotPassword(ctx context.Context, request ForgotPasswordRequestObject) (ForgotPasswordResponseObject, error)
@@ -103683,6 +105927,156 @@ func (sh *strictHandler) SavePartnerChoices(w http.ResponseWriter, r *http.Reque
 	}
 }
 
+// ListPartnerPayments operation middleware
+func (sh *strictHandler) ListPartnerPayments(w http.ResponseWriter, r *http.Request, params ListPartnerPaymentsParams) {
+	var request ListPartnerPaymentsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListPartnerPayments(ctx, request.(ListPartnerPaymentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPartnerPayments")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListPartnerPaymentsResponseObject); ok {
+		if err := validResponse.VisitListPartnerPaymentsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MakePartnerPayment operation middleware
+func (sh *strictHandler) MakePartnerPayment(w http.ResponseWriter, r *http.Request, params MakePartnerPaymentParams) {
+	var request MakePartnerPaymentRequestObject
+
+	request.Params = params
+
+	var body MakePartnerPaymentJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.MakePartnerPayment(ctx, request.(MakePartnerPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MakePartnerPayment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MakePartnerPaymentResponseObject); ok {
+		if err := validResponse.VisitMakePartnerPaymentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// QuotePartnerPayment operation middleware
+func (sh *strictHandler) QuotePartnerPayment(w http.ResponseWriter, r *http.Request) {
+	var request QuotePartnerPaymentRequestObject
+
+	var body QuotePartnerPaymentJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.QuotePartnerPayment(ctx, request.(QuotePartnerPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "QuotePartnerPayment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(QuotePartnerPaymentResponseObject); ok {
+		if err := validResponse.VisitQuotePartnerPaymentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetPartnerPayment operation middleware
+func (sh *strictHandler) GetPartnerPayment(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetPartnerPaymentRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetPartnerPayment(ctx, request.(GetPartnerPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPartnerPayment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetPartnerPaymentResponseObject); ok {
+		if err := validResponse.VisitGetPartnerPaymentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DecidePartnerPayment operation middleware
+func (sh *strictHandler) DecidePartnerPayment(w http.ResponseWriter, r *http.Request, id Id, params DecidePartnerPaymentParams) {
+	var request DecidePartnerPaymentRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body DecidePartnerPaymentJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DecidePartnerPayment(ctx, request.(DecidePartnerPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DecidePartnerPayment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DecidePartnerPaymentResponseObject); ok {
+		if err := validResponse.VisitDecidePartnerPaymentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListPartners operation middleware
 func (sh *strictHandler) ListPartners(w http.ResponseWriter, r *http.Request) {
 	var request ListPartnersRequestObject
@@ -103768,6 +106162,186 @@ func (sh *strictHandler) SavePartner(w http.ResponseWriter, r *http.Request, id 
 	}
 }
 
+// GetPartnerHealth operation middleware
+func (sh *strictHandler) GetPartnerHealth(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetPartnerHealthRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetPartnerHealth(ctx, request.(GetPartnerHealthRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPartnerHealth")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetPartnerHealthResponseObject); ok {
+		if err := validResponse.VisitGetPartnerHealthResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// LoadPartner operation middleware
+func (sh *strictHandler) LoadPartner(w http.ResponseWriter, r *http.Request, id Id, params LoadPartnerParams) {
+	var request LoadPartnerRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body LoadPartnerJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.LoadPartner(ctx, request.(LoadPartnerRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "LoadPartner")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(LoadPartnerResponseObject); ok {
+		if err := validResponse.VisitLoadPartnerResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PreviewPartnerMessage operation middleware
+func (sh *strictHandler) PreviewPartnerMessage(w http.ResponseWriter, r *http.Request, id Id) {
+	var request PreviewPartnerMessageRequestObject
+
+	request.Id = id
+
+	var body PreviewPartnerMessageJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PreviewPartnerMessage(ctx, request.(PreviewPartnerMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PreviewPartnerMessage")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PreviewPartnerMessageResponseObject); ok {
+		if err := validResponse.VisitPreviewPartnerMessageResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListPartnerMessages operation middleware
+func (sh *strictHandler) ListPartnerMessages(w http.ResponseWriter, r *http.Request, id Id, params ListPartnerMessagesParams) {
+	var request ListPartnerMessagesRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListPartnerMessages(ctx, request.(ListPartnerMessagesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPartnerMessages")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListPartnerMessagesResponseObject); ok {
+		if err := validResponse.VisitListPartnerMessagesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetPartnerMoney operation middleware
+func (sh *strictHandler) GetPartnerMoney(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetPartnerMoneyRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetPartnerMoney(ctx, request.(GetPartnerMoneyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPartnerMoney")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetPartnerMoneyResponseObject); ok {
+		if err := validResponse.VisitGetPartnerMoneyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// OpenPartnerService operation middleware
+func (sh *strictHandler) OpenPartnerService(w http.ResponseWriter, r *http.Request, id Id, params OpenPartnerServiceParams) {
+	var request OpenPartnerServiceRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body OpenPartnerServiceJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.OpenPartnerService(ctx, request.(OpenPartnerServiceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "OpenPartnerService")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(OpenPartnerServiceResponseObject); ok {
+		if err := validResponse.VisitOpenPartnerServiceResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // SavePartnerSettings operation middleware
 func (sh *strictHandler) SavePartnerSettings(w http.ResponseWriter, r *http.Request, id Id, params SavePartnerSettingsParams) {
 	var request SavePartnerSettingsRequestObject
@@ -103795,6 +106369,107 @@ func (sh *strictHandler) SavePartnerSettings(w http.ResponseWriter, r *http.Requ
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SavePartnerSettingsResponseObject); ok {
 		if err := validResponse.VisitSavePartnerSettingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StartPartner operation middleware
+func (sh *strictHandler) StartPartner(w http.ResponseWriter, r *http.Request, id Id, params StartPartnerParams) {
+	var request StartPartnerRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body StartPartnerJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StartPartner(ctx, request.(StartPartnerRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartPartner")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StartPartnerResponseObject); ok {
+		if err := validResponse.VisitStartPartnerResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StopPartner operation middleware
+func (sh *strictHandler) StopPartner(w http.ResponseWriter, r *http.Request, id Id, params StopPartnerParams) {
+	var request StopPartnerRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body StopPartnerJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StopPartner(ctx, request.(StopPartnerRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StopPartner")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StopPartnerResponseObject); ok {
+		if err := validResponse.VisitStopPartnerResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TestPartner operation middleware
+func (sh *strictHandler) TestPartner(w http.ResponseWriter, r *http.Request, id Id) {
+	var request TestPartnerRequestObject
+
+	request.Id = id
+
+	var body TestPartnerJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TestPartner(ctx, request.(TestPartnerRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TestPartner")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TestPartnerResponseObject); ok {
+		if err := validResponse.VisitTestPartnerResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

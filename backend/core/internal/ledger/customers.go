@@ -106,6 +106,11 @@ func MoveCustomer(ctx context.Context, tx pgx.Tx, c change.Record, id, to uuid.U
 	return inWords(err)
 }
 
+// From says whether an entry comes from this source.
+func From(ctx context.Context, q database.Querier, entry uuid.UUID, source string) (is bool, err error) {
+	return is, q.QueryRow(ctx, `SELECT EXISTS (SELECT FROM ledger.entry WHERE id = $1 AND source = $2)`, entry, source).Scan(&is)
+}
+
 // Undo books the opposite of an entry that another module booked. That module
 // takes back everything else that belongs to it.
 func Undo(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, reason string) (Booked, error) {

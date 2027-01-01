@@ -2,7 +2,7 @@
 # The whole live system, with the files of deploy/live, on two sites made of containers:
 #   - staff reach it only through the entry, and every connection is encrypted
 #   - the reports read the copy of the database
-#   - only the message program reaches companies outside
+#   - only the message and the partner program reach companies outside
 #   - one machine with programs is lost and work goes on
 #   - the monitoring notices a lost copy and a line with an alert, and tells people
 #   - the practice switch of the whole system to the second site, timed (A11.7)
@@ -41,6 +41,9 @@ programs app-a run --rm -T owner install --institution sample --name "Sample Mic
 programs app-a run --rm -T worker make-storage --institution sample > "$work/log" 2>&1 || { cat "$work/log"; fail "storage of the audit trail and of papers"; }
 programs app-a run --rm -T message-owner migrate > "$work/log" 2>&1 || { cat "$work/log"; fail "migrate"; }
 programs app-a run --rm -T message-owner install --institution sample > "$work/log" 2>&1 || { cat "$work/log"; fail "install"; }
+for what in migrate "install --institution sample"; do
+  programs app-a run --rm -T partner-owner $what > "$work/log" 2>&1 || { cat "$work/log"; fail "$what of the partner program"; }
+done
 for m in app-a app-b; do programs $m up -d > /dev/null 2>&1 & done
 wait
 
@@ -55,7 +58,7 @@ within 30 answers app-b /v1/system || fail "the second entry does not answer"
 docker exec "$prefix-staff" nc -z -w 2 "$(address app-a)" 8443 && fail "staff reach the core without the entry"
 docker exec "$prefix-staff" nc -z -w 2 "$(address database-a)" 5432 && fail "staff reach the database"
 healthy() { [ "$(docker inspect -f '{{.State.Health.Status}}' "$prefix-$1-programs-$2-1")" = healthy ]; }
-for p in core worker message report office-portal branch-portal entry; do within 40 healthy app-a $p || fail "$p on app-a is not healthy"; done
+for p in core worker message report partner office-portal branch-portal entry; do within 40 healthy app-a $p || fail "$p on app-a is not healthy"; done
 [ "$(sql 1 -c "SELECT count(*) FROM pg_stat_ssl s JOIN pg_stat_activity a USING (pid) WHERE client_addr IS NOT NULL AND NOT ssl")" = 0 ] || fail "a connection to the database is not encrypted"
 [ "$(sql 1 -c "SELECT count(*) FROM pg_stat_activity WHERE usename LIKE 'v-approle-core%' AND client_addr IS NOT NULL")" -gt 0 ] || fail "the core does not use logins of the Vault"
 
@@ -64,11 +67,12 @@ readers() { sql "$1" -c "SELECT count(*) FROM pg_stat_activity WHERE datname = '
 from_copy() { [ "$(readers 2)" -gt 0 ]; }
 within 30 from_copy || fail "the report program does not use the copy"
 
-step "only the message program reaches the outside"
+step "only the message and the partner program reach the outside"
 outside() { docker run --rm --user "$1" --network "container:$prefix-app-a" "$tools" nc -z -w 2 10.77.9.2 443; }
 docker exec -d "$prefix-admin" nc -lk -p 443
 sleep 1
 outside 65533 || fail "the message program does not reach a company outside"
+outside 65531 || fail "the partner program does not reach a partner"
 outside 65532 2> /dev/null && fail "the core reaches the outside"
 
 step "a machine with programs is lost"
@@ -124,5 +128,5 @@ took=$((SECONDS - start))
 echo "         the second site answers staff after $took seconds; allowed are 14400"
 [ $took -lt 14400 ] || fail "too slow"
 [ "$(sql 3 core_sample -c "SELECT count(*) FROM last_one")" = 1 ] || fail "the last change is missing"
-for p in worker message report; do within 60 healthy app-c $p || fail "$p on the second site is not healthy"; done
+for p in worker message report partner; do within 60 healthy app-c $p || fail "$p on the second site is not healthy"; done
 step "all good"

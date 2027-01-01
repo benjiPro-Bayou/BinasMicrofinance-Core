@@ -11,10 +11,12 @@ import { AccountField, CurrencyField, type Account, type useCurrencies } from '@
 import { Form } from '@binas/staff-web/parts';
 import { checkDigits, connections, named, settlements, signIns, signs, uses, useKinds, type Settings } from '../words';
 import { ServicesPart } from './services-part';
+import { Preview } from './preview';
 import { Steps } from './steps';
+import { Tests, testsOf } from './tests';
 
 const right = 'partners.settings.save';
-const parts = { connection: 'Connection', services: 'Services and messages', money: 'Settlement and ledger', limits: 'Limits and hours', fees: 'Fees', bills: 'Bills', access: 'What the partner may ask' };
+const parts = { connection: 'Connection', services: 'Services and messages', money: 'Settlement and ledger', limits: 'Limits and hours', fees: 'Fees', bills: 'Bills', access: 'What the partner may ask', tests: 'Try these settings' };
 type Part = keyof typeof parts;
 
 const plain = (s: Settings): Settings => {
@@ -51,11 +53,13 @@ export function SettingsForm({ id, of, newest, accounts, currencies, done }: { i
       <h3>{parts[part]}</h3>
       {part === 'connection' && <Connection of={s.connection} change={(next) => change('connection', next)} at={at} />}
       {part === 'services' && <ServicesPart of={s.services} change={(services) => set('settings', { ...s, services })} saving={saving} />}
+      {part === 'services' && s.services.length > 0 && <Preview id={id} settings={plain(s)} />}
       {part === 'money' && <Money of={s.money} change={(next) => change('money', next)} at={at} accounts={accounts} currencies={currencies} />}
       {part === 'limits' && <Limits of={s.limits} change={(next) => change('limits', next)} at={at} />}
       {part === 'fees' && <Steps of={s.fees} change={(next) => change('fees', next)} at={at} />}
       {part === 'bills' && <Bills of={s.bills} set={(bills) => set('settings', { ...s, bills })} at={at} />}
       {part === 'access' && <Access of={s.access} change={(next) => change('access', next)} />}
+      {part === 'tests' && <Tests id={id} settings={plain(s)} tests={testsOf(s)} />}
       <h3>This version</h3>
       <Fields>
         <TextField label="What changes and why" required wide maxLength={300} value={f.note} onChange={(e) => set('note', e.target.value)} problem={saving.at('note')} />

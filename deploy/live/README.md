@@ -87,6 +87,8 @@ that file), then:
     machine.sh /etc/binas run --rm worker make-storage --institution <code>
     machine.sh /etc/binas run --rm message-owner migrate
     machine.sh /etc/binas run --rm message-owner install --institution <code>
+    machine.sh /etc/binas run --rm partner-owner migrate
+    machine.sh /etc/binas run --rm partner-owner install --institution <code>
     machine.sh /etc/binas up -d
     machine.sh /etc/binas run --rm worker add-administrator …     # two people
 
@@ -107,7 +109,8 @@ an alert: stop the copy of the database for three minutes. People must hear it.
 directions, and writes refusals to the log of the machine. Staff reach only port
 443 of the entries. The database is reached only by the programs and the Vault
 of its own site and by the other databases. Only the message program (user
-65533) reaches companies outside. After a change of the plan: run `plan.py`
+65533) and the partner program (user 65531) reach companies outside. Partners
+answer on the ports of `partner_ports` in the plan. After a change of the plan: run `plan.py`
 again, copy the file, `nft -c -f` to try it, `nft -f` to use it.
 
 All containers use the network of their machine, so this firewall sees the real

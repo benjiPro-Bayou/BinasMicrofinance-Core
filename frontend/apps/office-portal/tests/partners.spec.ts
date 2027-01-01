@@ -1,5 +1,6 @@
+import { get } from '../../../tests/accounts';
 import { pick } from '../../../tests/clients';
-import { approve, change, send, sendBack } from '../../../tests/people';
+import { approve, change, put, send, sendBack } from '../../../tests/people';
 import { expect, readable, test } from '../../../tests/quiet';
 
 const home = '/office/administration/integrations';
@@ -116,4 +117,76 @@ test('a bank is added and a partner is chosen for it', async ({ page }) => {
   await change(page);
   await page.reload();
   await expect(page.getByLabel(/^Bank or wallet/).last().locator('option:checked')).toHaveText(bank);
+});
+
+test('a partner is tested, started, stopped and started again, and the money there is loaded', async ({ page }) => {
+  test.slow();
+  const partner = `Played ${word()}`;
+  await page.goto(`${home}/new`);
+  await page.getByLabel(/^Name/).fill(partner);
+  await page.getByLabel(/^Short code/).fill(word());
+  await page.getByLabel(/^Contact for technical/).fill('Help desk');
+  await page.getByLabel(/^Contact for money/).fill('Money desk');
+  await page.getByLabel(/^Contract from/).fill('2026-12-01');
+  await change(page);
+  // Its settings are those of the sample partner.
+  const { items } = await get<{ items: { id: string; name: string }[] }>(page, '/partners');
+  const [mine, sample] = [items.find((p) => p.name === partner)!, items.find((p) => p.name === 'Switch SAMPLE')!];
+  const { settings } = await get<{ settings: object }>(page, `/partners/${sample.id}`);
+  await put(page, `/partners/${mine.id}/settings`, { number: 0, note: 'As the sample', settings }, 'POST');
+
+  await page.goto(`${home}/${mine.id}`);
+  await expect(page.getByText('4 tests have not passed yet.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start real payments' })).toBeDisabled();
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await page.getByLabel(/^Part\b/).first().selectOption('services');
+  await page.getByLabel('Show the message of').selectOption('send');
+  await page.getByRole('button', { name: 'Show the message' }).click();
+  await expect(page.getByText('POST /payments/{reference}')).toBeVisible();
+  await readable(page);
+  await page.getByLabel(/^Part\b/).first().selectOption('tests');
+  await page.getByRole('button', { name: 'Run: Name of a receiver' }).click();
+  await expect(page.getByText('Passed', { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Tests' }).click();
+  for (const kind of ['Name of a receiver', 'A payment that is paid', 'A payment that is refused', 'A payment without an answer']) await page.getByRole('button', { name: `Run: ${kind}` }).click();
+  await expect(page.getByText('Passed', { exact: true })).toHaveCount(4);
+  await readable(page);
+  await page.getByRole('tab', { name: 'Overview' }).click();
+  await expect(page.getByText('All tests have passed.')).toBeVisible();
+  await page.getByRole('button', { name: 'Start real payments' }).click();
+  await readable(page);
+  await change(page);
+  await page.reload();
+  await expect(page.getByText('Working', { exact: true })).toBeVisible();
+  await expect(page.getByText('Payments today')).toBeVisible();
+  await readable(page);
+
+  await page.getByRole('tab', { name: 'Messages' }).click();
+  await page.getByRole('button', { name: /^Open the message/ }).first().click();
+  await expect(page.getByRole('dialog')).toContainText('What we sent');
+  await readable(page);
+  await page.keyboard.press('Escape');
+
+  // Stopping needs nobody else, starting again does.
+  await page.getByRole('tab', { name: 'Overview' }).click();
+  await page.getByRole('button', { name: 'Stop this partner' }).click();
+  await page.getByRole('button', { name: 'Stop it now' }).click();
+  await expect(page.getByText('Fill in this field.')).toBeVisible();
+  await page.getByLabel(/^Reason/).fill('They do not answer');
+  await page.getByRole('button', { name: 'Stop it now' }).click();
+  await expect(page.getByText('Stopped', { exact: true })).toBeVisible();
+  await expect(page.getByText(/They do not answer/)).toBeVisible();
+
+  await page.goto('/office/accounting/prefunded-accounts');
+  await page.getByRole('link', { name: partner }).click();
+  await expect(page.getByText('No more payments')).toBeVisible();
+  await page.getByRole('button', { name: 'Load money' }).click();
+  await page.getByLabel(/^Amount in ETB/).fill('25,000');
+  await page.getByLabel(/^Number of the transfer/).fill(`T-${word()}`);
+  await readable(page);
+  await change(page);
+  await page.reload();
+  await expect(page.getByText('Enough', { exact: true })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Loads' })).toContainText('25,000.00');
+  await readable(page);
 });

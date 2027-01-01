@@ -10,7 +10,7 @@ import (
 
 // The page shows a sentence for every line of the policies.
 func TestEveryRuleHasASentence(t *testing.T) {
-	for _, program := range []string{"core", "message", "report"} {
+	for _, program := range []string{"core", "message", "report", "partner"} {
 		b, err := os.ReadFile("../../../../deploy/vault/policies/" + program + "-app.hcl")
 		if err != nil {
 			t.Fatal(err)

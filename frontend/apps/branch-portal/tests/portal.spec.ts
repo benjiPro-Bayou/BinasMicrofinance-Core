@@ -134,7 +134,7 @@ for (const path of ['teller', 'teller/to-check', 'teller/deposit', 'teller/profi
 
 test('the counter can be used with very large letters', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('binas-text-size', '150'));
-  for (const path of ['teller', 'teller/deposit', 'teller/withdrawal', 'teller/remittance', 'supervisor/vault']) {
+  for (const path of ['teller', 'teller/deposit', 'teller/withdrawal', 'teller/remittance', 'teller/other-bank', 'supervisor/vault']) {
     await page.goto(`/branch/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('.loading-line')).toHaveCount(0);

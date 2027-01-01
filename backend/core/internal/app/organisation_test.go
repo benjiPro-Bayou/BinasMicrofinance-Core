@@ -716,6 +716,8 @@ func TestScreens(t *testing.T) {
 	looksEvery = time.Second
 	go s.app.runMonitoring(t.Context(), s.in())
 	s.provisionSamples()
+	s.partnerSamples()
+	go s.app.runPayments(t.Context(), s.in())
 	go s.app.Watch(t.Context())
 	go s.app.runImports(t.Context(), s.in())
 	go s.app.runSecrets(t.Context(), s.in())

@@ -29,6 +29,13 @@ const (
 	SettingsRecord = "partners.settings"
 	BankRecord     = "partners.bank"
 	ChoiceRecord   = "partners.choice"
+	RunRecord      = "partners.run"
+)
+
+// Actions that are used by name.
+const (
+	StopPartner action.Name = "partners.partner.stop"
+	OpenService action.Name = "partners.service.open"
 )
 
 func Actions() []action.Definition {
@@ -37,6 +44,11 @@ func Actions() []action.Definition {
 		{Name: "partners.partner.view", Kind: action.View, Text: "See partners for payments and their settings"},
 		{Name: "partners.partner.save", Kind: action.Change, Text: "Add a partner for payments or change who it is", Needs: see},
 		{Name: "partners.settings.save", Kind: action.Change, Text: "Change the connection, services, limits and fees of a partner", Needs: append(see, "ledger.account.view")},
+		{Name: "partners.test.run", Kind: action.View, Text: "Run tests with a partner, where no money moves", Needs: see},
+		{Name: "partners.partner.start", Kind: action.Change, Text: "Let real payments go through a partner", Needs: see},
+		{Name: StopPartner, Kind: action.Change, Check: action.Afterwards, Text: "Stop a partner at once"},
+		{Name: OpenService, Kind: action.Change, Text: "Open a service of a partner again after failures", Needs: see},
+		{Name: "partners.message.view", Kind: action.View, Text: "See the messages to partners, with hidden names", Needs: see},
 		{Name: "partners.bank.view", Kind: action.View, Text: "See the banks and wallets that clients can pay to"},
 		{Name: "partners.bank.save", Kind: action.Change, Text: "Add or change a bank or wallet that clients can pay to", Needs: see},
 		{Name: "partners.choice.view", Kind: action.View, Text: "See which partner is used for what", Needs: []action.Name{"partners.partner.view", "partners.bank.view"}},
@@ -65,15 +77,16 @@ func Names(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.U
 const counting = `LEFT JOIN LATERAL (SELECT number, content FROM partners.settings WHERE partner_id = p.id AND starts_at <= now() ORDER BY number DESC LIMIT 1) s ON true`
 
 func partners(ctx context.Context, q database.Querier, where string, args ...any) ([]coreapi.Partner, error) {
-	rows, err := q.Query(ctx, `SELECT p.id, p.version, p.code, p.name, p.type, p.country, p.contact_technical, p.contact_money, p.contract_from, p.contract_until, s.number, s.content
-		FROM partners.partner p `+counting+` WHERE `+where+` ORDER BY lower(p.name)`, args...)
+	rows, err := q.Query(ctx, `SELECT p.id, p.version, p.code, p.name, p.type, p.country, p.contact_technical, p.contact_money, p.contract_from, p.contract_until, s.number, s.content,
+			coalesce(r.version, 0), r.starts_at, r.stopped_at, r.stop_reason, coalesce(r.services_stopped, '{}'),
+			CASE WHEN r.partner_id IS NULL THEN 'set_up' WHEN r.stopped_at IS NOT NULL THEN 'stopped' WHEN r.starts_at > now() THEN 'waits_for_start' ELSE 'on' END
+		FROM partners.partner p LEFT JOIN partners.run r ON r.partner_id = p.id `+counting+` WHERE `+where+` ORDER BY lower(p.name)`, args...)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (p coreapi.Partner, err error) {
 		var content []byte
-		p.State = coreapi.PartnerSetUp
-		if err := r.Scan(&p.Id, &p.Version, &p.Code, &p.Name, &p.Type, &p.Country, &p.ContactTechnical, &p.ContactMoney, &p.ContractFrom, &p.ContractUntil, &p.Settings, &content); err != nil || content == nil {
+		if err := r.Scan(&p.Id, &p.Version, &p.Code, &p.Name, &p.Type, &p.Country, &p.ContactTechnical, &p.ContactMoney, &p.ContractFrom, &p.ContractUntil, &p.Settings, &content, &p.Run, &p.StartsAt, &p.StoppedAt, &p.StopReason, &p.ServicesStopped, &p.State); err != nil || content == nil {
 			return p, err
 		}
 		var s coreapi.PartnerSettings
@@ -134,7 +147,8 @@ func Full(ctx context.Context, q database.Querier, id uuid.UUID, number *int) (o
 		out.Settings, out.SettingsNumber = &saved.Settings, number
 	}
 	out.Missing = missing(*p, out.Settings)
-	return out, nil
+	out.Tests, err = tests(ctx, q, id, out.Settings)
+	return out, err
 }
 
 // Save writes down who a partner is. Its code stands in the references of
@@ -215,6 +229,9 @@ func SaveSettings(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID,
 	}
 	if newest != in.Number {
 		return 0, record.Changed
+	}
+	if err := tested(ctx, tx, id, in.Settings); err != nil {
+		return 0, err
 	}
 	content, err := json.Marshal(in.Settings)
 	if err != nil {

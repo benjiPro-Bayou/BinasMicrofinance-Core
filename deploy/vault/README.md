@@ -10,10 +10,12 @@ to the Vault, in two files (`vault_role`, `vault_secret`).
 | `database/roles/core-<institution>-app`, `-owner` | Makes database logins that end after an hour |
 | `secret/core-<institution>/…` | Access to other systems, such as the storage |
 | `secret/message-<institution>/…` | Access to the SMS companies and the mail server, keys of hooks |
+| `secret/partner-<institution>/<code>-test`, `…-live` | Access to a bank, switch or biller, one for tests and one for real payments |
 | `secret/inside-<institution>/core-message` | The key with which the two programs know each other |
 
-The message program has the same keys and logins as the core, with `message` in
-place of `core`. Neither program can open what belongs to the other. The report
+The message and the partner program have the same keys and logins as the core,
+with `message` or `partner` in
+place of `core`. No program can open what belongs to another. The report
 program has no keys, only a login that reads the views for reports, and
 `secret/inside-<institution>/core-report`.
 
@@ -26,7 +28,7 @@ of an existing copy.
 | Script | Does |
 |---|---|
 | `first-setup.sh <copy>` | Prepares a new Vault (called by `new-copy.sh`) |
-| `institution.sh <copy> <institution> [core\|message\|report]` | Keys, logins and access of one institution, for one program |
+| `institution.sh <copy> <institution> [core\|message\|report\|partner]` | Keys, logins and access of one institution, for one program |
 | `unseal.sh <copy>` | Opens the Vault after a restart |
 | `look.sh <copy> <command>` | One command of the Vault, for example `look.sh dev policy list` |
 | `backup.sh <copy> <file>`, `restore.sh <copy> <file>` | Backup of everything in it |
@@ -67,7 +69,7 @@ people sit together, each with an own computer or security key.
 5. `live.sh live prepare`.
 6. The databases: `../database/institution.sh live/vault <institution>`, see the
    top of that file. Then `institution.sh live <institution> core`, and the same
-   for `message` and `report`. The Vault changes the first password at once.
+   for `message`, `report` and `partner`. The Vault changes the first password at once.
 7. The access of the storages, from `storage/given` of one of them (both have the
    same): `look.sh live kv put -mount=secret core-<institution>/audit-storage access_key=audit-copy secret_key=-`
    and `… core-<institution>/file-storage access_key=files secret_key=-` for photos and papers

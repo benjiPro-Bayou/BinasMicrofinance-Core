@@ -1,5 +1,5 @@
-# A machine with the programs: the entry, the core, the worker, the message
-# and the report program, and the screens. A site has two of them; the entry of
+# A machine with the programs: the entry, the core, the worker, the message,
+# the report and the partner program, and the screens. A site has two of them; the entry of
 # each one knows the programs of both. Everything between two machines is
 # encrypted, and each program has a certificate.
 #   first setup and each release:  machine.sh <folder> run --rm owner migrate
@@ -25,6 +25,7 @@ x-core: &core
     BINAS_CORE_ADDRESS: ${BINAS_CORE_ADDRESS:?}
     BINAS_MESSAGE_ADDRESS: ${BINAS_MESSAGE_ADDRESS:?}
     BINAS_REPORT_ADDRESS: ${BINAS_REPORT_ADDRESS:?}
+    BINAS_PARTNER_ADDRESS: ${BINAS_PARTNER_ADDRESS:?}
   volumes: &core-volumes
     - ${BINAS_SETTINGS:?folder of this machine}/core-app:/run/settings:ro
     - ${BINAS_SETTINGS}/programs:/run/certificate:ro
@@ -91,6 +92,21 @@ services:
       - ${BINAS_SETTINGS}/report-app:/run/settings:ro
       - ${BINAS_SETTINGS}/programs:/run/certificate:ro
       - ${BINAS_ACCESS:-/run/binas}/report-app:/run/access:ro
+
+  partner:
+    <<: *core
+    image: binas-partner:${PARTNER_RELEASE:?which release}
+    # The firewall lets this user reach partners outside, and nobody else.
+    user: "65531:65531"
+    environment:
+      <<: *core-environment
+      BINAS_LISTEN: ":8473"
+      BINAS_INSIDE_LISTEN: ":8474"
+      BINAS_REACHABLE: ${BINAS_REACHABLE:-}
+    volumes:
+      - ${BINAS_SETTINGS}/partner-app:/run/settings:ro
+      - ${BINAS_SETTINGS}/programs:/run/certificate:ro
+      - ${BINAS_ACCESS:-/run/binas}/partner-app:/run/access:ro
 
   office-portal: &portal
     image: binas-office-portal:${OFFICE_PORTAL_RELEASE:?which release}
@@ -174,3 +190,12 @@ services:
       - ${BINAS_SETTINGS}/message-owner:/run/settings:ro
       - ${BINAS_SETTINGS}/programs:/run/certificate:ro
       - ${BINAS_ACCESS:-/run/binas}/message-owner:/run/access:ro
+  partner-owner:
+    <<: *core
+    profiles: [owner]
+    image: binas-partner:${PARTNER_RELEASE:?which release}
+    restart: "no"
+    volumes:
+      - ${BINAS_SETTINGS}/partner-owner:/run/settings:ro
+      - ${BINAS_SETTINGS}/programs:/run/certificate:ro
+      - ${BINAS_ACCESS:-/run/binas}/partner-owner:/run/access:ro

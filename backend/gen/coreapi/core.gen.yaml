@@ -9781,6 +9781,274 @@ paths:
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
 
+  /partners/{id}/message:
+    post:
+      operationId: previewPartnerMessage
+      summary: The message that these settings make, with hidden names and numbers
+      x-action: partners.partner.view
+      x-reads: true
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerPreviewInput" }
+      responses:
+        "200":
+          description: The message that these settings make, with hidden names and numbers
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerPreview" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}/tests:
+    post:
+      operationId: testPartner
+      summary: Run one test at the test address of the partner
+      description: |
+        No money moves. The newest settings are tested, also before they start,
+        or those in the request. A partner that works takes a new connection or
+        new services only when their tests have passed.
+      x-action: partners.test.run
+      x-reads: true
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerTestInput" }
+      responses:
+        "200":
+          description: Run one test at the test address of the partner
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerTest" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}/start:
+    post:
+      operationId: startPartner
+      summary: Let real payments go through a partner from a time on
+      description: |
+        Refused while something is missing or a needed test has not passed.
+      x-action: partners.partner.start
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerStart" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}/stop:
+    post:
+      operationId: stopPartner
+      summary: Stop a partner at once
+      description: |
+        It works at once and a second person looks at it afterwards. Payments on
+        the way are still finished.
+      x-action: partners.partner.stop
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerStop" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}/services:
+    post:
+      operationId: openPartnerService
+      summary: Open one service again after it stopped by itself
+      x-action: partners.service.open
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerServiceOpen" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}/health:
+    get:
+      operationId: getPartnerHealth
+      summary: How a partner is doing today
+      x-action: partners.partner.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: How a partner is doing today
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerHealth" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}/messages:
+    get:
+      operationId: listPartnerMessages
+      summary: Messages to a partner, the newest first
+      x-action: partners.message.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: reference, in: query, schema: { type: string, maxLength: 60 } }
+        - { name: result, in: query, schema: { $ref: '#/components/schemas/PartnerResult' } }
+        - { $ref: "#/components/parameters/Cursor" }
+      responses:
+        "200":
+          description: Messages to a partner, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerMessageList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}/money:
+    get:
+      operationId: getPartnerMoney
+      summary: Money that lies with a partner or is on its way
+      x-action: payments.money.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: Money that lies with a partner or is on its way
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerMoneyNow" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}/loads:
+    post:
+      operationId: loadPartner
+      summary: Load money to a partner from our bank account
+      x-action: payments.load.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerLoadInput" }
+      responses:
+        "200":
+          description: Load money to a partner from our bank account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerMoneyNow" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partner-payments/quotes:
+    post:
+      operationId: quotePartnerPayment
+      summary: Ask the partner for the name and see the fee, before the client says yes
+      x-action: payments.quote.view
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerQuoteInput" }
+      responses:
+        "200":
+          description: Ask the partner for the name and see the fee, before the client says yes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerQuote" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partner-payments:
+    get:
+      operationId: listPartnerPayments
+      summary: Payments through partners, the newest first
+      x-action: payments.payment.view
+      parameters:
+        - { name: partner, in: query, schema: { type: string, format: uuid } }
+        - { name: account, in: query, schema: { type: string, format: uuid } }
+        - { name: state, in: query, schema: { $ref: '#/components/schemas/PartnerPaymentState' } }
+        - { name: reference, in: query, schema: { type: string, maxLength: 60 }, description: Ours or that of the partner }
+        - { name: request, in: query, schema: { type: string, format: uuid }, description: The approval that made it }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Payments through partners, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerPaymentList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: makePartnerPayment
+      summary: Send money from an account of a client to another bank or wallet
+      x-action: payments.payment.make
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerPaymentInput" }
+      responses:
+        "200":
+          description: Send money from an account of a client to another bank or wallet
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerPaymentMade" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partner-payments/{id}:
+    get:
+      operationId: getPartnerPayment
+      summary: One payment through a partner with its steps
+      x-action: payments.payment.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One payment through a partner with its steps
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerPayment" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partner-payments/{id}/answer:
+    post:
+      operationId: decidePartnerPayment
+      summary: Write down what the partner said about a payment without an answer
+      description: |
+        Only for a payment whose outcome is not known. The paper or the message
+        of the partner belongs in the reason.
+      x-action: payments.payment.decide
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerPaymentDecision" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   parameters:
     WhichFile:
@@ -19041,9 +19309,9 @@ components:
       x-enum-varnames: [PartnerBank, PartnerSwitch, PartnerGateway, PartnerMobileMoney, PartnerBiller, PartnerCard, PartnerMoneyTransfer, PartnerGovernment, PartnerOther]
     PartnerState:
       type: string
-      enum: [set_up]
-      x-enum-varnames: [PartnerSetUp]
-      description: "set_up: written down, and no payment goes through it"
+      enum: [set_up, waits_for_start, on, stopped]
+      x-enum-varnames: [PartnerSetUp, PartnerWaits, PartnerOn, PartnerStopped]
+      description: "set_up: written down, and no payment goes through it; waits_for_start: approved, and the time has not come yet"
     PartnerServiceName:
       type: string
       enum: [name_check, send, receive, status, reverse, ask_payment, balance, statement, bill, qr]
@@ -19221,7 +19489,7 @@ components:
         access: { $ref: "#/components/schemas/PartnerAccess" }
     Partner:
       type: object
-      required: [id, version, code, name, type, country, contact_technical, contact_money, state]
+      required: [id, version, code, name, type, country, contact_technical, contact_money, state, run, services_stopped]
       properties:
         id: { type: string, format: uuid }
         version: { $ref: "#/components/schemas/Version" }
@@ -19234,6 +19502,11 @@ components:
         contract_from: { $ref: "#/components/schemas/Day" }
         contract_until: { $ref: "#/components/schemas/Day" }
         state: { $ref: "#/components/schemas/PartnerState" }
+        run: { type: integer, description: The version of its start and stop }
+        starts_at: { type: string, format: date-time }
+        stopped_at: { type: string, format: date-time }
+        stop_reason: { type: string }
+        services_stopped: { type: array, items: { $ref: "#/components/schemas/PartnerServiceName" }, description: Stopped by themselves after failures }
         direction: { $ref: "#/components/schemas/PartnerDirection" }
         currency: { type: string }
         connection: { $ref: "#/components/schemas/PartnerConnectionType" }
@@ -19257,13 +19530,15 @@ components:
         now: { type: boolean }
     PartnerFull:
       type: object
-      required: [partner, versions, missing]
+      required: [partner, versions, missing, tests]
       properties:
         partner: { $ref: "#/components/schemas/Partner" }
         settings: { $ref: "#/components/schemas/PartnerSettings" }
         settings_number: { type: integer }
         versions: { type: array, items: { $ref: "#/components/schemas/PartnerVersion" } }
         missing: { type: array, items: { type: string, enum: [contract, settings, address, services, accounts, codes], x-enum-varnames: [MissContract, MissSettings, MissAddress, MissServices, MissAccounts, MissCodes] }, description: What must still be filled in before tests can begin }
+        tests: { type: array, items: { $ref: "#/components/schemas/PartnerTest" }, description: The tests that must pass before the start }
+        secrets: { type: array, items: { type: string }, description: The names of its two secrets in the secrets vault }
     PartnerInput:
       type: object
       required: [version, code, name, type, country, contact_technical, contact_money]
@@ -19345,3 +19620,240 @@ components:
         version: { $ref: "#/components/schemas/Version" }
         items: { type: array, maxItems: 200, items: { $ref: "#/components/schemas/PartnerChoice" } }
         waits: { $ref: "#/components/schemas/Waits" }
+    PartnerResult:
+      type: string
+      enum: [paid, failed, unknown, not_sent]
+      x-enum-varnames: [ResultPaid, ResultFailed, ResultUnknown, ResultNotSent]
+      description: "not_sent: the partner surely did not get it"
+    PartnerTestKind:
+      type: string
+      enum: [name_check, accepted, refused, no_answer]
+      x-enum-varnames: [TestNameCheck, TestAccepted, TestRefused, TestNoAnswer]
+    PartnerTest:
+      type: object
+      required: [kind, ok]
+      properties:
+        kind: { $ref: "#/components/schemas/PartnerTestKind" }
+        ok: { type: boolean }
+        ran_at: { type: string, format: date-time, description: Nothing when it never ran with these settings }
+        what: { type: string, description: What came back }
+    PartnerPreviewInput:
+      type: object
+      required: [service, settings]
+      properties:
+        service: { $ref: "#/components/schemas/PartnerServiceName" }
+        settings: { $ref: "#/components/schemas/PartnerSettings" }
+    PartnerPreview:
+      type: object
+      required: [head, body]
+      properties:
+        head: { type: string }
+        body: { type: string }
+    PartnerTestInput:
+      type: object
+      required: [kind, number]
+      properties:
+        kind: { $ref: "#/components/schemas/PartnerTestKind" }
+        number: { type: string, minLength: 1, maxLength: 40, description: An account or bill at the partner for which this answer comes }
+        bank: { type: string, maxLength: 20, description: The code of the bank where this account is }
+        amount: { $ref: "#/components/schemas/Amount" }
+        settings: { $ref: "#/components/schemas/PartnerSettings" }
+    PartnerStart:
+      type: object
+      required: [version]
+      properties:
+        version: { type: integer, minimum: 0, description: "The run of the partner, as it was read" }
+        starts_at: { type: string, format: date-time, description: At once when it is missing }
+    PartnerStop:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    PartnerServiceOpen:
+      type: object
+      required: [version, service, reason]
+      properties:
+        version: { type: integer, minimum: 0, description: "The run of the partner, as it was read" }
+        service: { $ref: "#/components/schemas/PartnerServiceName" }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    PartnerHealth:
+      type: object
+      required: [away, payments, paid, failed, unknown, hours]
+      properties:
+        away: { type: boolean, description: The partner program does not answer }
+        payments: { type: integer }
+        paid: { type: integer }
+        failed: { type: integer }
+        unknown: { type: integer }
+        usual_ms: { type: integer, description: Half of the answers came faster }
+        hours: { type: array, items: { type: object, required: [hour, count], properties: { hour: { type: integer }, count: { type: integer } } } }
+    PartnerMessage:
+      type: object
+      required: [id, at, service, test, reference, sent, answered]
+      properties:
+        id: { type: string, format: uuid }
+        at: { type: string, format: date-time }
+        service: { $ref: "#/components/schemas/PartnerServiceName" }
+        test: { type: boolean }
+        reference: { type: string }
+        amount: { type: string }
+        took_ms: { type: integer }
+        result: { $ref: "#/components/schemas/PartnerResult" }
+        code: { type: string }
+        problem: { type: string }
+        sent: { type: string, description: Names and numbers are hidden }
+        answered: { type: string }
+    PartnerMessageList:
+      type: object
+      required: [away, items]
+      properties:
+        away: { type: boolean, description: The partner program does not answer }
+        items: { type: array, items: { $ref: "#/components/schemas/PartnerMessage" } }
+        next: { type: string }
+    PartnerPotKind:
+      type: string
+      enum: [with_partner, with_us, open]
+      x-enum-varnames: [PotWithPartner, PotWithUs, PotOpen]
+      description: "with_partner: our money there; with_us: money of the partner here; open: paid and not settled yet"
+    PartnerLevel:
+      type: string
+      enum: [good, warn, load, stop]
+      x-enum-varnames: [LevelGood, LevelWarn, LevelLoad, LevelStop]
+    PartnerPot:
+      type: object
+      required: [kind, currency, balance, reserved, free, level]
+      properties:
+        kind: { $ref: "#/components/schemas/PartnerPotKind" }
+        currency: { type: string }
+        balance: { type: string }
+        reserved: { type: string, description: For payments on their way }
+        free: { type: string }
+        level: { $ref: "#/components/schemas/PartnerLevel" }
+    PartnerLoad:
+      type: object
+      required: [id, at, amount, reference, by]
+      properties:
+        id: { type: string, format: uuid }
+        at: { type: string, format: date-time }
+        amount: { type: string }
+        reference: { type: string }
+        note: { type: string }
+        by: { type: string }
+    PartnerMoneyNow:
+      type: object
+      required: [pots, loads]
+      properties:
+        pots: { type: array, items: { $ref: "#/components/schemas/PartnerPot" } }
+        loads: { type: array, items: { $ref: "#/components/schemas/PartnerLoad" }, description: The newest 50 }
+        waits: { $ref: "#/components/schemas/Waits" }
+    PartnerLoadInput:
+      type: object
+      required: [amount, reference]
+      properties:
+        amount: { $ref: "#/components/schemas/Amount" }
+        reference: { type: string, minLength: 1, maxLength: 60, description: The number of the transfer at our bank }
+        note: { type: string, maxLength: 300 }
+    PartnerQuoteInput:
+      type: object
+      required: [account_id, bank_id, number, amount]
+      properties:
+        account_id: { type: string, format: uuid }
+        bank_id: { type: string, format: uuid }
+        number: { type: string, minLength: 1, maxLength: 60 }
+        amount: { $ref: "#/components/schemas/Amount" }
+    PartnerCost:
+      type: object
+      required: [currency, amount, fee, tax, total, arrives]
+      properties:
+        currency: { type: string }
+        amount: { type: string }
+        fee: { type: string, description: What our client pays of it }
+        tax: { type: string }
+        total: { type: string, description: What leaves the account }
+        arrives: { type: string, description: What the receiver gets }
+    PartnerQuote:
+      type: object
+      required: [cost, partner, same_day]
+      properties:
+        cost: { $ref: "#/components/schemas/PartnerCost" }
+        partner: { type: string }
+        check_id: { type: string, format: uuid, description: The answer of the name check }
+        name: { type: string, description: The name that the partner gives for this number }
+        problem: { type: string, enum: [not_found, no_answer], x-enum-varnames: [CheckNotFound, CheckNoAnswer], description: Why there is no name }
+        why: { type: string }
+        same_day: { type: boolean, description: False after the last time for the settlement of today }
+    PartnerPaymentInput:
+      type: object
+      required: [account_id, bank_id, number, amount, total, seen]
+      properties:
+        account_id: { type: string, format: uuid }
+        bank_id: { type: string, format: uuid }
+        number: { type: string, minLength: 1, maxLength: 60 }
+        name: { type: string, maxLength: 100, description: Only when the partner has no name check }
+        check_id: { type: string, format: uuid }
+        amount: { $ref: "#/components/schemas/Amount" }
+        total: { $ref: "#/components/schemas/Amount" }
+        note: { type: string, maxLength: 140 }
+        seen: { type: boolean, description: The teller compared the ID of the client }
+        signed_by: { type: array, maxItems: 20, items: { type: string, format: uuid } }
+    PartnerPaymentMade:
+      type: object
+      required: [id, reference]
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string }
+    PartnerPaymentState:
+      type: string
+      enum: [approved, sending, unknown, paid, failed]
+      x-enum-varnames: [PayApproved, PaySending, PayUnknown, PayPaid, PayFailed]
+      description: "approved: booked and not sent yet; unknown: no clear answer, and the money stays on hold"
+    PartnerPaymentStep:
+      type: object
+      required: [at, what]
+      properties:
+        at: { type: string, format: date-time }
+        what: { type: string, enum: [booked, sent, no_answer, not_sent, asked, other_partner, paid, failed, decided], x-enum-varnames: [StepBooked, StepSent, StepNoAnswer, StepNotSent, StepAsked, StepOtherPartner, StepPaid, StepFailed, StepDecided] }
+        partner: { type: string }
+        about: { type: string }
+    PartnerPayment:
+      type: object
+      required: [id, version, reference, state, at, day, partner, service, channel, office, account, bank, number, cost, settings, steps]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        reference: { type: string }
+        state: { $ref: "#/components/schemas/PartnerPaymentState" }
+        at: { type: string, format: date-time }
+        day: { $ref: "#/components/schemas/Day" }
+        partner: { $ref: "#/components/schemas/Named" }
+        service: { $ref: "#/components/schemas/PartnerServiceName" }
+        channel: { $ref: "#/components/schemas/PayChannel" }
+        office: { $ref: "#/components/schemas/Named" }
+        account: { $ref: "#/components/schemas/CounterParty" }
+        bank: { $ref: "#/components/schemas/Named" }
+        number: { type: string, description: Only its last digits }
+        name: { type: string, description: Who gets it }
+        note: { type: string }
+        cost: { $ref: "#/components/schemas/PartnerCost" }
+        settings: { type: integer, description: The version of the settings with which it began }
+        partner_reference: { type: string }
+        why: { type: string, description: Why it failed }
+        ask_at: { type: string, format: date-time, description: When the partner is asked again }
+        steps:
+          type: array
+          items: { $ref: "#/components/schemas/PartnerPaymentStep" }
+        waits: { $ref: "#/components/schemas/Waits" }
+    PartnerPaymentList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/PartnerPayment" } }
+        next: { type: string }
+    PartnerPaymentDecision:
+      type: object
+      required: [version, result, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        result: { type: string, enum: [paid, failed], x-enum-varnames: [DecidePaid, DecideFailed] }
+        partner_reference: { type: string, maxLength: 60 }
+        reason: { type: string, minLength: 1, maxLength: 300 }

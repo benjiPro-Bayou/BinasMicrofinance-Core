@@ -44,6 +44,8 @@ matching: [organisation, ledger]
 # Banks, switches, mobile money and billers with which payments are exchanged,
 # and what is set for each.
 partners: [organisation, ledger]
+# Payments to other banks and wallets through partners. The counter asks for them.
+payments: [organisation, messages, access, ledger, accounts, counter, partners]
 # Guarantees and credit lines, which may become debts. Loans count them in.
 possible: [organisation, clients]
 # What is put aside for loans that may not be paid back.

@@ -104,7 +104,7 @@ func State(ctx context.Context, i *program.Institution) (coreapi.Vault, error) {
 	if there {
 		v.BackupAt = &at
 	}
-	for _, name := range []string{"core", "message", "report"} {
+	for _, name := range []string{"core", "message", "report", "partner"} {
 		a, there, err := i.Vault.Access(short, name+"-"+i.Code+"-app")
 		if err != nil {
 			return v, err
@@ -137,6 +137,16 @@ var said = map[string]string{
 	"database/creds/core-*-app read":                  "Gets a new database password every hour",
 	"database/creds/message-*-app read":               "Gets a new database password every hour",
 	"database/creds/report-*-app read":                "Gets a new database password every hour, only to read reports",
+	"database/creds/partner-*-app read":               "Gets a new database password every hour",
+	"transit/decrypt/partner-*-data update":           "Opens and closes messages to partners",
+	"transit/datakey/plaintext/partner-*-data update": "Opens and closes messages to partners",
+	"secret/data/partner-*/* create":                  "Adds secrets of partners, and cannot read them",
+	"secret/data/partner-*/* read":                    "Reads the secrets of partners",
+	"secret/metadata/partner-*/* read, delete":        "Sees the dates of secrets and takes old ones out",
+	"secret/data/inside-*/core-partner read, update":  "Changes the keys between the programs",
+	"secret/data/inside-*/core-partner read":          "Reads the key between it and the core",
+	"sys/policies/acl/partner-*-app read":             "Reads this list",
+	"auth/approle/role/partner-*-app read":            "Reads this list",
 	"transit/decrypt/core-*-data update":              "Opens and closes personal data",
 	"transit/datakey/plaintext/core-*-data update":    "Opens and closes personal data",
 	"transit/decrypt/message-*-data update":           "Opens and closes messages",
@@ -155,6 +165,8 @@ var said = map[string]string{
 	"secret/data/inside-*/core-report read":           "Reads the key between it and the core",
 	"transit/keys/core-*-data read":                   "Makes new versions of the encryption keys, and never sees them",
 	"transit/keys/message-*-data read":                "Makes new versions of the encryption keys, and never sees them",
+	"transit/keys/partner-*-data read":                "Makes new versions of the encryption keys, and never sees them",
+	"transit/keys/partner-*-data/rotate update":       "Makes new versions of the encryption keys, and never sees them",
 	"transit/keys/core-*-data/rotate update":          "Makes new versions of the encryption keys, and never sees them",
 	"transit/keys/core-*-audit/rotate update":         "Makes new versions of the encryption keys, and never sees them",
 	"transit/keys/message-*-data/rotate update":       "Makes new versions of the encryption keys, and never sees them",

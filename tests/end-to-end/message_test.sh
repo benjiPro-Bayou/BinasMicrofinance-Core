@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Proves on real containers that the message and the report program and the
-# core find each other, that a person can sign in with a code, and that the core works on when
-# the message program is gone. Needs
+# Proves on real containers that the message, the report and the partner program
+# and the core find each other, that a person can sign in with a code, and that the core works on when
+# the others are gone. Needs
 # Docker and the images :one and :two (make images).
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -13,7 +13,7 @@ finish() {
   rm -rf "$work"
 }
 trap finish EXIT
-fail() { echo "FAILED: $*" >&2; compose logs --tail 20 message-a message-b report-a report-b core-a >&2 || true; exit 1; }
+fail() { echo "FAILED: $*" >&2; compose logs --tail 20 message-a message-b report-a report-b partner-a partner-b core-a >&2 || true; exit 1; }
 sql() { compose exec -T database psql -v ON_ERROR_STOP=1 -At -U postgres "$1" -c "$2"; }
 answers() { [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H 'Host: localhost' "http://$BINAS_PORT/v1/system")" = 200 ]; }
 within() { # seconds, command
@@ -75,6 +75,10 @@ login=$(sql postgres "SELECT rolname FROM pg_roles WHERE rolname LIKE 'v-approle
 [ -n "$login" ] || fail "the report program has no login of its own"
 [ "$(sql core_sample "SELECT has_table_privilege('$login', 'report.ledger_days', 'SELECT'), has_schema_privilege('$login', 'ledger', 'USAGE'), has_database_privilege('$login', 'message_sample', 'CONNECT')")" = "t|f|f" ] || fail "the report program can read more than its views"
 
+login=$(sql postgres "SELECT rolname FROM pg_roles WHERE rolname LIKE 'v-approle-partner-%' LIMIT 1")
+[ -n "$login" ] || fail "the partner program has no login of its own"
+[ "$(sql postgres "SELECT has_database_privilege('$login', 'partner_sample', 'CONNECT'), has_database_privilege('$login', 'core_sample', 'CONNECT'), has_database_privilege('$login', 'message_sample', 'CONNECT')")" = "t|f|f" ] || fail "the partner program can open another database"
+
 echo "4. a new release of the message program, and one that does not start"
 "$root/deploy/release/release.sh" training two message > "$work/log" 2>&1 || { cat "$work/log"; fail "release"; }
 docker build -q -t binas-message:bad --build-arg READY=503 "$root/tests/end-to-end/bad-release" > /dev/null
@@ -83,13 +87,15 @@ docker build -q -t binas-message:bad --build-arg READY=503 "$root/tests/end-to-e
 
 "$root/deploy/release/release.sh" training two report > "$work/log" 2>&1 || { cat "$work/log"; fail "release of the report program"; }
 
-echo "5. the message and the report program are gone: the core works on"
-compose stop message-a message-b report-a report-b > /dev/null 2>&1
+"$root/deploy/release/release.sh" training two partner > "$work/log" 2>&1 || { cat "$work/log"; fail "release of the partner program"; }
+
+echo "5. the message, the report and the partner program are gone: the core works on"
+compose stop message-a message-b report-a report-b partner-a partner-b > /dev/null 2>&1
 for _ in $(seq 20); do answers || fail "the core stopped with the other programs"; done
 
 echo "6. live refuses the test sender"
 live() { compose run --rm -T -e BINAS_ENVIRONMENT=live -e BINAS_VAULT_ADDRESS=https://vault:8200 \
-  -e BINAS_CORE_ADDRESS=https://core:8081 -e BINAS_MESSAGE_ADDRESS=https://message:8081 -e BINAS_REPORT_ADDRESS=https://report:8081 "$@" 2>&1 || true; }
+  -e BINAS_CORE_ADDRESS=https://core:8081 -e BINAS_MESSAGE_ADDRESS=https://message:8081 -e BINAS_REPORT_ADDRESS=https://report:8081 -e BINAS_PARTNER_ADDRESS=https://partner:8081 "$@" 2>&1 || true; }
 for server in core-a message-a; do
   [[ $(live --no-deps "$server" serve) == *"live does not start with BINAS_TEST_SENDER"* ]] || fail "$server started"
 done

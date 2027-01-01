@@ -8,6 +8,8 @@ import (
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/partners"
+	"binascore.local/backend/core/internal/payments"
 	"binascore.local/backend/core/internal/secrets"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
@@ -32,6 +34,19 @@ func (a *App) secretsOf(ctx context.Context, q database.Querier, i *program.Inst
 	if s := i.Config.FileStorage; s != nil {
 		list = append(list, secrets.Secret{Name: fileStorage, Text: "Access to the storage of photos and papers", Base: s.Secret,
 			Fields: []string{"access_key", "secret_key"}, UsedBy: []string{"core"}, Needed: true})
+	}
+	all, err := partners.Secrets(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	for _, s := range all {
+		for _, test := range []bool{true, false} {
+			text := "Access to " + s.Name + " for real payments"
+			if test {
+				text = "Access to " + s.Name + " for tests"
+			}
+			list = append(list, secrets.Secret{Name: payments.SecretName(s.Code, test), Text: text, Base: payments.SecretBase(i.Code, s.Code, test), Fields: s.Fields, UsedBy: []string{"partner"}, Needed: !test && s.On})
+		}
 	}
 	return append(list, secrets.Doors(i.Code)...), nil
 }

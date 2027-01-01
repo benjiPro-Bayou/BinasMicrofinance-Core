@@ -56,6 +56,8 @@ export const nameOf = (p: Payment) => (p.undoes ? `${kinds[p.kind]}, taken back`
 export const paymentOf = (request: string, signal: AbortSignal): Promise<{ data?: { items: { id: string }[] }; error?: unknown }> => core.GET('/counter/payments', { params: { query: { request } }, signal });
 export const remittanceOf: typeof paymentOf = (request, signal) => core.GET('/remittances', { params: { query: { request } }, signal });
 export const remittancePage = (id: string) => `/teller/remittance/${id}`;
+export const bankPaymentOf: typeof paymentOf = (request, signal) => core.GET('/partner-payments', { params: { query: { request } }, signal });
+export const bankPaymentPage = (id: string) => `/teller/other-bank/${id}`;
 export const receiptPage = (id: string) => `/teller/transactions/${id}`;
 /** Whether cash came into the drawer. A deposit that is taken back goes out. */
 export const cameIn = (p: Payment) => (p.kind === 'deposit' || p.kind === 'loan') !== p.amount.startsWith('-');
