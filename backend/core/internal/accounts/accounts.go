@@ -55,6 +55,10 @@ func Actions() []action.Definition {
 	}
 }
 
+// OutsidePayment is the source of entries for payments to other banks. What
+// went out can be back only when the partner says so.
+const OutsidePayment = "payments.payment"
+
 // Record is the name of an account in the audit trail.
 const Record = "accounts.account"
 

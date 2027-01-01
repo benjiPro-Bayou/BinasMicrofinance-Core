@@ -1,3 +1,4 @@
+import { Chip, type Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 
 export type Partner = Schemas['Partner'];
@@ -61,3 +62,10 @@ export const begin = (currency: string): Settings => ({
   fees: { steps: [], payer: 'sender', if_failed: 'give_back', tax_percent: '0', commission_percent: '0', commission_kept: false },
   access: { may: [], requests_a_minute: 60 },
 });
+
+export const states: Record<Partner['state'], [string, Tone]> = { set_up: ['Being set up', 'off'], waits_for_start: ['Waits for its start', 'wait'], on: ['Working', 'good'], stopped: ['Stopped', 'bad'] };
+
+export function StateChip({ of: p }: { of: Partner }) {
+  const [name, tone] = states[p.state];
+  return p.state === 'on' && p.services_stopped.length ? <Chip tone="bad">Partly stopped</Chip> : <Chip tone={tone}>{name}</Chip>;
+}

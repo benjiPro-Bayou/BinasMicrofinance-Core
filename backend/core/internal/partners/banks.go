@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -173,4 +174,82 @@ func overlap(x, y coreapi.PartnerChoice) bool {
 	xAbove, xUp, _ := between(x)
 	yAbove, yUp, _ := between(y)
 	return (xUp == nil || yAbove.LessThan(*xUp)) && (yUp == nil || xAbove.LessThan(*yUp))
+}
+
+// Route gives the partners for a payment, the first choice first. A bank that
+// only one partner reaches has no other.
+func Route(ctx context.Context, q database.Querier, service coreapi.PartnerServiceName, b coreapi.Bank, amount decimal.Decimal) ([]uuid.UUID, error) {
+	if b.Partner != nil {
+		return []uuid.UUID{b.Partner.Id}, nil
+	}
+	all, err := Choices(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	group := coreapi.ToBanks
+	if b.Kind == coreapi.BankKindKindWallet {
+		group = coreapi.ToWallets
+	}
+	// A line for this one bank comes before one for all of them.
+	for _, to := range []coreapi.PartnerChoiceTo{coreapi.ToOne, group} {
+		for _, x := range all.Items {
+			above, upTo, err := between(x)
+			if err != nil {
+				return nil, err
+			}
+			if string(x.Service) != string(service) || x.To != to || to == coreapi.ToOne && *x.BankId != b.Id || !amount.GreaterThan(above) || upTo != nil && amount.GreaterThan(*upTo) {
+				continue
+			}
+			if x.Second != nil {
+				return []uuid.UUID{x.First, *x.Second}, nil
+			}
+			return []uuid.UUID{x.First}, nil
+		}
+	}
+	return nil, problem("no_partner", "no partner is chosen for payments to "+b.Name)
+}
+
+// Number brings the number of an account or wallet in order, and refuses one
+// that this bank cannot have.
+func Number(b coreapi.Bank, text string) (string, error) {
+	number := strings.ToUpper(strings.NewReplacer(" ", "", "-", "", "/", "", "+", "").Replace(text))
+	bad := httpapi.Wrong("number", "number_form", b.Name+" has no account with such a number")
+	if n := len(number); n < b.NumberLeast || n > b.NumberMost {
+		return "", bad
+	}
+	for _, r := range number {
+		if r >= '0' && r <= '9' || b.NumberSigns == coreapi.SignsBoth && r >= 'A' && r <= 'Z' {
+			continue
+		}
+		return "", bad
+	}
+	switch b.CheckDigit {
+	case coreapi.BankCheckLuhn:
+		sum := 0
+		for n := range len(number) {
+			d := int(number[len(number)-1-n] - '0')
+			if n%2 == 1 {
+				if d *= 2; d > 9 {
+					d -= 9
+				}
+			}
+			sum += d
+		}
+		if sum%10 != 0 {
+			return "", bad
+		}
+	case coreapi.BankCheckMod97: // as in an IBAN without the turn: letters count from 10
+		rest := 0
+		for _, r := range number {
+			if r >= 'A' {
+				rest = (rest*100 + int(r-'A') + 10) % 97
+			} else {
+				rest = (rest*10 + int(r-'0')) % 97
+			}
+		}
+		if rest != 1 {
+			return "", bad
+		}
+	}
+	return number, nil
 }

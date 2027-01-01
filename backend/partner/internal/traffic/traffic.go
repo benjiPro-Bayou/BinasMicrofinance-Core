@@ -45,6 +45,9 @@ func hide(values map[string]string, names ...string) map[string]string {
 
 // shown writes a message as people may see it.
 func shown(kind string, s inside.PartnerService, values map[string]string) inside.PartnerPreviewed {
+	if kind == Played {
+		kind = forms.JSON // any form does
+	}
 	m, err := forms.Build(kind, s, hide(values, hidden...))
 	if err != nil { // such as letters in a field for digits
 		digits := maps.Clone(values)
@@ -62,7 +65,7 @@ func shown(kind string, s inside.PartnerService, values map[string]string) insid
 
 // Preview shows a message without sending it, or what is wrong in the settings.
 func Preview(p inside.PartnerPreview) (inside.PartnerPreviewed, error) {
-	if _, err := forms.Build(p.Type, p.Service, p.Values); err != nil {
+	if _, err := forms.Build(p.Type, p.Service, p.Values); p.Type != Played && err != nil {
 		return inside.PartnerPreviewed{}, inside.Refusal{Status: http.StatusUnprocessableEntity, Code: "message_wrong", Message: err.Error()}
 	}
 	return shown(p.Type, p.Service, p.Values), nil
@@ -94,7 +97,11 @@ func (s *Service) Call(ctx context.Context, c inside.PartnerCall) (inside.Partne
 	}
 	var r inside.PartnerResult
 	for n := range tries {
-		r = s.lines.Send(on, c.Line, c.Service, c.Values)
+		if c.Line.Type == Played {
+			r = played(c)
+		} else {
+			r = s.lines.Send(on, c.Line, c.Service, c.Values)
+		}
 		if r.Result == inside.ResultPaid || r.Result == inside.ResultFailed || r.Code != "" || r.Problem == line.WrongSetting || n == tries-1 || ctx.Err() != nil {
 			break
 		}

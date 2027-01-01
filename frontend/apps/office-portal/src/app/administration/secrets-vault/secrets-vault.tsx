@@ -16,7 +16,7 @@ type Secret = Schemas['Secret'];
 type Key = Schemas['VaultKey'];
 
 export const home = '/administration/secrets-vault';
-const programs: Record<string, string> = { core: 'Core', message: 'Messages', report: 'Reports' };
+const programs: Record<string, string> = { core: 'Core', message: 'Messages', report: 'Reports', partner: 'Partners' };
 export const usedBy = (names: string[]) => names.map((n) => programs[n] ?? n).join(', ');
 export const states: Record<Secret['state'], [string, Tone]> = {
   good: ['Healthy', 'good'], soon: ['Due soon', 'wait'], due: ['Due', 'bad'], missing: ['Missing', 'bad'], not_needed: ['Not needed yet', 'off'], unknown: ['Not known now', 'wait'],

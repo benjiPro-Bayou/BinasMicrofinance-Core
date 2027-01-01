@@ -39,16 +39,6 @@ type App struct {
 	stopping     atomic.Bool
 }
 
-// SecretName says where the secret of a partner lies. Tests and real payments
-// have their own, so a test can never sign in where real money moves.
-func SecretName(institution string, l inside.PartnerLine) string {
-	kind := "live"
-	if l.Test {
-		kind = "test"
-	}
-	return Program.Name + "-" + institution + "/" + l.Code + "-" + kind
-}
-
 func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error) {
 	all, err := Program.Open(ctx, cfg, log, 15*time.Second)
 	if err != nil {
@@ -57,7 +47,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	a := &App{cfg: cfg, log: log, institutions: all, traffic: map[string]*traffic.Service{}, inside: inside.NewDoor(all, inside.CorePartner(), log)}
 	for _, i := range all.List {
 		a.traffic[i.Code] = traffic.New(i, line.New(cfg.Reachable, func(ctx context.Context, l inside.PartnerLine) (line.Secret, error) {
-			return i.Vault.Secret(ctx, SecretName(i.Code, l))
+			return i.Vault.Secret(ctx, l.Secret)
 		}))
 	}
 	inside.Handle(a.inside, "POST /calls", func(ctx context.Context, i *program.Institution, _ *http.Request, c inside.PartnerCall) (inside.PartnerResult, error) {

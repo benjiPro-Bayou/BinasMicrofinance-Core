@@ -78,7 +78,7 @@ func newScene(t *testing.T) *scene {
 	door := httptest.NewServer(a.Inside())
 	t.Cleanup(door.Close)
 	s.core = inside.NewOther(door.URL, inside.CorePartner())
-	s.line = inside.PartnerLine{Code: "ETSW", Test: true, Type: "json", Address: server.URL, SignIn: "key", WaitSeconds: 2}
+	s.line = inside.PartnerLine{Code: "ETSW", Secret: "partner-" + v.Institution + "/ETSW-test", Test: true, Type: "json", Address: server.URL, SignIn: "key", WaitSeconds: 2}
 	return s
 }
 
@@ -245,7 +245,9 @@ func TestHealth(t *testing.T) {
 	t.Parallel()
 	s := newScene(t)
 	partner := uuid.Must(uuid.NewV7())
-	live := func(c *inside.PartnerCall) { c.Line.Test = false } // its secret is not there
+	live := func(c *inside.PartnerCall) { // its secret is not there
+		c.Line.Test, c.Line.Secret = false, strings.Replace(c.Line.Secret, "-test", "-live", 1)
+	}
 	s.ask(s.call(partner, "T", nil))
 	s.ask(s.call(partner, "L", live))
 	since := url.QueryEscape(time.Now().Add(-time.Hour - time.Minute).UTC().Format(time.RFC3339))

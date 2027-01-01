@@ -18,6 +18,7 @@ import (
 	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/matching"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/payments"
 	"binascore.local/backend/core/internal/remittances"
 	"binascore.local/backend/core/internal/shares"
 	"binascore.local/backend/core/internal/watch"
@@ -86,7 +87,11 @@ func checkLedger(ctx context.Context, tx pgx.Tx, _ change.Record) error {
 	if err != nil {
 		return err
 	}
-	if list = append(list, sent...); len(list) == 0 {
+	going, err := payments.Check(ctx, tx)
+	if err != nil {
+		return err
+	}
+	if list = append(append(list, sent...), going...); len(list) == 0 {
 		return nil
 	}
 	var texts []string

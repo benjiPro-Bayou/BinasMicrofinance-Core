@@ -232,10 +232,10 @@ func (mod *Module) leaves(ctx context.Context, tx pgx.Tx, c change.Record, h *he
 	if err := h.signed(ctx, tx, amount, signed); err != nil {
 		return err
 	}
-	sum := amount
+	sum := amount.Add(b.extra)
 	b.move(m)
 	for _, ch := range h.terms.Charges {
-		if ch.When == "withdrawal" && (m.kind == coreapi.MoveWithdrawal || m.kind == coreapi.MoveTransfer && h.terms.TransferFee) {
+		if !b.ownFee && ch.When == "withdrawal" && (m.kind == coreapi.MoveWithdrawal || m.kind == coreapi.MoveTransfer && h.terms.TransferFee) {
 			cost, taxes, _ := ch.Cost(h.terms.Rule.Rounding, amount)
 			sum = sum.Add(b.charge(h, ch, cost, taxes, m.value))
 		}
@@ -640,6 +640,11 @@ var errUndone = problem("already_undone", "this was taken back already")
 func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uuid.UUID, in coreapi.AccountUndoing) (out coreapi.AccountBooked, err error) {
 	if err := record.Texts(map[string]*string{"reason": &in.Reason}); err != nil {
 		return out, err
+	}
+	if outside, err := ledger.From(ctx, tx, entry, OutsidePayment); err != nil {
+		return out, err
+	} else if outside {
+		return out, problem("partner_payment", "this went to another bank; only the answer of the partner brings it back")
 	}
 	return m.undo(ctx, tx, c, entry, in.Reason, coreapi.MoveDeposit, coreapi.MoveWithdrawal, coreapi.MoveTransfer, coreapi.MoveCharge, coreapi.MoveChargeTax)
 }

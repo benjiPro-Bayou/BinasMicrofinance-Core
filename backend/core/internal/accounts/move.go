@@ -36,10 +36,12 @@ type booking struct {
 	receipt, reference, note string
 	number                   int64 // of the entry, when it is booked
 	moves                    []move
-	lines                    []ledger.Line // the sides that are no accounts of clients
-	order                    *uuid.UUID    // the payment order that this pays
-	uses                     []noticeUse   // the notices that this uses
-	out                      *Payment      // what the client takes out
+	lines                    []ledger.Line   // the sides that are no accounts of clients
+	order                    *uuid.UUID      // the payment order that this pays
+	uses                     []noticeUse     // the notices that this uses
+	out                      *Payment        // what the client takes out
+	ownFee                   bool            // another module takes the fee for it
+	extra                    decimal.Decimal // that fee, with its tax
 	after                    []After
 	err                      error
 }

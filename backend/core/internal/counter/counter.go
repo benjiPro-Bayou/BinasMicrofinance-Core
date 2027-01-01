@@ -23,6 +23,7 @@ import (
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
+	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/reach"
 	"binascore.local/backend/platform/record"
@@ -77,6 +78,9 @@ var (
 type Module struct {
 	Accounts *accounts.Module
 	Loans    *loans.Module
+	// Sent is what a client sent to other banks from counters of other
+	// branches on this day.
+	Sent func(ctx context.Context, q database.Querier, client uuid.UUID, currency string, on day.Date) (decimal.Decimal, error)
 }
 
 // at is one counter while it serves one client.
@@ -84,6 +88,29 @@ type at struct {
 	cash.Desk
 	book accounts.Module
 	rule rule
+	sent func(ctx context.Context, q database.Querier, client uuid.UUID, currency string, on day.Date) (decimal.Decimal, error)
+}
+
+// Place is the counter where a payment to another bank was asked for.
+type Place = cash.Desk
+
+// Sends gets the counter and the client ready for money that another module
+// sends out of the institution.
+func (m *Module) Sends(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, text string) (Place, accounts.Brief, error) {
+	d, err := m.desk(ctx, tx, c)
+	if err != nil {
+		return Place{}, accounts.Brief{}, err
+	}
+	ctx = reach.Without(ctx) // every branch serves every client
+	b, err := d.serve(ctx, tx, id)
+	if err != nil {
+		return Place{}, b, err
+	}
+	amount, err := wants(text)
+	if err == nil {
+		_, err = d.goesOut(ctx, tx, c, b, amount)
+	}
+	return d.Desk, b, err
 }
 
 func (m *Module) desk(ctx context.Context, tx pgx.Tx, c change.Record) (d at, err error) {
@@ -94,6 +121,7 @@ func (m *Module) desk(ctx context.Context, tx pgx.Tx, c change.Record) (d at, er
 		return d, err
 	}
 	c.ServedAt(d.Office)
+	d.sent = m.Sent
 	d.book = *m.Accounts
 	d.book.Counter = d.Office
 	d.book.Cash = func(ctx context.Context, tx pgx.Tx, _ change.Record, p *accounts.Payment) (uuid.UUID, error) {
@@ -127,6 +155,10 @@ func (d at) away(b accounts.Brief) bool { return b.Office != d.Office }
 // goesOut checks what a client of another branch can take out here.
 func (d at) goesOut(ctx context.Context, q database.Querier, c change.Record, b accounts.Brief, amount decimal.Decimal) (today, error) {
 	t, err := takenBy(ctx, q, b.Client, b.Currency, c.BusinessDate)
+	if err == nil && d.sent != nil {
+		sent, wrong := d.sent(ctx, q, b.Client, b.Currency, c.BusinessDate)
+		t.elsewhere, err = t.elsewhere.Add(sent), wrong
+	}
 	if err == nil && d.away(b) && (b.Currency != d.rule.currency || t.elsewhere.Add(amount).GreaterThan(d.rule.elsewhere)) {
 		err = errElsewhere
 	}

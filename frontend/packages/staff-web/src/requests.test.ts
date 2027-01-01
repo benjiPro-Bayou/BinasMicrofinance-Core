@@ -56,5 +56,10 @@ test('a request is corrected where it was made', () => {
   assert.equal(placeOf('limits.national.save', 'x', true, undefined, '/v1/national-limits/x'), '/administration/office-limits');
   assert.equal(placeOf('limits.special.save', 'x', true, undefined, '/v1/special-limits/x', 'c'), '/back-office/clients/c');
   assert.equal(placeOf('limits.block.save', 'x', false, undefined, '/v1/client-blocks/x/change'), '/administration/client-blocks/x');
+  assert.equal(placeOf('partners.partner.start', 'x'), '/administration/integrations/x');
+  assert.equal(placeOf('partners.service.open', 'x'), '/administration/integrations/x');
+  assert.equal(placeOf('payments.load.make', 'x'), '/accounting/prefunded-accounts/x');
+  assert.equal(placeOf('payments.payment.make', 'x', true), '/teller/other-bank/send');
+  assert.equal(placeOf('payments.payment.decide', 'x'), '/accounting/partner-payments/x');
   assert.equal(placeOf('limits.rule.save', undefined, false, undefined, '/v1/block-rules'), '/administration/client-blocks');
 });

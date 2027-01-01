@@ -54,7 +54,8 @@ const (
 
 // PartnerLine is how a partner is reached, for tests or for real payments.
 type PartnerLine struct {
-	Code        string `json:"code"` // of the partner; its secret has this name
+	Code        string `json:"code"`   // of the partner
+	Secret      string `json:"secret"` // its place in the Vault
 	Test        bool   `json:"test"`
 	Type        string `json:"type"`
 	Address     string `json:"address"`
