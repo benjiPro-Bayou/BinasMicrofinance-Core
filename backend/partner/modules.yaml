@@ -1,0 +1,4 @@
+# Which module of the partner program may call which. The automatic check
+# (tools/checkcode) refuses anything else.
+# How a message looks. It sends nothing and knows no database.
+forms: []
