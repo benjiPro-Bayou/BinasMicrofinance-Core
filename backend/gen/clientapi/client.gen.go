@@ -1196,9 +1196,12 @@ type LookInput struct {
 
 // Me defines model for Me.
 type Me struct {
-	Client      openapi_types.UUID `json:"client"`
-	Currency    *string            `json:"currency,omitempty"`
-	IdleSeconds int                `json:"idle_seconds"`
+	Client openapi_types.UUID `json:"client"`
+
+	// Currency Of the country of the client
+	Currency      *string `json:"currency,omitempty"`
+	IdleSeconds   int     `json:"idle_seconds"`
+	LowerCurrency *string `json:"lower_currency,omitempty"`
 
 	// LowerMost The most that may leave from a new phone in a day
 	LowerMost  *string             `json:"lower_most,omitempty"`

@@ -502,7 +502,7 @@ func TestNewPhoneOfAClient(t *testing.T) {
 	x.expect("and stays out", old.signsIn(x.marta, martasPIN), "phone_replaced")
 	x.expect("the new one is in", fresh.signsIn(x.marta, martasPIN), "")
 	me, _ := fresh.who()
-	x.expect("the lower limit", words(me.LowerMost, me.Currency, me.LowerUntil), "5000.00 ETB 2026-12-26")
+	x.expect("the lower limit", words(me.LowerMost, me.LowerCurrency, me.Currency, me.LowerUntil), "5000.00 ETB ETB 2026-12-26")
 
 	// Several payments count together, until the last day is over.
 	x.expect("the limit itself", x.pays("5000"), "phone_lower_limit") // 20,000 left before the change of phone

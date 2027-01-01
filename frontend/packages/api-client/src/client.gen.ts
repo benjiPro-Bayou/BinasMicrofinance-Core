@@ -1099,6 +1099,8 @@ export interface components {
             lower_most?: string;
             /** Format: date */
             lower_until?: string;
+            lower_currency?: string;
+            /** @description Of the country of the client */
             currency?: string;
             settings: components["schemas"]["Settings"];
         };

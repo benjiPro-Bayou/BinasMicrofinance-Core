@@ -3,11 +3,16 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { color } from '@binas/ui-mobile';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import * as accounts from '../features/accounts/pages';
+import * as arrange from '../features/accounts/arrange';
 import { Statement } from '../features/accounts/statement';
+import * as budgets from '../features/budgets/pages';
 import * as help from '../features/help/pages';
 import * as home from '../features/home/pages';
 import * as loans from '../features/loans/pages';
 import * as messages from '../features/messages/pages';
+import * as alias from '../features/pay/alias';
+import * as codes from '../features/pay/codes';
+import * as pay from '../features/pay/pages';
 import * as data from '../features/profile/data';
 import * as profile from '../features/profile/pages';
 import * as requests from '../features/requests/pages';
@@ -28,8 +33,10 @@ const pages: Record<keyof Routes, ComponentType> = {
   Language: signin.Language, Login: signin.Login, Register: signin.Register, Code: signin.Code, ChoosePin: signin.ChoosePin, ProvePin: signin.ProvePin, ChoosePassword: signin.ChoosePassword, Proof: signin.Proof, Waiting: signin.Waiting,
   Pin: signin.Pin, PinForgot: signin.PinForgot, PasswordForgot: signin.PasswordForgot, PinLocked: signin.PinLocked, Changed: signin.Changed, NoApp: signin.NoApp, Update: signin.Update, AnotherPhone: signin.AnotherPhone,
   Main, Settings: profile.Settings, PinChange: profile.PinChange, Finger: profile.Finger, PasswordChange: profile.PasswordChange, Phones: profile.Phones, PhoneLost: profile.PhoneLost, About: profile.About,
-  Account: accounts.AccountPage, Line: accounts.LinePage, Activity: accounts.Activity, HomeCards: accounts.HomeCards, Pocket: accounts.Pocket, Statement, Loan: loans.Loan, Plan: loans.Plan,
+  Account: accounts.AccountPage, Line: accounts.LinePage, Activity: accounts.Activity, Cards: arrange.Cards, CardPage: arrange.CardPage, Pocket: accounts.Pocket, Statement, Loan: loans.Loan, Plan: loans.Plan,
   ProductPage: requests.ProductPage, Requests: requests.Requests, RequestPage: requests.RequestPage, Guarantees: requests.Guarantees, Guarantee: requests.GuaranteePage,
+  Send: pay.Send, Bank: pay.Bank, Bills: pay.Bills, Bill: pay.Bill, Repay: pay.Repay, Confirm: pay.Confirm, Receipt: pay.ReceiptPage, Payments: pay.Payments, Receivers: pay.Receivers,
+  Scan: codes.Scan, MyQr: codes.MyQr, Aliases: alias.Aliases, AliasNew: alias.AliasNew, AliasPage: alias.AliasPage, Budget: budgets.Budget, BudgetPage: budgets.BudgetPage,
   Inbox: messages.Inbox, Ways: messages.Ways, Help: help.Help, Complaints: help.Complaints, ComplaintPage: help.ComplaintPage, ComplaintNew: help.ComplaintNew, Branches: help.Branches, MyData: data.MyData, DataWrong: data.DataWrong,
 };
 /** Pages that fade in, all others slide in from the side. */

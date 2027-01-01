@@ -25,8 +25,8 @@ export function Amount({ currency, value, onChange, hint, chips }: { currency: s
         {hint ? <Txt size={13.5} center c={color.sub}>{hint}</Txt> : null}
       </Card>
       {chips ? (
-        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-          {chips.map((c) => { const on = plainAmount(value) === String(c); return <Tap key={c} onPress={() => { tick(); onChange(typedMoney(String(c))); }} label={typedMoney(String(c))} state={{ selected: on }} style={{ flexGrow: 1, minHeight: 44, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: on ? color.night : color.pill, backgroundColor: on ? color.night : color.white, alignItems: 'center', justifyContent: 'center' }}><Txt size={14.5} w="semi" nums c={on ? color.white : color.ink}>{typedMoney(String(c))}</Txt></Tap>; })}
+        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }} accessibilityRole="radiogroup">
+          {chips.map((c) => { const on = plainAmount(value) === String(c); return <Tap key={c} onPress={() => { tick(); onChange(typedMoney(String(c))); }} label={typedMoney(String(c))} role="radio" state={{ checked: on }} style={{ flexGrow: 1, minHeight: 44, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: on ? color.night : color.pill, backgroundColor: on ? color.night : color.white, alignItems: 'center', justifyContent: 'center' }}><Txt size={14.5} w="semi" nums c={on ? color.white : color.ink}>{typedMoney(String(c))}</Txt></Tap>; })}
         </View>
       ) : null}
     </View>
@@ -41,7 +41,7 @@ export function usePayer(start?: string) {
   const [chosen, setChosen] = useState(start);
   const can = own.filter((a) => a.kind === 'savings' && a.state === 'active' && a.card?.pays);
   const from = can.find((a) => a.id === (chosen ?? cards.data?.default_id));
-  return { can, from, pick: setChosen, lost: !!cards.data?.lost, error, again: cards.again };
+  return { items: cards.data?.items ?? [], can, from, pick: setChosen, lost: !!cards.data?.lost, error, again: cards.again };
 }
 export type Payer = ReturnType<typeof usePayer>;
 
@@ -57,7 +57,7 @@ export function PayFrom({ payer, need, onPick }: { payer: Payer; need: string; o
   const low = (a: Own) => less(a.free, need || '0');
   const choose = (a: Own) => w.run(async () => {
     tick();
-    if (always) { await saveCards(payer.can, a.id); await payer.again(); }
+    if (always) { await saveCards(payer.items, a.id); await payer.again(); }
     setAlways(false);
     setOpen(false);
     (onPick ?? payer.pick)(a.id);
@@ -68,7 +68,7 @@ export function PayFrom({ payer, need, onPick }: { payer: Payer; need: string; o
       <Group><Row lead={<CardThumb look={from ? lookOf(from, can) : 'Pearl'} plus={!from} />} title={from ? from.product : t('Choose a card')} sub={from ? `${from.number}, ${free(from)}` : t('Nothing is paid before you choose one')} right={<Change />} onPress={() => setOpen(true)} /></Group>
       {from && low(from) ? <Note kind="bad">{t('Not enough on {name}. Choose another card.', { name: from.product })}</Note> : null}
       <Sheet open={open} onClose={() => setOpen(false)} title={t('Which card pays?')} sub={need && !isZero(need) ? amountText(need) : undefined}>
-        {can.length ? <Group>{can.map((a) => <View key={a.id} style={{ opacity: low(a) ? 0.75 : 1 }}><Row lead={<CardThumb look={lookOf(a, can)} />} title={a.product} sub={`${a.number}, ${low(a) ? t('Not enough') : free(a)}`} right={<Radio on={from?.id === a.id} />} onPress={low(a) ? undefined : () => choose(a)} /></View>)}</Group> : <Note>{t('No card can pay. Look under My cards whether payments are on.')}</Note>}
+        {can.length ? <Group>{can.map((a) => <Row key={a.id} lead={<CardThumb look={lookOf(a, can)} />} title={a.product} sub={`${a.number}, ${low(a) ? t('Not enough') : free(a)}`} right={<Radio on={from?.id === a.id} />} onPress={low(a) ? undefined : () => choose(a)} />)}</Group> : <Note>{t('No card can pay. Look under My cards whether payments are on.')}</Note>}
         {can.some((a) => a.card?.may_pay) ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56 }}><View style={{ flex: 1 }}><Txt w="semi" size={14.5}>{t('Always pay from the card I choose')}</Txt><Txt size={13} c={color.sub}>{t('It pays by itself after your PIN')}</Txt></View><Switch label={t('Always pay from the card I choose')} value={always} onChange={setAlways} /></View> : null}
         {failed(w.error)}
         <Button kind="plain" icon="wallet-cards" label={t('My cards')} onPress={() => { setOpen(false); go.to('Cards'); }} />
@@ -126,7 +126,7 @@ export function CategoryGrid({ value, onPick }: { value?: PayCategory; onPick: (
       {CATEGORIES.map((c) => {
         const on = value === c.id;
         return (
-          <Tap key={c.id} onPress={() => { tick(); onPick(c.id); }} label={c.name()} role="radio" state={{ selected: on, checked: on }} style={{ width: '30%', flexGrow: 1, minHeight: 88, borderRadius: 18, borderWidth: on ? 2 : 1.5, borderColor: on ? color.deep : color.line, backgroundColor: on ? color.tint : color.white, alignItems: 'center', justifyContent: 'center', gap: 6, padding: 6 }}>
+          <Tap key={c.id} onPress={() => { tick(); onPick(c.id); }} label={c.name()} role="radio" state={{ checked: on }} style={{ width: '30%', flexGrow: 1, minHeight: 88, borderRadius: 18, borderWidth: on ? 2 : 1.5, borderColor: on ? color.deep : color.line, backgroundColor: on ? color.tint : color.white, alignItems: 'center', justifyContent: 'center', gap: 6, padding: 6 }}>
             <Icon name={c.icon} size={32} /><Txt size={13} w="semi" center>{c.name()}</Txt>
           </Tap>
         );

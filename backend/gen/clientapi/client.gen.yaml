@@ -712,7 +712,8 @@ components:
         idle_seconds: { type: integer }
         lower_most: { type: string, description: The most that may leave from a new phone in a day }
         lower_until: { type: string, format: date }
-        currency: { type: string }
+        lower_currency: { type: string }
+        currency: { type: string, description: Of the country of the client }
         settings: { $ref: "#/components/schemas/Settings" }
     Settings:
       type: object

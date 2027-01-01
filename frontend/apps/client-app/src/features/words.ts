@@ -1,6 +1,6 @@
 import { t } from '@binas/languages';
 import type { IconName, LookName, Tone } from '@binas/ui-mobile';
-import type { Account, Line, Product, Request } from '../data/server';
+import type { Account, Card, Line, Product, Request } from '../data/server';
 import { addAmounts, dayText } from './say';
 
 export type Kind = Account['kind'];
@@ -28,8 +28,14 @@ export function lineIcon({ kind }: Line): IconName {
   return 'receipt';
 }
 
-/** Cards of one kind have one color. Several savings accounts take turns. */
-export function lookOf(a: Account, all: Account[]): LookName {
+export const COLORS: { id: NonNullable<Card['color']>; look: LookName; name: () => string }[] = [
+  { id: 'blue', look: 'Sapphire', name: () => t('Blue') }, { id: 'dark', look: 'Midnight', name: () => t('Dark blue') }, { id: 'light', look: 'Pearl', name: () => t('Light') },
+  { id: 'gold', look: 'Gold', name: () => t('Gold') }, { id: 'green', look: 'Emerald', name: () => t('Green') }, { id: 'red', look: 'Wine', name: () => t('Red') },
+];
+/** The color that the client chose. Otherwise cards of one kind have one color, and several savings accounts take turns. */
+export function lookOf(a: Account & { card?: Card }, all: Account[]): LookName {
+  const chosen = COLORS.find((c) => c.id === a.card?.color);
+  if (chosen) return chosen.look;
   if (a.kind === 'fixed_deposit') return 'Emerald';
   if (a.kind === 'recurring_deposit') return 'Pearl';
   if (a.kind === 'share') return 'Gold';

@@ -259,9 +259,9 @@ export function Confirm() {
       return why(e);
     }
   };
-  if (pin) return <PinPage title={t('Enter your PIN')} sub={t('You pay {amount} to {name}.', { amount: money(total), name: q.name })} onBack={() => setPin(false)} onFull={yes} onFinger={finger ? async () => { const kept = await session.fingerPin(t('Pay {amount}', { amount: money(total) })); if (kept) { const no = await yes(kept); if (no) showBanner(no, '', 'alert-triangle'); } } : undefined} />;
+  if (pin) return <PinPage title={t('Enter your PIN')} sub={t('You pay {amount} to {name}.', { amount: money(total), name: q.kind === 'bill' ? q.to : q.name })} onBack={() => setPin(false)} onFull={yes} onFinger={finger ? async () => { const kept = await session.fingerPin(t('Pay {amount}', { amount: money(total) })); if (kept) { const no = await yes(kept); if (no) showBanner(no, '', 'alert-triangle'); } } : undefined} />;
   const rows: [string, string][] = [
-    [t('To'), q.name], [q.kind === 'bill' ? t('Company or number') : q.kind === 'person' ? t('Found with') : t('Number'), q.to], ...(q.reference ? [[t('Bill'), q.reference] as [string, string]] : []), ...(q.period ? [[t('For'), q.period] as [string, string]] : []), ...(q.due_on ? [[t('Due on'), dayText(q.due_on)] as [string, string]] : []),
+    ...(q.kind === 'bill' ? [[t('Company'), q.to], [t('Name on the bill'), q.name]] as [string, string][] : [[t('To'), q.name], [q.kind === 'person' ? t('Found with') : t('Number'), q.to]] as [string, string][]), ...(q.reference ? [[t('Bill'), q.reference] as [string, string]] : []), ...(q.period ? [[t('For'), q.period] as [string, string]] : []), ...(q.due_on ? [[t('Due on'), dayText(q.due_on)] as [string, string]] : []),
     ...(q.late_charge && !isZero(q.late_charge) ? [[t('For being late, in the amount'), money(q.late_charge)] as [string, string]] : []), [t('Amount'), money(q.amount)], ...(q.arrives ? [[t('Arrives'), money(q.arrives)] as [string, string]] : []), [t('Fee'), money(q.fee)],
   ];
   return (
@@ -304,7 +304,7 @@ export function ReceiptPage() {
     if (await give(f) !== false) showBanner(t('Your receipt is ready'), t('Its number is {number}.', { number: f.number }), 'file-down');
   });
   const rows: [string, string][] = [
-    [t('To'), r.name], [r.kind === 'bill' ? t('Company or number') : t('Number'), r.to], [t('From'), r.account_number], ...(r.bill ? [[t('Bill'), r.bill] as [string, string]] : []), ...(r.period ? [[t('For'), r.period] as [string, string]] : []), [t('Amount'), money(r.amount)], [t('Fee'), money(r.fee)],
+    ...(r.kind === 'bill' ? [[t('Company'), r.to], [t('Name on the bill'), r.name]] as [string, string][] : [[t('To'), r.name], [t('Number'), r.to]] as [string, string][]), [t('From'), r.account_number], ...(r.bill ? [[t('Bill'), r.bill] as [string, string]] : []), ...(r.period ? [[t('For'), r.period] as [string, string]] : []), [t('Amount'), money(r.amount)], [t('Fee'), money(r.fee)],
     ...(isZero(r.returned) ? [] : [[t('Came back'), money(r.returned)] as [string, string]]), ...(r.note ? [[t('Note'), r.note] as [string, string]] : []), [t('Reference'), r.number], ...(r.their_reference ? [[t('Their reference'), r.their_reference] as [string, string]] : []), [t('Time'), momentText(r.at)],
   ];
   return (
@@ -349,7 +349,7 @@ export function Payments() {
 }
 export function PaymentRows({ rows, seen }: { rows: Receipt[]; seen: boolean }) {
   const go = useGo();
-  return <Group>{rows.map((r) => <Row key={r.id} icon={payIcon[r.kind]} title={r.name} sub={dayText(r.date)} value={seen ? amountText(r.total) : DOTS} chip={r.state === 'paid' ? undefined : payState(r)} onPress={() => go.to('Receipt', { id: r.id })} />)}</Group>;
+  return <Group>{rows.map((r) => <Row key={r.id} icon={payIcon[r.kind]} title={r.kind === 'bill' ? r.to : r.name} sub={dayText(r.date)} value={seen ? amountText(r.total) : DOTS} chip={r.state === 'paid' ? undefined : payState(r)} onPress={() => go.to('Receipt', { id: r.id })} />)}</Group>;
 }
 
 /** The list of people who are paid again. */

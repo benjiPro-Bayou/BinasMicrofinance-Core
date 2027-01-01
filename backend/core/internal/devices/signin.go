@@ -267,6 +267,9 @@ func (m *Module) Who(ctx context.Context, i *program.Institution, in inside.Phon
 		return out, noClosed
 	}
 	out = inside.PhoneUser{Client: r.client, Registration: r.Id, Name: all[r.client].Name, Number: r.number, IdleSeconds: int(idleFor / time.Second)}
+	if out.Currency, err = organisation.OfficeCurrency(ctx, i.Pool, all[r.client].Office); err != nil {
+		return out, err
+	}
 	rule, err := Rule(ctx, i.Pool)
 	if err != nil {
 		return out, err
@@ -276,7 +279,7 @@ func (m *Module) Who(ctx context.Context, i *program.Institution, in inside.Phon
 		return out, err
 	}
 	if yes, until := lower(*r, rule, today); yes {
-		out.LowerMost, out.Currency = rule.DayMost, *rule.Currency
+		out.LowerMost, out.LowerCurrency = rule.DayMost, *rule.Currency
 		if until != nil {
 			out.LowerUntil = until.String()
 		}
