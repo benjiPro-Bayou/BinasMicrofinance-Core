@@ -1224,7 +1224,8 @@ Not done: a test by an outside company, the live setup on real servers, the imag
 20 staff who sign in and ask and approve like people do: the setup wizard, 60 clients with savings, deposits
 and loans of an old system, drawers and vaults each day, new clients, groups with collection sheets, loans up to
 the credit committee, money by name, complaints, promises to pay, small withdrawals, provisions, a closed month
-and every night. Guide for whoever tries it: `docs/guides/try-out.md`.
+and every night. Guide for whoever tries it: `docs/guides/try-out.md`. It also opens
+online banking, and the client app and the field app as pages in the browser on ports of their own (8081 and 8082), with three clients who can join.
 
 | Criterion | Proven by | Limits |
 |---|---|---|

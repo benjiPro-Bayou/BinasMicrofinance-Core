@@ -32,7 +32,7 @@ export async function setUp(password, codes, list, say) {
   const abel = await new Person('abel.desta', password).begins(codes.abel);
   const hana = await new Person('hana.tesfaye', password).begins(codes.hana);
   abel.checkedBy(hana);
-  const s = { abel, hana, password, first: (await abel.read('/jobs')).business_date, offices: {}, users: {}, employees: {}, products: {}, clients: [], savings: [], loans: [], groups: [], drawers: {} };
+  const s = { abel, hana, password, first: (await abel.read('/jobs')).business_date, offices: {}, users: {}, employees: {}, products: {}, clients: [], savings: [], loans: [], groups: [], drawers: {}, forTheApp: [] };
   const named = async (path, name) => {
     const found = (await abel.all(path)).find((x) => x.name === name);
     if (!found) throw new Error(`${path} has no ${name}`);
@@ -119,6 +119,10 @@ export async function setUp(password, codes, list, say) {
     await u[boss].does(`/offices/${at}/vault/bank`, { direction: 'from_bank', account_id: accounts['10200'], currency: 'ETB', notes: { 200: cash / 400, 100: cash / 400, 50: cash / 1000, 10: cash / 100, 1: 0.1 * cash }, slip: 'First cash' });
   }
 
+  // Nobody knows the real price yet. This one is invented, as everything here.
+  const bulk = await abel.read('/bulk-rule');
+  await abel.put('/bulk-rule', { ...bulk, sms_price: '0.35' });
+
   // The setup wizard: whatever is there only needs somebody who says that it
   // is right. The script stops when a step is still missing something.
   say('the setup wizard');
@@ -143,7 +147,9 @@ async function oldBooks(s, abel, say) {
     const office = n <= 40 ? 'Bole' : 'Merkato';
     const officer = n <= 20 ? 'SELAM' : n <= 40 ? 'DANIEL' : 'ELIAS';
     const p = person();
-    rows.persons.push([`A-${n}`, office === 'Bole' ? 'BOL' : 'MER', p.first_name, p.middle_name, p.last_name, p.born_on, p.gender, 'ET', phone(), 'Addis Ababa', 'Trade', 'Kebele ID', `KB-${10000 + n}`, '2029-01-01', `E-${officer}`, plus(first, -between(300, 2500)), 'Full check']);
+    const mobile = phone();
+    if (n <= 3) s.forTheApp.push({ first: p.first_name, last: p.last_name, mobile });
+    rows.persons.push([`A-${n}`, office === 'Bole' ? 'BOL' : 'MER', p.first_name, p.middle_name, p.last_name, p.born_on, p.gender, 'ET', mobile, 'Addis Ababa', 'Trade', 'Kebele ID', `KB-${10000 + n}`, '2029-01-01', `E-${officer}`, plus(first, -between(300, 2500)), 'Full check']);
     const balance = between(500, 60000);
     rows.savings.push([`S-${n}`, `A-${n}`, 'Voluntary savings', 'ETB', birr(balance), plus(first, -between(200, 280)), plus(first, -between(2, 60))]);
     adds(office, '21100', balance);

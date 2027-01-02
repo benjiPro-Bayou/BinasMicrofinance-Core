@@ -14,12 +14,13 @@ You need a GitHub account and Chrome, not the GitHub app.
    and press **Create codespace**. GitHub starts a machine for you. 2 cores are enough.
 2. Wait about ten to fifteen minutes. The window at the bottom shows how far it is.
    You may close the page and come back at <https://github.com/codespaces>.
-3. At the end the window shows two addresses and the password. Open them in Chrome,
+3. At the end the window shows the addresses and the password. Open them in Chrome,
    in the browser where you are signed in to GitHub. Nobody else can open them.
 
 The address is the one of the page of the machine with `-8080.app` in it: from
 `https://NAME.github.dev` it becomes `https://NAME-8080.app.github.dev/office` or
-`/branch`.
+`/branch`. Online banking is `/online`. The client app is the same address with `-8081.app`
+and the field app with `-8082.app`, without anything behind it.
 
 - The machine stops half an hour after the last use. Open it again at
   <https://github.com/codespaces>; everything is still there after a minute.
@@ -30,7 +31,8 @@ The address is the one of the page of the machine with `-8080.app` in it: from
   `deploy/environments/try-out.sh again`.
 
 On a computer with Docker and Node: `deploy/environments/try-out.sh`, then
-<http://localhost:8080/office> and `/branch`.
+<http://localhost:8080/office>, `/branch` and `/online`, <http://localhost:8081> for the client app and
+<http://localhost:8082> for the field app.
 
 ## Who is who
 
@@ -110,11 +112,54 @@ trail shows who did it.
 A day does not end while a drawer is open. When the date on the screen stays behind
 the calendar, close the drawers first.
 
+## New in stage 3
+
+Three clients can join the app. The window at the end shows their account number, names
+and phone. Write them exactly like that.
+
+**The client app.** Open the address with 8081.
+
+1. Choose a language, then "Create an access". Write the account number, names and phone of the
+   first client, a username and a password of your own. The code is on the screen.
+2. Choose a PIN of 6 digits. Then send three pictures; any will do here.
+3. `selam.girma`: Back office, Clients, the client, Phones. Look at it and allow it.
+   `samuel.lema` approves. Now the PIN opens the app.
+4. Look at the accounts and a statement, and send a little money to the second client by
+   phone number or account number.
+
+**Online banking.** Open `/online` and sign in with the username and password from the
+client app. The first time press "Ask my phone", open the client app and say yes to the same
+number. Then sign in once more. Or join there with the second client.
+
+**The field app.** Open the address with 8082.
+
+1. Sign in as `selam.girma`. The app shows a number such as F1.
+2. `samuel.lema`: Branch portal, Portfolio, Field phones. Compare the number, Let in.
+3. Back in the app choose a PIN. The clients of the officer come to the phone.
+4. Turn on flight mode. Take money from a client, write a note, plan a visit. Turn flight
+   mode off again and press "Send and bring my day". Leave the page open in between: only a real
+   app starts without a connection.
+5. My cash, Hand over at the branch. `martha.assefa`: Collection sheets, the line
+   "Clients of Selam Girma", count the cash and book it. Then every payment is in the account.
+6. `samuel.lema`: Field phones, Block. The data in the app is erased.
+
+**A message to many clients.** `fitsum.abera`: Back office, Clients, Bulk notifications, Write a message.
+Count the people and the cost, then send. `rahel.tefera` approves.
+Who joined the client app finds it there.
+
+**Alias.** `selam.girma`: the page of a client, Aliases. Choose "Chosen name" and give one, for
+example `almaz.shop`. `samuel.lema` approves. Send money to it from the client app or online
+banking of another client.
+
 ## What is not real here
 
+- The client app and the field app are pages in the browser here. On a phone they are
+  apps, with the key in the safe of the phone.
+- No bank, switch, biller or wallet company is connected. So money to other banks,
+  bills and mini apps can be set up, but not paid.
 - SMS and e-mail are shown and not sent. Provider, words of the letters, legal
   amounts, rates and the chart of accounts are samples.
-- Pages that say "Still to come" belong to later stages: partners, companies,
-  salaries, currency exchange, the client app.
+- Pages that say "Still to come" belong to later stages: companies,
+  salaries, currency exchange.
 - The texts are English.
 - What each part can do and what not yet: [status.md](../status.md).

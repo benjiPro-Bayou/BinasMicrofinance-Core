@@ -1,0 +1,19 @@
+# Adds the phone apps in a browser to a test copy, see try-out.sh.
+services:
+  phones:
+    image: binas-phones:try-out
+    environment:
+      LISTEN: 0.0.0.0
+      CLIENTS: entry:8083
+      ONLINE: entry:8083
+      CORE: entry:8084
+      NAME: localhost
+    networks: [inside, outside]
+    ports:
+      - "${BINAS_APP_PORT:-127.0.0.1:8081}:3105"
+      - "${BINAS_FIELD_PORT:-127.0.0.1:8082}:3107"
+    mem_limit: 128m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
