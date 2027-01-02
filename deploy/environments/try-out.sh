@@ -18,14 +18,17 @@ port=${BINAS_PORT##*:}
 local=http://localhost:$port
 address=$local
 hosts=localhost
+outside() { echo "http://localhost:$1"; }
 if [ -n "${CODESPACE_NAME:-}" ]; then
+  outside() { echo "https://$CODESPACE_NAME-$1.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"; }
   hosts=localhost,$CODESPACE_NAME-$port.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}
   address=https://${hosts#*,}
 fi
 log=$BINAS_HOME/try-out.log
 mkdir -p "$BINAS_HOME"
 
-in_copy() { docker compose --env-file "$home/env" -f "$here/../docker/compose.yaml" "$@"; }
+# The two phone apps are pages in a browser here, each on a port of its own.
+in_copy() { docker compose --env-file "$home/env" -f "$here/../docker/compose.yaml" -f "$here/phones.yaml" "$@"; }
 
 case ${1:-} in
   behind)
@@ -63,6 +66,8 @@ fi
 if [ ! -e "$home" ]; then
   echo "1 of 3: building the programs"
   make -C "$root" images RELEASE=$release
+  # shellcheck disable=SC2086 # more settings for docker, as in the Makefile
+  docker build -f "$root/deploy/docker/phones.Dockerfile" ${BUILD_ARGS:-} -t binas-phones:$release "$root/frontend"
   echo "2 of 3: starting a new copy"
   # It begins on a Monday about five weeks ago. Until today is reached, a
   # night ends only when the script says so.
@@ -76,11 +81,12 @@ if [ ! -e "$home" ]; then
   BINAS_AT=$local node "$root/tests/first-branch/play.mjs" "$home/sample-password" "${codes[@]}"
   sed -i 's/^BINAS_NIGHTS_BY_HAND=.*/BINAS_NIGHTS_BY_HAND=off/' "$home/env"
   in_copy up -d --wait core-a core-b core-worker
+  in_copy up -d phones
   touch "$home/filled"
 else
   in_copy up -d database vault storage
   "$here/../vault/unseal.sh" test
-  in_copy up -d --wait core-a core-b core-worker message-a message-b report-a report-b partner-a partner-b client-a client-b office-portal-a office-portal-b branch-portal-a branch-portal-b online-portal-a online-portal-b entry
+  in_copy up -d --wait core-a core-b core-worker message-a message-b report-a report-b partner-a partner-b client-a client-b office-portal-a office-portal-b branch-portal-a branch-portal-b online-portal-a online-portal-b entry phones
 fi
 
 cat <<TEXT
@@ -89,12 +95,19 @@ cat <<TEXT
 
   Office portal   $address/office
   Branch portal   $address/branch
+  Online banking  $address/online
+  Client app      $(outside 8081)
+  Field app       $(outside 8082)
   Password        $(cat "$home/sample-password")   (the same for everybody)
 
   abel.desta      Administrator       martha.assefa   Teller, Bole
   samuel.lema     Branch manager      ruth.kebede     Supervisor, Bole
   selam.girma     Loan officer        helen.desalegn  Accountant
   rahel.tefera    Compliance officer  yared.bekele    Finance manager
+
+  Clients who can join the client app (account, first name, last name, phone):
+
+$(sed 's/^/  /' "$home/clients-for-the-app" 2> /dev/null)
 
   The code of each sign in is on the screen. More people and things to try:
   docs/guides/try-out.md

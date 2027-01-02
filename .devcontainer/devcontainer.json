@@ -7,8 +7,8 @@
     "ghcr.io/devcontainers/features/node:2": { "version": "24", "installYarnUsingApt": false }
   },
   "onCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends python3",
-  "forwardPorts": [8080],
-  "portsAttributes": { "8080": { "label": "Binas Core", "onAutoForward": "notify" } },
+  "forwardPorts": [8080, 8081, 8082],
+  "portsAttributes": { "8080": { "label": "Binas Core", "onAutoForward": "notify" }, "8081": { "label": "Client app", "onAutoForward": "silent" }, "8082": { "label": "Field app", "onAutoForward": "silent" } },
   "otherPortsAttributes": { "onAutoForward": "silent" },
   // Also after a stop: then it only starts what is there already.
   "postStartCommand": "deploy/environments/try-out.sh behind",

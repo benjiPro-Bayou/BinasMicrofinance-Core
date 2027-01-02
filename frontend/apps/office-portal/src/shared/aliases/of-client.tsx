@@ -68,6 +68,7 @@ function Fill({ client, company, rule, done }: { client: string; company: boolea
         {choose}
       </Fields>
       {wide && <CheckField label="The client agrees that other banks find it in the national list" checked={f.wide} onChange={(e) => set('wide', e.target.checked)} />}
+      {at('wide') && <span className="field-problem" role="alert">{at('wide')}</span>}
       {(f.kind === 'phone' || f.kind === 'email') && <Note>It works after the client proved it with a code. You can send the code when this is approved.</Note>}
     </Form>
   );
