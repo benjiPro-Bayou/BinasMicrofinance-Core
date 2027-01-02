@@ -224,7 +224,9 @@ func (all *Institutions) Each(ctx context.Context, every time.Duration, work fun
 	running.Wait()
 }
 
-// Worked says yes while the background work of every institution succeeds.
+// Worked says yes while the background work of every institution succeeds. It
+// is only for a program with work of at least each minute: where the only work is
+// to tidy up now and then, it says no five minutes after the start.
 func (all *Institutions) Worked() bool {
 	for _, i := range all.List {
 		if time.Since(time.Unix(i.worked.Load(), 0)) > 5*time.Minute {

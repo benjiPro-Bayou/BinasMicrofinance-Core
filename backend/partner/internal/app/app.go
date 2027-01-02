@@ -103,7 +103,7 @@ func (a *App) Handler() http.Handler {
 	router := http.NewServeMux()
 	router.HandleFunc("GET /v1/health/ready", func(w http.ResponseWriter, r *http.Request) {
 		down := a.institutions.NotReady(r.Context())
-		if a.stopping.Load() || len(down) == len(a.institutions.List) || !a.institutions.Worked() {
+		if a.stopping.Load() || len(down) == len(a.institutions.List) {
 			w.WriteHeader(http.StatusServiceUnavailable)
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"release": a.cfg.Release, "institutions": down})

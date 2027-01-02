@@ -317,10 +317,12 @@ func TestAgreementOfASystem(t *testing.T) {
 			}
 			code, a := bureau.with("Proof-Code", "123456").sendOnly(method, address, body, uuid.Must(uuid.NewV7()))
 			refused := code == 403 && a["code"] == "not_allowed"
-			if guest := strings.HasPrefix(path, "/sign-in") || strings.HasPrefix(path, "/password"); guest {
+			// The doors of people who did not sign in yet.
+			guest := strings.HasPrefix(path, "/sign-in") || strings.HasPrefix(path, "/password") || path == "/field-challenge" || path == "/field-enter"
+			if guest {
 				refused = true
 			}
-			if code == 401 && !strings.HasPrefix(path, "/sign-in") && !strings.HasPrefix(path, "/password") {
+			if code == 401 && !guest {
 				t.Errorf("%s %s: %v", method, address, a)
 			}
 			if inside == refused {

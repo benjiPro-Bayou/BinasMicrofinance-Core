@@ -143,6 +143,7 @@ var ofEverybody = map[string]bool{
 	"/connections":             true,
 	"/counter/rules":           true,
 	"/currencies":              true,
+	"/field-rule":              true,
 	"/institution":             true,
 	"/jobs":                    true,
 	"/late-loans/rule":         true,

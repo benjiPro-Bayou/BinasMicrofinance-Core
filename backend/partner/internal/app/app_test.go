@@ -284,3 +284,22 @@ func TestPreview(t *testing.T) {
 		t.Error("a preview was sent")
 	}
 }
+
+// The work in the background only tidies up, hours apart. Nobody waits because
+// it is long ago, and the entry sends people here all day.
+func TestReadyBetweenTheWorkInTheBackground(t *testing.T) {
+	t.Parallel()
+	s := newScene(t)
+	ready := func() int {
+		w := httptest.NewRecorder()
+		s.app.Handler().ServeHTTP(w, httptest.NewRequest("GET", "/v1/health/ready", nil))
+		return w.Code
+	}
+	if code := ready(); code != http.StatusOK {
+		t.Errorf("without work for a long time: %d", code)
+	}
+	s.app.Stop()
+	if code := ready(); code != http.StatusServiceUnavailable {
+		t.Errorf("while it stops: %d", code)
+	}
+}
