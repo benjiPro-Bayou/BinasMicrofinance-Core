@@ -12,6 +12,7 @@ import (
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/approvals"
+	"binascore.local/backend/core/internal/field"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/change"
@@ -46,6 +47,14 @@ func visitor(next http.Handler) http.Handler {
 		if way, key, _ := strings.Cut(r.Header.Get("Authorization"), " "); strings.EqualFold(way, "Bearer") {
 			v.Key = strings.TrimSpace(key)
 		}
+		if v.Field, _ = r.Context().Value(fieldKey{}).(bool); v.Field {
+			v.Key, v.Token = "", ""
+			if t := r.Header.Get(fieldToken); len(t) <= 100 {
+				v.Token = t
+			}
+			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), visitKey{}, v)))
+			return
+		}
 		for name, to := range map[string]*string{sessionCookie: &v.Token, knownCookie: &v.Known} {
 			if c, err := r.Cookie(name); err == nil && len(c.Value) <= 100 {
 				*to = c.Value
@@ -78,6 +87,11 @@ func (v visit) cookie(name, value string, age time.Duration) {
 }
 
 func (v visit) keep(o access.Opened) {
+	if v.Field {
+		// The app keeps it itself; a browser of somebody else has no use for it.
+		v.w.Header().Set(fieldToken, o.Token)
+		return
+	}
 	if o.Token != "" {
 		v.cookie(sessionCookie, o.Token, 0) // until the browser closes
 	}
@@ -90,7 +104,15 @@ func (a *App) authorise(ctx context.Context, d action.Definition) (context.Conte
 	if r, is := replayed(ctx); is {
 		return a.access.MakerAgain(ctx, current(ctx), r.Maker, r.Origin, d, r.Amount)
 	}
-	return a.access.Authorise(ctx, current(ctx), visitOf(ctx).Visitor, d)
+	v := visitOf(ctx)
+	if v.Field && !inField(d) {
+		return ctx, change.Actor{}, httpapi.Problem{Status: http.StatusForbidden, Code: "not_in_field", Message: "this is not done with the field app"}
+	}
+	with, actor, err := a.access.Authorise(ctx, current(ctx), v.Visitor, d)
+	if err == nil && v.Field {
+		err = field.Allowed(with, current(ctx).Pool, d)
+	}
+	return with, actor, err
 }
 
 // live connects a page to what is new for its user.
@@ -163,7 +185,9 @@ func (a *App) SignOut(ctx context.Context, _ coreapi.SignOutRequestObject) (core
 	if err := a.access.SignOut(ctx, current(ctx)); err != nil {
 		return nil, err
 	}
-	visitOf(ctx).cookie(sessionCookie, "", 0)
+	if v := visitOf(ctx); !v.Field {
+		v.cookie(sessionCookie, "", 0)
+	}
 	return coreapi.SignOut200JSONResponse(isDone), nil
 }
 

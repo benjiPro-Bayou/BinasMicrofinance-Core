@@ -116,9 +116,10 @@ answer on the ports of `partner_ports` in the plan. Partners that ask us come
 from `partner_networks` to port 8440 of the entry, where they reach `/partner/` and nothing else.
 The app of the clients comes from `client_networks` to port 8441, where it reaches
 `/app/` and nothing else; the router in front sends port 443 of the name in
-`client_hosts` there. An empty list keeps the app closed. After a change of the
-plan: run `plan.py`
-again, copy the file, `nft -c -f` to try it, `nft -f` to use it.
+`client_hosts` there. The app of the loan officers comes in the same way from
+`field_networks` to port 8442, with the name in `field_hosts`, and reaches
+`/field/` and nothing else. An empty list keeps an app closed. After a change of
+the plan: run `plan.py` again, copy the file, `nft -c -f` to try it, `nft -f` to use it.
 
 All containers use the network of their machine, so this firewall sees the real
 sender. Docker opens no ports of its own.

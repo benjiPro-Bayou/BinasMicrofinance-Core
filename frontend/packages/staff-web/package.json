@@ -22,6 +22,8 @@
     "./correcting": "./src/correcting.ts",
     "./data": "./src/data.ts",
     "./environment": "./src/environment.ts",
+    "./field/phones": "./src/field/phones.tsx",
+    "./field/work": "./src/field/work.tsx",
     "./guard": "./src/guard.ts",
     "./health": "./src/health.ts",
     "./layout": "./src/layout.tsx",

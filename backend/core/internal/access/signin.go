@@ -48,7 +48,9 @@ func (m *Module) guest(ctx context.Context, i *program.Institution, v Visitor) (
 	if g.r, err = m.rules(ctx, i); err != nil {
 		return g, err
 	}
-	if !g.r.allows(v.Origin) {
+	// Field officers are outside. There, only a phone that the office let in
+	// gets further than its own registration.
+	if !v.Field && !g.r.allows(v.Origin) {
 		return g, errNetwork
 	}
 	if g.keys, err = i.Keys(ctx); err != nil {
@@ -282,7 +284,7 @@ func recoveryHash(keys *personal.Keys, user uuid.UUID, code string) []byte {
 
 // half gives the session and the user between password and code.
 func (g guest) half(ctx context.Context) (session, account, error) {
-	s, err := readSession(ctx, g.i.Pool, g.keys, g.r, g.v.Token)
+	s, err := readSession(ctx, g.i.Pool, g.keys, g.r, g.v)
 	if err != nil {
 		return s, account{}, err
 	}
@@ -369,9 +371,9 @@ func (g guest) open(ctx context.Context, tx pgx.Tx, a account, s session, t try,
 	}
 	if _, err := tx.Exec(ctx, `
 		UPDATE access.session SET ended_at = clock_timestamp(), ended_why = 'too_many' WHERE id IN (
-			SELECT id FROM access.session WHERE user_id = $1 AND ended_at IS NULL AND step <> 'code'
+			SELECT id FROM access.session WHERE user_id = $1 AND field = $4 AND ended_at IS NULL AND step <> 'code'
 				AND ends_at > clock_timestamp() AND last_at > clock_timestamp() - make_interval(mins => $2)
-			ORDER BY id DESC OFFSET $3)`, a.ID, g.r.IdleMinutes, g.r.Sessions); err != nil {
+			ORDER BY id DESC OFFSET $3)`, a.ID, g.r.IdleMinutes, g.r.Sessions, g.v.Field); err != nil {
 		return err
 	}
 	return g.device(ctx, tx, a, opened)

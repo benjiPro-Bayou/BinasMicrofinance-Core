@@ -13,6 +13,7 @@ import (
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/counter"
 	"binascore.local/backend/core/internal/groups"
+	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/httpapi"
@@ -44,6 +45,7 @@ func problem(code, message string) error {
 var (
 	errOwn   = problem("own_sheet", "you wrote this sheet, so somebody else counts its cash")
 	errOver  = problem("sheet_over", "this sheet is not open any more")
+	errField = problem("sheet_field", "this sheet comes from the field app; correct it there")
 	errThere = problem("sheet_there", "there is an open sheet for this day already; change that one")
 	errCash  = httpapi.Wrong("cash", "cash_differs", "the cash is not what the sheet says; count again, or give the sheet back")
 	errLarge = problem("too_many_clients", "these are more than 300 clients; make a sheet for each group")
@@ -52,6 +54,8 @@ var (
 type Module struct {
 	Counter *counter.Module
 	Groups  *groups.Module
+	// Went hears when a sheet of the field app goes into another state.
+	Went func(ctx context.Context, tx pgx.Tx, c change.Record, sheet uuid.UUID, state coreapi.CollectionState) error
 }
 
 // Join lets everything go along when two records of a client are joined.

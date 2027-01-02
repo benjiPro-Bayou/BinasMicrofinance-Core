@@ -9517,6 +9517,286 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/field-challenge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get something that the phone signs */
+        post: operations["getFieldChallenge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-enter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open the field app again with the key of the phone
+         * @description The session comes in the header Field-Token
+         */
+        post: operations["enterField"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-own": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The own phone and the cash the own hand holds */
+        get: operations["getFieldOwn"];
+        put?: never;
+        /** Ask for the field app on this phone */
+        post: operations["addFieldPhone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-own/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What I collected */
+        get: operations["listOwnFieldCollections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-phones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Phones of field officers */
+        get: operations["listFieldPhones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-phones/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Let the phone of a field officer in */
+        post: operations["approveFieldPhone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-phones/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Block the phone of a field officer and erase its data */
+        post: operations["blockFieldPhone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How much cash officers may carry and how long without a connection */
+        get: operations["getFieldRule"];
+        /** Change how much cash officers may carry and how long without a connection */
+        put: operations["saveFieldRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Officers who hold cash */
+        get: operations["listFieldCash"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What field officers collected */
+        get: operations["listFieldCollections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-collections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Keep what a client gave outside the office
+         * @description It is always kept. What does not fit is marked and decided later
+         */
+        put: operations["saveFieldCollection"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-collections/{id}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct what a field officer collected */
+        post: operations["correctFieldCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-handovers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand collected cash over to a teller */
+        post: operations["handOverField"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-payouts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Pay a withdrawal outside the office from collected cash */
+        put: operations["payOutField"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Visits to clients */
+        get: operations["listFieldVisits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-visits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Plan a visit or write down how it went */
+        put: operations["saveFieldVisit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bulk-rule": {
         parameters: {
             query?: never;
@@ -14655,6 +14935,10 @@ export interface components {
             received_at?: string;
             /** @description Why it was given back or given up */
             reason?: string;
+            /** @description The field app filled it */
+            from_field?: boolean;
+            /** @description What the officer paid to clients from it. The total is without it */
+            paid_out?: string;
         };
         CollectionSheetList: {
             items: components["schemas"]["CollectionSheet"][];
@@ -20154,6 +20438,232 @@ export interface components {
             /** @description The main one first */
             languages: components["schemas"]["MenuLanguage"][];
             items: components["schemas"]["AutomaticMessage"][];
+        };
+        FieldChallenge: {
+            /** @description Its code stands in what the phone signs */
+            institution: string;
+            nonce: string;
+            /** Format: date-time */
+            ends_at: string;
+        };
+        FieldEnter: {
+            /** Format: uuid */
+            phone_id: string;
+            nonce: string;
+            /** Format: byte */
+            signature: string;
+        };
+        /**
+         * @description blocked: its data is erased at its next connection
+         * @enum {string}
+         */
+        FieldPhoneState: "waiting" | "active" | "blocked";
+        FieldPhoneInput: {
+            /** Format: byte */
+            key: string;
+            nonce: string;
+            /** Format: byte */
+            signature: string;
+            model: string;
+            system: string;
+            app: string;
+        };
+        FieldPhone: {
+            /** Format: uuid */
+            id: string;
+            /** @description Begins the numbers of its receipts */
+            number: number;
+            user: components["schemas"]["Named"];
+            office: components["schemas"]["Named"];
+            model: string;
+            system: string;
+            app: string;
+            state: components["schemas"]["FieldPhoneState"];
+            reason?: string;
+            /** Format: date-time */
+            made_at: string;
+            /** Format: date-time */
+            seen_at: string;
+            /**
+             * Format: date-time
+             * @description When the blocked phone erased its data
+             */
+            erased_at?: string;
+            version: number;
+        };
+        FieldPhoneList: {
+            items: components["schemas"]["FieldPhone"][];
+            next?: string;
+        };
+        FieldPhoneApprove: {
+            version: components["schemas"]["Version"];
+        };
+        FieldPhoneBlock: {
+            version: components["schemas"]["Version"];
+            reason: string;
+        };
+        FieldRule: {
+            version: number;
+            currency: string;
+            most_cash: string;
+            /** @description So long an officer collects without a connection */
+            offline_hours: number;
+            lock_minutes: number;
+            /** @description After so many days the password and a code are asked again */
+            password_days: number;
+        };
+        FieldRuleInput: {
+            version: components["schemas"]["Version"];
+            most_cash: components["schemas"]["Amount"];
+            /** @description So long an officer collects without a connection */
+            offline_hours: number;
+            lock_minutes: number;
+            /** @description After so many days the password and a code are asked again */
+            password_days: number;
+        };
+        FieldCash: {
+            user: components["schemas"]["Named"];
+            currency: string;
+            /** @description What no teller counted yet */
+            collected: string;
+            paid_out: string;
+            holds: string;
+            /** @description The part that waits for a teller */
+            handed: string;
+            /** @description Entries that do not fit */
+            problems: number;
+            /** Format: date-time */
+            since?: string;
+            /** @description More than an officer may carry */
+            over: boolean;
+        };
+        FieldCashList: {
+            items: components["schemas"]["FieldCash"][];
+        };
+        FieldOwn: {
+            rule: components["schemas"]["FieldRule"];
+            day: components["schemas"]["Day"];
+            cash: components["schemas"]["FieldCash"][];
+            /** Format: uuid */
+            employee_id?: string;
+            phone?: components["schemas"]["FieldPhone"];
+            /**
+             * Format: byte
+             * @description Opens the data on the phone. Given only after the password and a code
+             */
+            store_key?: string;
+        };
+        /**
+         * @description handed: a teller has not counted it yet
+         * @enum {string}
+         */
+        FieldCollectionState: "held" | "handed" | "booked" | "cancelled";
+        FieldCollectionInput: {
+            /** @description The next number of this phone */
+            receipt: number;
+            /** Format: uuid */
+            client_id: string;
+            /** Format: uuid */
+            loan_id?: string;
+            /** Format: uuid */
+            account_id?: string;
+            currency: string;
+            amount: components["schemas"]["Amount"];
+            paid_by?: string;
+            note?: string;
+            /** Format: date-time */
+            taken_at: string;
+        };
+        FieldCollection: {
+            /** Format: uuid */
+            id: string;
+            receipt: string;
+            user: components["schemas"]["Named"];
+            client: components["schemas"]["Named"];
+            /** Format: uuid */
+            loan_id?: string;
+            /** Format: uuid */
+            account_id?: string;
+            /** @description Of the loan or the account */
+            number: string;
+            currency: string;
+            amount: string;
+            paid_by?: string;
+            note?: string;
+            /**
+             * Format: date-time
+             * @description By the clock of the phone
+             */
+            taken_at: string;
+            /** Format: date-time */
+            came_at: string;
+            /** @description Why it cannot be booked as it is */
+            problem?: string;
+            /** @description Of a correction */
+            reason?: string;
+            state: components["schemas"]["FieldCollectionState"];
+            /** Format: uuid */
+            sheet_id?: string;
+            version: number;
+        };
+        FieldCollectionList: {
+            items: components["schemas"]["FieldCollection"][];
+            next?: string;
+        };
+        FieldCorrection: {
+            version: components["schemas"]["Version"];
+            /** @description The client never gave this or got it back */
+            cancel?: boolean;
+            /** Format: uuid */
+            client_id?: string;
+            /** Format: uuid */
+            loan_id?: string;
+            /** Format: uuid */
+            account_id?: string;
+            amount?: components["schemas"]["Amount"];
+            reason: string;
+        };
+        FieldHandOver: {
+            currency: string;
+        };
+        FieldHandedOver: {
+            /** Format: uuid */
+            sheet_id: string;
+        };
+        FieldPayoutInput: {
+            /** Format: uuid */
+            account_id: string;
+            amount: components["schemas"]["Amount"];
+            signed_by?: string[];
+            note?: string;
+        };
+        /**
+         * @description missed: nobody was there
+         * @enum {string}
+         */
+        FieldVisitState: "planned" | "done" | "missed";
+        FieldVisitInput: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            client_id: string;
+            day: components["schemas"]["Day"];
+            purpose: string;
+            state: components["schemas"]["FieldVisitState"];
+            note?: string;
+        };
+        FieldVisit: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            user: components["schemas"]["Named"];
+            client: components["schemas"]["Named"];
+            day: components["schemas"]["Day"];
+            purpose: string;
+            state: components["schemas"]["FieldVisitState"];
+            note?: string;
+        };
+        FieldVisitList: {
+            items: components["schemas"]["FieldVisit"][];
         };
         BulkRule: {
             version: components["schemas"]["Version"];
@@ -38170,6 +38680,473 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PartnerStop"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getFieldChallenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Get something that the phone signs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldChallenge"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    enterField: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldEnter"];
+            };
+        };
+        responses: {
+            /** @description Open the field app again with the key of the phone */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getFieldOwn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The own phone and the cash the own hand holds */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldOwn"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addFieldPhone: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldPhoneInput"];
+            };
+        };
+        responses: {
+            /** @description Ask for the field app on this phone */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOwnFieldCollections: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What I collected */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldCollectionList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listFieldPhones: {
+        parameters: {
+            query?: {
+                state?: components["schemas"]["FieldPhoneState"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Phones of field officers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldPhoneList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    approveFieldPhone: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldPhoneApprove"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    blockFieldPhone: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldPhoneBlock"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getFieldRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How much cash officers may carry and how long without a connection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldRule"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveFieldRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldRuleInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listFieldCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Officers who hold cash */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldCashList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listFieldCollections: {
+        parameters: {
+            query?: {
+                user?: string;
+                state?: components["schemas"]["FieldCollectionState"];
+                /** @description Only what does not fit */
+                problem?: boolean;
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What field officers collected */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldCollectionList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveFieldCollection: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldCollectionInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    correctFieldCollection: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldCorrection"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    handOverField: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldHandOver"];
+            };
+        };
+        responses: {
+            /** @description Hand collected cash over to a teller */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldHandedOver"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    payOutField: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldPayoutInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listFieldVisits: {
+        parameters: {
+            query?: {
+                user?: string;
+                from?: components["schemas"]["Day"];
+                to?: components["schemas"]["Day"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Visits to clients */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldVisitList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveFieldVisit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldVisitInput"];
             };
         };
         responses: {

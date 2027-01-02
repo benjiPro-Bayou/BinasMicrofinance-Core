@@ -95,7 +95,7 @@ func TestMenuVersions(t *testing.T) {
 	}
 	now := s.menu("supervisor")
 	m := now["menu"].(object)
-	if got := words(now["number"], now["newest"], m["pages"], m["not_used"], len(now["versions"].([]any))); got != "2 2 2 7 2" {
+	if got := words(now["number"], now["newest"], m["pages"], m["not_used"], len(now["versions"].([]any))); got != "2 2 2 8 2" {
 		t.Errorf("the page of the menu: %s", got)
 	}
 

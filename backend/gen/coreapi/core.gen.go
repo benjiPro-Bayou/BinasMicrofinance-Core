@@ -2821,6 +2821,72 @@ func (e ExceptionReason) Valid() bool {
 	}
 }
 
+// Defines values for FieldCollectionState.
+const (
+	FieldBooked    FieldCollectionState = "booked"
+	FieldCancelled FieldCollectionState = "cancelled"
+	FieldHanded    FieldCollectionState = "handed"
+	FieldHeld      FieldCollectionState = "held"
+)
+
+// Valid indicates whether the value is a known member of the FieldCollectionState enum.
+func (e FieldCollectionState) Valid() bool {
+	switch e {
+	case FieldBooked:
+		return true
+	case FieldCancelled:
+		return true
+	case FieldHanded:
+		return true
+	case FieldHeld:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FieldPhoneState.
+const (
+	FieldActive  FieldPhoneState = "active"
+	FieldBlocked FieldPhoneState = "blocked"
+	FieldWaiting FieldPhoneState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the FieldPhoneState enum.
+func (e FieldPhoneState) Valid() bool {
+	switch e {
+	case FieldActive:
+		return true
+	case FieldBlocked:
+		return true
+	case FieldWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FieldVisitState.
+const (
+	FieldDone    FieldVisitState = "done"
+	FieldMissed  FieldVisitState = "missed"
+	FieldPlanned FieldVisitState = "planned"
+)
+
+// Valid indicates whether the value is a known member of the FieldVisitState enum.
+func (e FieldVisitState) Valid() bool {
+	switch e {
+	case FieldDone:
+		return true
+	case FieldMissed:
+		return true
+	case FieldPlanned:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FileType.
 const (
 	FileJPEG FileType = "image/jpeg"
@@ -12658,14 +12724,20 @@ type CollectionSheet struct {
 	Currency string `json:"currency"`
 
 	// Day A day without a time, always in the Gregorian calendar
-	Day     Day                `json:"day"`
-	Group   *Named             `json:"group,omitempty"`
-	Id      openapi_types.UUID `json:"id"`
-	Lines   int                `json:"lines"`
-	Loans   string             `json:"loans"`
-	MadeAt  time.Time          `json:"made_at"`
-	Office  Named              `json:"office"`
-	Officer *Named             `json:"officer,omitempty"`
+	Day Day `json:"day"`
+
+	// FromField The field app filled it
+	FromField *bool              `json:"from_field,omitempty"`
+	Group     *Named             `json:"group,omitempty"`
+	Id        openapi_types.UUID `json:"id"`
+	Lines     int                `json:"lines"`
+	Loans     string             `json:"loans"`
+	MadeAt    time.Time          `json:"made_at"`
+	Office    Named              `json:"office"`
+	Officer   *Named             `json:"officer,omitempty"`
+
+	// PaidOut What the officer paid to clients from it. The total is without it
+	PaidOut *string `json:"paid_out,omitempty"`
 
 	// Reason Why it was given back or given up
 	Reason     *string    `json:"reason,omitempty"`
@@ -14160,6 +14232,280 @@ type ExtraTableValues struct {
 type ExtraTables struct {
 	Items []ExtraTableValues `json:"items"`
 }
+
+// FieldCash defines model for FieldCash.
+type FieldCash struct {
+	// Collected What no teller counted yet
+	Collected string `json:"collected"`
+	Currency  string `json:"currency"`
+
+	// Handed The part that waits for a teller
+	Handed string `json:"handed"`
+	Holds  string `json:"holds"`
+
+	// Over More than an officer may carry
+	Over    bool   `json:"over"`
+	PaidOut string `json:"paid_out"`
+
+	// Problems Entries that do not fit
+	Problems int        `json:"problems"`
+	Since    *time.Time `json:"since,omitempty"`
+	User     Named      `json:"user"`
+}
+
+// FieldCashList defines model for FieldCashList.
+type FieldCashList struct {
+	Items []FieldCash `json:"items"`
+}
+
+// FieldChallenge defines model for FieldChallenge.
+type FieldChallenge struct {
+	EndsAt time.Time `json:"ends_at"`
+
+	// Institution Its code stands in what the phone signs
+	Institution string `json:"institution"`
+	Nonce       string `json:"nonce"`
+}
+
+// FieldCollection defines model for FieldCollection.
+type FieldCollection struct {
+	AccountId *openapi_types.UUID `json:"account_id,omitempty"`
+	Amount    string              `json:"amount"`
+	CameAt    time.Time           `json:"came_at"`
+	Client    Named               `json:"client"`
+	Currency  string              `json:"currency"`
+	Id        openapi_types.UUID  `json:"id"`
+	LoanId    *openapi_types.UUID `json:"loan_id,omitempty"`
+	Note      *string             `json:"note,omitempty"`
+
+	// Number Of the loan or the account
+	Number string  `json:"number"`
+	PaidBy *string `json:"paid_by,omitempty"`
+
+	// Problem Why it cannot be booked as it is
+	Problem *string `json:"problem,omitempty"`
+
+	// Reason Of a correction
+	Reason  *string             `json:"reason,omitempty"`
+	Receipt string              `json:"receipt"`
+	SheetId *openapi_types.UUID `json:"sheet_id,omitempty"`
+
+	// State handed: a teller has not counted it yet
+	State FieldCollectionState `json:"state"`
+
+	// TakenAt By the clock of the phone
+	TakenAt time.Time `json:"taken_at"`
+	User    Named     `json:"user"`
+	Version int       `json:"version"`
+}
+
+// FieldCollectionInput defines model for FieldCollectionInput.
+type FieldCollectionInput struct {
+	AccountId *openapi_types.UUID `json:"account_id,omitempty"`
+	Amount    Amount              `json:"amount"`
+	ClientId  openapi_types.UUID  `json:"client_id"`
+	Currency  string              `json:"currency"`
+	LoanId    *openapi_types.UUID `json:"loan_id,omitempty"`
+	Note      *string             `json:"note,omitempty"`
+	PaidBy    *string             `json:"paid_by,omitempty"`
+
+	// Receipt The next number of this phone
+	Receipt int       `json:"receipt"`
+	TakenAt time.Time `json:"taken_at"`
+}
+
+// FieldCollectionList defines model for FieldCollectionList.
+type FieldCollectionList struct {
+	Items []FieldCollection `json:"items"`
+	Next  *string           `json:"next,omitempty"`
+}
+
+// FieldCollectionState handed: a teller has not counted it yet
+type FieldCollectionState string
+
+// FieldCorrection defines model for FieldCorrection.
+type FieldCorrection struct {
+	AccountId *openapi_types.UUID `json:"account_id,omitempty"`
+	Amount    *Amount             `json:"amount,omitempty"`
+
+	// Cancel The client never gave this or got it back
+	Cancel   *bool               `json:"cancel,omitempty"`
+	ClientId *openapi_types.UUID `json:"client_id,omitempty"`
+	LoanId   *openapi_types.UUID `json:"loan_id,omitempty"`
+	Reason   string              `json:"reason"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// FieldEnter defines model for FieldEnter.
+type FieldEnter struct {
+	Nonce     string             `json:"nonce"`
+	PhoneId   openapi_types.UUID `json:"phone_id"`
+	Signature []byte             `json:"signature"`
+}
+
+// FieldHandOver defines model for FieldHandOver.
+type FieldHandOver struct {
+	Currency string `json:"currency"`
+}
+
+// FieldHandedOver defines model for FieldHandedOver.
+type FieldHandedOver struct {
+	SheetId openapi_types.UUID `json:"sheet_id"`
+}
+
+// FieldOwn defines model for FieldOwn.
+type FieldOwn struct {
+	Cash []FieldCash `json:"cash"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day        Day                 `json:"day"`
+	EmployeeId *openapi_types.UUID `json:"employee_id,omitempty"`
+	Phone      *FieldPhone         `json:"phone,omitempty"`
+	Rule       FieldRule           `json:"rule"`
+
+	// StoreKey Opens the data on the phone. Given only after the password and a code
+	StoreKey *[]byte `json:"store_key,omitempty"`
+}
+
+// FieldPayoutInput defines model for FieldPayoutInput.
+type FieldPayoutInput struct {
+	AccountId openapi_types.UUID    `json:"account_id"`
+	Amount    Amount                `json:"amount"`
+	Note      *string               `json:"note,omitempty"`
+	SignedBy  *[]openapi_types.UUID `json:"signed_by,omitempty"`
+}
+
+// FieldPhone defines model for FieldPhone.
+type FieldPhone struct {
+	App string `json:"app"`
+
+	// ErasedAt When the blocked phone erased its data
+	ErasedAt *time.Time         `json:"erased_at,omitempty"`
+	Id       openapi_types.UUID `json:"id"`
+	MadeAt   time.Time          `json:"made_at"`
+	Model    string             `json:"model"`
+
+	// Number Begins the numbers of its receipts
+	Number int       `json:"number"`
+	Office Named     `json:"office"`
+	Reason *string   `json:"reason,omitempty"`
+	SeenAt time.Time `json:"seen_at"`
+
+	// State blocked: its data is erased at its next connection
+	State   FieldPhoneState `json:"state"`
+	System  string          `json:"system"`
+	User    Named           `json:"user"`
+	Version int             `json:"version"`
+}
+
+// FieldPhoneApprove defines model for FieldPhoneApprove.
+type FieldPhoneApprove struct {
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// FieldPhoneBlock defines model for FieldPhoneBlock.
+type FieldPhoneBlock struct {
+	Reason string `json:"reason"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// FieldPhoneInput defines model for FieldPhoneInput.
+type FieldPhoneInput struct {
+	App       string `json:"app"`
+	Key       []byte `json:"key"`
+	Model     string `json:"model"`
+	Nonce     string `json:"nonce"`
+	Signature []byte `json:"signature"`
+	System    string `json:"system"`
+}
+
+// FieldPhoneList defines model for FieldPhoneList.
+type FieldPhoneList struct {
+	Items []FieldPhone `json:"items"`
+	Next  *string      `json:"next,omitempty"`
+}
+
+// FieldPhoneState blocked: its data is erased at its next connection
+type FieldPhoneState string
+
+// FieldRule defines model for FieldRule.
+type FieldRule struct {
+	Currency    string `json:"currency"`
+	LockMinutes int    `json:"lock_minutes"`
+	MostCash    string `json:"most_cash"`
+
+	// OfflineHours So long an officer collects without a connection
+	OfflineHours int `json:"offline_hours"`
+
+	// PasswordDays After so many days the password and a code are asked again
+	PasswordDays int `json:"password_days"`
+	Version      int `json:"version"`
+}
+
+// FieldRuleInput defines model for FieldRuleInput.
+type FieldRuleInput struct {
+	LockMinutes int    `json:"lock_minutes"`
+	MostCash    Amount `json:"most_cash"`
+
+	// OfflineHours So long an officer collects without a connection
+	OfflineHours int `json:"offline_hours"`
+
+	// PasswordDays After so many days the password and a code are asked again
+	PasswordDays int `json:"password_days"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// FieldVisit defines model for FieldVisit.
+type FieldVisit struct {
+	Client Named `json:"client"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day     Day                `json:"day"`
+	Id      openapi_types.UUID `json:"id"`
+	Note    *string            `json:"note,omitempty"`
+	Purpose string             `json:"purpose"`
+
+	// State missed: nobody was there
+	State   FieldVisitState `json:"state"`
+	User    Named           `json:"user"`
+	Version int             `json:"version"`
+}
+
+// FieldVisitInput defines model for FieldVisitInput.
+type FieldVisitInput struct {
+	ClientId openapi_types.UUID `json:"client_id"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day     Day     `json:"day"`
+	Note    *string `json:"note,omitempty"`
+	Purpose string  `json:"purpose"`
+
+	// State missed: nobody was there
+	State FieldVisitState `json:"state"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// FieldVisitList defines model for FieldVisitList.
+type FieldVisitList struct {
+	Items []FieldVisit `json:"items"`
+}
+
+// FieldVisitState missed: nobody was there
+type FieldVisitState string
 
 // File defines model for File.
 type File struct {
@@ -25934,6 +26280,150 @@ type SaveExtraNumberParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListFieldCollectionsParams defines parameters for ListFieldCollections.
+type ListFieldCollectionsParams struct {
+	User  *openapi_types.UUID   `form:"user,omitempty" json:"user,omitempty"`
+	State *FieldCollectionState `form:"state,omitempty" json:"state,omitempty"`
+
+	// Problem Only what does not fit
+	Problem *bool `form:"problem,omitempty" json:"problem,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// SaveFieldCollectionParams defines parameters for SaveFieldCollection.
+type SaveFieldCollectionParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// CorrectFieldCollectionParams defines parameters for CorrectFieldCollection.
+type CorrectFieldCollectionParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// HandOverFieldParams defines parameters for HandOverField.
+type HandOverFieldParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// AddFieldPhoneParams defines parameters for AddFieldPhone.
+type AddFieldPhoneParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListOwnFieldCollectionsParams defines parameters for ListOwnFieldCollections.
+type ListOwnFieldCollectionsParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// PayOutFieldParams defines parameters for PayOutField.
+type PayOutFieldParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListFieldPhonesParams defines parameters for ListFieldPhones.
+type ListFieldPhonesParams struct {
+	State *FieldPhoneState `form:"state,omitempty" json:"state,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ApproveFieldPhoneParams defines parameters for ApproveFieldPhone.
+type ApproveFieldPhoneParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// BlockFieldPhoneParams defines parameters for BlockFieldPhone.
+type BlockFieldPhoneParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveFieldRuleParams defines parameters for SaveFieldRule.
+type SaveFieldRuleParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListFieldVisitsParams defines parameters for ListFieldVisits.
+type ListFieldVisitsParams struct {
+	User *openapi_types.UUID `form:"user,omitempty" json:"user,omitempty"`
+	From *Day                `form:"from,omitempty" json:"from,omitempty"`
+	To   *Day                `form:"to,omitempty" json:"to,omitempty"`
+}
+
+// SaveFieldVisitParams defines parameters for SaveFieldVisit.
+type SaveFieldVisitParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // UploadFileParams defines parameters for UploadFile.
 type UploadFileParams struct {
 	Name FileName `form:"name" json:"name"`
@@ -29497,6 +29987,36 @@ type SaveEmployeeExtraFieldsJSONRequestBody = ExtraInput
 // SaveExtraNumberJSONRequestBody defines body for SaveExtraNumber for application/json ContentType.
 type SaveExtraNumberJSONRequestBody = ExtraNumberInput
 
+// SaveFieldCollectionJSONRequestBody defines body for SaveFieldCollection for application/json ContentType.
+type SaveFieldCollectionJSONRequestBody = FieldCollectionInput
+
+// CorrectFieldCollectionJSONRequestBody defines body for CorrectFieldCollection for application/json ContentType.
+type CorrectFieldCollectionJSONRequestBody = FieldCorrection
+
+// EnterFieldJSONRequestBody defines body for EnterField for application/json ContentType.
+type EnterFieldJSONRequestBody = FieldEnter
+
+// HandOverFieldJSONRequestBody defines body for HandOverField for application/json ContentType.
+type HandOverFieldJSONRequestBody = FieldHandOver
+
+// AddFieldPhoneJSONRequestBody defines body for AddFieldPhone for application/json ContentType.
+type AddFieldPhoneJSONRequestBody = FieldPhoneInput
+
+// PayOutFieldJSONRequestBody defines body for PayOutField for application/json ContentType.
+type PayOutFieldJSONRequestBody = FieldPayoutInput
+
+// ApproveFieldPhoneJSONRequestBody defines body for ApproveFieldPhone for application/json ContentType.
+type ApproveFieldPhoneJSONRequestBody = FieldPhoneApprove
+
+// BlockFieldPhoneJSONRequestBody defines body for BlockFieldPhone for application/json ContentType.
+type BlockFieldPhoneJSONRequestBody = FieldPhoneBlock
+
+// SaveFieldRuleJSONRequestBody defines body for SaveFieldRule for application/json ContentType.
+type SaveFieldRuleJSONRequestBody = FieldRuleInput
+
+// SaveFieldVisitJSONRequestBody defines body for SaveFieldVisit for application/json ContentType.
+type SaveFieldVisitJSONRequestBody = FieldVisitInput
+
 // SaveFormItemJSONRequestBody defines body for SaveFormItem for application/json ContentType.
 type SaveFormItemJSONRequestBody = ItemInput
 
@@ -30816,6 +31336,60 @@ type ServerInterface interface {
 	// SaveExtraNumber Change the name of an extra number or switch it off
 	// (PUT /extra-numbers/{id})
 	SaveExtraNumber(w http.ResponseWriter, r *http.Request, id Id, params SaveExtraNumberParams)
+	// ListFieldCash Officers who hold cash
+	// (GET /field-cash)
+	ListFieldCash(w http.ResponseWriter, r *http.Request)
+	// GetFieldChallenge Get something that the phone signs
+	// (POST /field-challenge)
+	GetFieldChallenge(w http.ResponseWriter, r *http.Request)
+	// ListFieldCollections What field officers collected
+	// (GET /field-collections)
+	ListFieldCollections(w http.ResponseWriter, r *http.Request, params ListFieldCollectionsParams)
+	// SaveFieldCollection Keep what a client gave outside the office
+	// (PUT /field-collections/{id})
+	SaveFieldCollection(w http.ResponseWriter, r *http.Request, id Id, params SaveFieldCollectionParams)
+	// CorrectFieldCollection Correct what a field officer collected
+	// (POST /field-collections/{id}/correct)
+	CorrectFieldCollection(w http.ResponseWriter, r *http.Request, id Id, params CorrectFieldCollectionParams)
+	// EnterField Open the field app again with the key of the phone
+	// (POST /field-enter)
+	EnterField(w http.ResponseWriter, r *http.Request)
+	// HandOverField Hand collected cash over to a teller
+	// (POST /field-handovers)
+	HandOverField(w http.ResponseWriter, r *http.Request, params HandOverFieldParams)
+	// GetFieldOwn The own phone and the cash the own hand holds
+	// (GET /field-own)
+	GetFieldOwn(w http.ResponseWriter, r *http.Request)
+	// AddFieldPhone Ask for the field app on this phone
+	// (POST /field-own)
+	AddFieldPhone(w http.ResponseWriter, r *http.Request, params AddFieldPhoneParams)
+	// ListOwnFieldCollections What I collected
+	// (GET /field-own/collections)
+	ListOwnFieldCollections(w http.ResponseWriter, r *http.Request, params ListOwnFieldCollectionsParams)
+	// PayOutField Pay a withdrawal outside the office from collected cash
+	// (PUT /field-payouts/{id})
+	PayOutField(w http.ResponseWriter, r *http.Request, id Id, params PayOutFieldParams)
+	// ListFieldPhones Phones of field officers
+	// (GET /field-phones)
+	ListFieldPhones(w http.ResponseWriter, r *http.Request, params ListFieldPhonesParams)
+	// ApproveFieldPhone Let the phone of a field officer in
+	// (POST /field-phones/{id}/approve)
+	ApproveFieldPhone(w http.ResponseWriter, r *http.Request, id Id, params ApproveFieldPhoneParams)
+	// BlockFieldPhone Block the phone of a field officer and erase its data
+	// (POST /field-phones/{id}/block)
+	BlockFieldPhone(w http.ResponseWriter, r *http.Request, id Id, params BlockFieldPhoneParams)
+	// GetFieldRule How much cash officers may carry and how long without a connection
+	// (GET /field-rule)
+	GetFieldRule(w http.ResponseWriter, r *http.Request)
+	// SaveFieldRule Change how much cash officers may carry and how long without a connection
+	// (PUT /field-rule)
+	SaveFieldRule(w http.ResponseWriter, r *http.Request, params SaveFieldRuleParams)
+	// ListFieldVisits Visits to clients
+	// (GET /field-visits)
+	ListFieldVisits(w http.ResponseWriter, r *http.Request, params ListFieldVisitsParams)
+	// SaveFieldVisit Plan a visit or write down how it went
+	// (PUT /field-visits/{id})
+	SaveFieldVisit(w http.ResponseWriter, r *http.Request, id Id, params SaveFieldVisitParams)
 	// UploadFile Keep a photo or a paper until a form that names it is sent
 	// (POST /files)
 	UploadFile(w http.ResponseWriter, r *http.Request, params UploadFileParams)
@@ -47929,6 +48503,1126 @@ func (siw *ServerInterfaceWrapper) SaveExtraNumber(w http.ResponseWriter, r *htt
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveExtraNumber(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListFieldCash operation middleware
+func (siw *ServerInterfaceWrapper) ListFieldCash(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListFieldCash(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetFieldChallenge operation middleware
+func (siw *ServerInterfaceWrapper) GetFieldChallenge(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetFieldChallenge(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListFieldCollections operation middleware
+func (siw *ServerInterfaceWrapper) ListFieldCollections(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListFieldCollectionsParams
+
+	// ------------- Optional query parameter "user" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "user", r.URL.Query(), &params.User, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "user"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "user", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "problem" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "problem", r.URL.Query(), &params.Problem, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "problem"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "problem", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListFieldCollections(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveFieldCollection operation middleware
+func (siw *ServerInterfaceWrapper) SaveFieldCollection(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveFieldCollectionParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveFieldCollection(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CorrectFieldCollection operation middleware
+func (siw *ServerInterfaceWrapper) CorrectFieldCollection(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params CorrectFieldCollectionParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CorrectFieldCollection(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EnterField operation middleware
+func (siw *ServerInterfaceWrapper) EnterField(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EnterField(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// HandOverField operation middleware
+func (siw *ServerInterfaceWrapper) HandOverField(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params HandOverFieldParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.HandOverField(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetFieldOwn operation middleware
+func (siw *ServerInterfaceWrapper) GetFieldOwn(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetFieldOwn(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AddFieldPhone operation middleware
+func (siw *ServerInterfaceWrapper) AddFieldPhone(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AddFieldPhoneParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddFieldPhone(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListOwnFieldCollections operation middleware
+func (siw *ServerInterfaceWrapper) ListOwnFieldCollections(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListOwnFieldCollectionsParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListOwnFieldCollections(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PayOutField operation middleware
+func (siw *ServerInterfaceWrapper) PayOutField(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PayOutFieldParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PayOutField(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListFieldPhones operation middleware
+func (siw *ServerInterfaceWrapper) ListFieldPhones(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListFieldPhonesParams
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListFieldPhones(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ApproveFieldPhone operation middleware
+func (siw *ServerInterfaceWrapper) ApproveFieldPhone(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ApproveFieldPhoneParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ApproveFieldPhone(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// BlockFieldPhone operation middleware
+func (siw *ServerInterfaceWrapper) BlockFieldPhone(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params BlockFieldPhoneParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BlockFieldPhone(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetFieldRule operation middleware
+func (siw *ServerInterfaceWrapper) GetFieldRule(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetFieldRule(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveFieldRule operation middleware
+func (siw *ServerInterfaceWrapper) SaveFieldRule(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveFieldRuleParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveFieldRule(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListFieldVisits operation middleware
+func (siw *ServerInterfaceWrapper) ListFieldVisits(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListFieldVisitsParams
+
+	// ------------- Optional query parameter "user" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "user", r.URL.Query(), &params.User, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "user"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "user", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "to", r.URL.Query(), &params.To, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "to"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "to", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListFieldVisits(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveFieldVisit operation middleware
+func (siw *ServerInterfaceWrapper) SaveFieldVisit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveFieldVisitParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveFieldVisit(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -74847,6 +76541,24 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/automatic-messages", wrapper.ListAutomaticMessages)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/automatic-messages/{id}", wrapper.SaveAutomaticMessage)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/automatic-messages/{id}/stop", wrapper.StopAutomaticMessage)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/field-challenge", wrapper.GetFieldChallenge)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/field-enter", wrapper.EnterField)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/field-own", wrapper.GetFieldOwn)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/field-own", wrapper.AddFieldPhone)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/field-own/collections", wrapper.ListOwnFieldCollections)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/field-phones", wrapper.ListFieldPhones)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/field-phones/{id}/approve", wrapper.ApproveFieldPhone)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/field-phones/{id}/block", wrapper.BlockFieldPhone)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/field-rule", wrapper.GetFieldRule)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/field-rule", wrapper.SaveFieldRule)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/field-cash", wrapper.ListFieldCash)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/field-collections", wrapper.ListFieldCollections)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/field-collections/{id}", wrapper.SaveFieldCollection)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/field-collections/{id}/correct", wrapper.CorrectFieldCollection)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/field-handovers", wrapper.HandOverField)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/field-payouts/{id}", wrapper.PayOutField)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/field-visits", wrapper.ListFieldVisits)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/field-visits/{id}", wrapper.SaveFieldVisit)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/bulk-rule", wrapper.GetBulkRule)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/bulk-rule", wrapper.SaveBulkRule)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/my-menus", wrapper.ListMyMenus)
@@ -85868,6 +87580,761 @@ type SaveExtraNumberdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveExtraNumberdefaultApplicationProblemPlusJSONResponse) VisitSaveExtraNumberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFieldCashRequestObject struct {
+}
+
+type ListFieldCashResponseObject interface {
+	VisitListFieldCashResponse(w http.ResponseWriter) error
+}
+
+type ListFieldCash200JSONResponse FieldCashList
+
+func (response ListFieldCash200JSONResponse) VisitListFieldCashResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFieldCashdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListFieldCashdefaultApplicationProblemPlusJSONResponse) VisitListFieldCashResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetFieldChallengeRequestObject struct {
+}
+
+type GetFieldChallengeResponseObject interface {
+	VisitGetFieldChallengeResponse(w http.ResponseWriter) error
+}
+
+type GetFieldChallenge200JSONResponse FieldChallenge
+
+func (response GetFieldChallenge200JSONResponse) VisitGetFieldChallengeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetFieldChallengedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetFieldChallengedefaultApplicationProblemPlusJSONResponse) VisitGetFieldChallengeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFieldCollectionsRequestObject struct {
+	Params ListFieldCollectionsParams
+}
+
+type ListFieldCollectionsResponseObject interface {
+	VisitListFieldCollectionsResponse(w http.ResponseWriter) error
+}
+
+type ListFieldCollections200JSONResponse FieldCollectionList
+
+func (response ListFieldCollections200JSONResponse) VisitListFieldCollectionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFieldCollectionsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListFieldCollectionsdefaultApplicationProblemPlusJSONResponse) VisitListFieldCollectionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveFieldCollectionRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveFieldCollectionParams
+	Body   *SaveFieldCollectionJSONRequestBody
+}
+
+type SaveFieldCollectionResponseObject interface {
+	VisitSaveFieldCollectionResponse(w http.ResponseWriter) error
+}
+
+type SaveFieldCollection200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveFieldCollection200JSONResponse) VisitSaveFieldCollectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveFieldCollectiondefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveFieldCollectiondefaultApplicationProblemPlusJSONResponse) VisitSaveFieldCollectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CorrectFieldCollectionRequestObject struct {
+	Id     Id `json:"id"`
+	Params CorrectFieldCollectionParams
+	Body   *CorrectFieldCollectionJSONRequestBody
+}
+
+type CorrectFieldCollectionResponseObject interface {
+	VisitCorrectFieldCollectionResponse(w http.ResponseWriter) error
+}
+
+type CorrectFieldCollection200JSONResponse struct{ SavedJSONResponse }
+
+func (response CorrectFieldCollection200JSONResponse) VisitCorrectFieldCollectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CorrectFieldCollection202JSONResponse struct{ WaitsJSONResponse }
+
+func (response CorrectFieldCollection202JSONResponse) VisitCorrectFieldCollectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CorrectFieldCollectiondefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CorrectFieldCollectiondefaultApplicationProblemPlusJSONResponse) VisitCorrectFieldCollectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EnterFieldRequestObject struct {
+	Body *EnterFieldJSONRequestBody
+}
+
+type EnterFieldResponseObject interface {
+	VisitEnterFieldResponse(w http.ResponseWriter) error
+}
+
+type EnterField200JSONResponse Done
+
+func (response EnterField200JSONResponse) VisitEnterFieldResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EnterFielddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response EnterFielddefaultApplicationProblemPlusJSONResponse) VisitEnterFieldResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HandOverFieldRequestObject struct {
+	Params HandOverFieldParams
+	Body   *HandOverFieldJSONRequestBody
+}
+
+type HandOverFieldResponseObject interface {
+	VisitHandOverFieldResponse(w http.ResponseWriter) error
+}
+
+type HandOverField200JSONResponse FieldHandedOver
+
+func (response HandOverField200JSONResponse) VisitHandOverFieldResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HandOverFielddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response HandOverFielddefaultApplicationProblemPlusJSONResponse) VisitHandOverFieldResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetFieldOwnRequestObject struct {
+}
+
+type GetFieldOwnResponseObject interface {
+	VisitGetFieldOwnResponse(w http.ResponseWriter) error
+}
+
+type GetFieldOwn200JSONResponse FieldOwn
+
+func (response GetFieldOwn200JSONResponse) VisitGetFieldOwnResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetFieldOwndefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetFieldOwndefaultApplicationProblemPlusJSONResponse) VisitGetFieldOwnResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddFieldPhoneRequestObject struct {
+	Params AddFieldPhoneParams
+	Body   *AddFieldPhoneJSONRequestBody
+}
+
+type AddFieldPhoneResponseObject interface {
+	VisitAddFieldPhoneResponse(w http.ResponseWriter) error
+}
+
+type AddFieldPhone200JSONResponse Done
+
+func (response AddFieldPhone200JSONResponse) VisitAddFieldPhoneResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddFieldPhonedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AddFieldPhonedefaultApplicationProblemPlusJSONResponse) VisitAddFieldPhoneResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListOwnFieldCollectionsRequestObject struct {
+	Params ListOwnFieldCollectionsParams
+}
+
+type ListOwnFieldCollectionsResponseObject interface {
+	VisitListOwnFieldCollectionsResponse(w http.ResponseWriter) error
+}
+
+type ListOwnFieldCollections200JSONResponse FieldCollectionList
+
+func (response ListOwnFieldCollections200JSONResponse) VisitListOwnFieldCollectionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListOwnFieldCollectionsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListOwnFieldCollectionsdefaultApplicationProblemPlusJSONResponse) VisitListOwnFieldCollectionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayOutFieldRequestObject struct {
+	Id     Id `json:"id"`
+	Params PayOutFieldParams
+	Body   *PayOutFieldJSONRequestBody
+}
+
+type PayOutFieldResponseObject interface {
+	VisitPayOutFieldResponse(w http.ResponseWriter) error
+}
+
+type PayOutField200JSONResponse struct{ SavedJSONResponse }
+
+func (response PayOutField200JSONResponse) VisitPayOutFieldResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayOutField202JSONResponse struct{ WaitsJSONResponse }
+
+func (response PayOutField202JSONResponse) VisitPayOutFieldResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayOutFielddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response PayOutFielddefaultApplicationProblemPlusJSONResponse) VisitPayOutFieldResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFieldPhonesRequestObject struct {
+	Params ListFieldPhonesParams
+}
+
+type ListFieldPhonesResponseObject interface {
+	VisitListFieldPhonesResponse(w http.ResponseWriter) error
+}
+
+type ListFieldPhones200JSONResponse FieldPhoneList
+
+func (response ListFieldPhones200JSONResponse) VisitListFieldPhonesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFieldPhonesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListFieldPhonesdefaultApplicationProblemPlusJSONResponse) VisitListFieldPhonesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveFieldPhoneRequestObject struct {
+	Id     Id `json:"id"`
+	Params ApproveFieldPhoneParams
+	Body   *ApproveFieldPhoneJSONRequestBody
+}
+
+type ApproveFieldPhoneResponseObject interface {
+	VisitApproveFieldPhoneResponse(w http.ResponseWriter) error
+}
+
+type ApproveFieldPhone200JSONResponse struct{ SavedJSONResponse }
+
+func (response ApproveFieldPhone200JSONResponse) VisitApproveFieldPhoneResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveFieldPhonedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ApproveFieldPhonedefaultApplicationProblemPlusJSONResponse) VisitApproveFieldPhoneResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BlockFieldPhoneRequestObject struct {
+	Id     Id `json:"id"`
+	Params BlockFieldPhoneParams
+	Body   *BlockFieldPhoneJSONRequestBody
+}
+
+type BlockFieldPhoneResponseObject interface {
+	VisitBlockFieldPhoneResponse(w http.ResponseWriter) error
+}
+
+type BlockFieldPhone200JSONResponse struct{ SavedJSONResponse }
+
+func (response BlockFieldPhone200JSONResponse) VisitBlockFieldPhoneResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BlockFieldPhonedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response BlockFieldPhonedefaultApplicationProblemPlusJSONResponse) VisitBlockFieldPhoneResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetFieldRuleRequestObject struct {
+}
+
+type GetFieldRuleResponseObject interface {
+	VisitGetFieldRuleResponse(w http.ResponseWriter) error
+}
+
+type GetFieldRule200JSONResponse FieldRule
+
+func (response GetFieldRule200JSONResponse) VisitGetFieldRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetFieldRuledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetFieldRuledefaultApplicationProblemPlusJSONResponse) VisitGetFieldRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveFieldRuleRequestObject struct {
+	Params SaveFieldRuleParams
+	Body   *SaveFieldRuleJSONRequestBody
+}
+
+type SaveFieldRuleResponseObject interface {
+	VisitSaveFieldRuleResponse(w http.ResponseWriter) error
+}
+
+type SaveFieldRule200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveFieldRule200JSONResponse) VisitSaveFieldRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveFieldRule202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveFieldRule202JSONResponse) VisitSaveFieldRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveFieldRuledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveFieldRuledefaultApplicationProblemPlusJSONResponse) VisitSaveFieldRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFieldVisitsRequestObject struct {
+	Params ListFieldVisitsParams
+}
+
+type ListFieldVisitsResponseObject interface {
+	VisitListFieldVisitsResponse(w http.ResponseWriter) error
+}
+
+type ListFieldVisits200JSONResponse FieldVisitList
+
+func (response ListFieldVisits200JSONResponse) VisitListFieldVisitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFieldVisitsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListFieldVisitsdefaultApplicationProblemPlusJSONResponse) VisitListFieldVisitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveFieldVisitRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveFieldVisitParams
+	Body   *SaveFieldVisitJSONRequestBody
+}
+
+type SaveFieldVisitResponseObject interface {
+	VisitSaveFieldVisitResponse(w http.ResponseWriter) error
+}
+
+type SaveFieldVisit200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveFieldVisit200JSONResponse) VisitSaveFieldVisitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveFieldVisitdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveFieldVisitdefaultApplicationProblemPlusJSONResponse) VisitSaveFieldVisitResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -106086,6 +108553,60 @@ type StrictServerInterface interface {
 	// SaveExtraNumber Change the name of an extra number or switch it off
 	// (PUT /extra-numbers/{id})
 	SaveExtraNumber(ctx context.Context, request SaveExtraNumberRequestObject) (SaveExtraNumberResponseObject, error)
+	// ListFieldCash Officers who hold cash
+	// (GET /field-cash)
+	ListFieldCash(ctx context.Context, request ListFieldCashRequestObject) (ListFieldCashResponseObject, error)
+	// GetFieldChallenge Get something that the phone signs
+	// (POST /field-challenge)
+	GetFieldChallenge(ctx context.Context, request GetFieldChallengeRequestObject) (GetFieldChallengeResponseObject, error)
+	// ListFieldCollections What field officers collected
+	// (GET /field-collections)
+	ListFieldCollections(ctx context.Context, request ListFieldCollectionsRequestObject) (ListFieldCollectionsResponseObject, error)
+	// SaveFieldCollection Keep what a client gave outside the office
+	// (PUT /field-collections/{id})
+	SaveFieldCollection(ctx context.Context, request SaveFieldCollectionRequestObject) (SaveFieldCollectionResponseObject, error)
+	// CorrectFieldCollection Correct what a field officer collected
+	// (POST /field-collections/{id}/correct)
+	CorrectFieldCollection(ctx context.Context, request CorrectFieldCollectionRequestObject) (CorrectFieldCollectionResponseObject, error)
+	// EnterField Open the field app again with the key of the phone
+	// (POST /field-enter)
+	EnterField(ctx context.Context, request EnterFieldRequestObject) (EnterFieldResponseObject, error)
+	// HandOverField Hand collected cash over to a teller
+	// (POST /field-handovers)
+	HandOverField(ctx context.Context, request HandOverFieldRequestObject) (HandOverFieldResponseObject, error)
+	// GetFieldOwn The own phone and the cash the own hand holds
+	// (GET /field-own)
+	GetFieldOwn(ctx context.Context, request GetFieldOwnRequestObject) (GetFieldOwnResponseObject, error)
+	// AddFieldPhone Ask for the field app on this phone
+	// (POST /field-own)
+	AddFieldPhone(ctx context.Context, request AddFieldPhoneRequestObject) (AddFieldPhoneResponseObject, error)
+	// ListOwnFieldCollections What I collected
+	// (GET /field-own/collections)
+	ListOwnFieldCollections(ctx context.Context, request ListOwnFieldCollectionsRequestObject) (ListOwnFieldCollectionsResponseObject, error)
+	// PayOutField Pay a withdrawal outside the office from collected cash
+	// (PUT /field-payouts/{id})
+	PayOutField(ctx context.Context, request PayOutFieldRequestObject) (PayOutFieldResponseObject, error)
+	// ListFieldPhones Phones of field officers
+	// (GET /field-phones)
+	ListFieldPhones(ctx context.Context, request ListFieldPhonesRequestObject) (ListFieldPhonesResponseObject, error)
+	// ApproveFieldPhone Let the phone of a field officer in
+	// (POST /field-phones/{id}/approve)
+	ApproveFieldPhone(ctx context.Context, request ApproveFieldPhoneRequestObject) (ApproveFieldPhoneResponseObject, error)
+	// BlockFieldPhone Block the phone of a field officer and erase its data
+	// (POST /field-phones/{id}/block)
+	BlockFieldPhone(ctx context.Context, request BlockFieldPhoneRequestObject) (BlockFieldPhoneResponseObject, error)
+	// GetFieldRule How much cash officers may carry and how long without a connection
+	// (GET /field-rule)
+	GetFieldRule(ctx context.Context, request GetFieldRuleRequestObject) (GetFieldRuleResponseObject, error)
+	// SaveFieldRule Change how much cash officers may carry and how long without a connection
+	// (PUT /field-rule)
+	SaveFieldRule(ctx context.Context, request SaveFieldRuleRequestObject) (SaveFieldRuleResponseObject, error)
+	// ListFieldVisits Visits to clients
+	// (GET /field-visits)
+	ListFieldVisits(ctx context.Context, request ListFieldVisitsRequestObject) (ListFieldVisitsResponseObject, error)
+	// SaveFieldVisit Plan a visit or write down how it went
+	// (PUT /field-visits/{id})
+	SaveFieldVisit(ctx context.Context, request SaveFieldVisitRequestObject) (SaveFieldVisitResponseObject, error)
 	// UploadFile Keep a photo or a paper until a form that names it is sent
 	// (POST /files)
 	UploadFile(ctx context.Context, request UploadFileRequestObject) (UploadFileResponseObject, error)
@@ -114548,6 +117069,540 @@ func (sh *strictHandler) SaveExtraNumber(w http.ResponseWriter, r *http.Request,
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveExtraNumberResponseObject); ok {
 		if err := validResponse.VisitSaveExtraNumberResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListFieldCash operation middleware
+func (sh *strictHandler) ListFieldCash(w http.ResponseWriter, r *http.Request) {
+	var request ListFieldCashRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListFieldCash(ctx, request.(ListFieldCashRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListFieldCash")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListFieldCashResponseObject); ok {
+		if err := validResponse.VisitListFieldCashResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetFieldChallenge operation middleware
+func (sh *strictHandler) GetFieldChallenge(w http.ResponseWriter, r *http.Request) {
+	var request GetFieldChallengeRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetFieldChallenge(ctx, request.(GetFieldChallengeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetFieldChallenge")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetFieldChallengeResponseObject); ok {
+		if err := validResponse.VisitGetFieldChallengeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListFieldCollections operation middleware
+func (sh *strictHandler) ListFieldCollections(w http.ResponseWriter, r *http.Request, params ListFieldCollectionsParams) {
+	var request ListFieldCollectionsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListFieldCollections(ctx, request.(ListFieldCollectionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListFieldCollections")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListFieldCollectionsResponseObject); ok {
+		if err := validResponse.VisitListFieldCollectionsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveFieldCollection operation middleware
+func (sh *strictHandler) SaveFieldCollection(w http.ResponseWriter, r *http.Request, id Id, params SaveFieldCollectionParams) {
+	var request SaveFieldCollectionRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveFieldCollectionJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveFieldCollection(ctx, request.(SaveFieldCollectionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveFieldCollection")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveFieldCollectionResponseObject); ok {
+		if err := validResponse.VisitSaveFieldCollectionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CorrectFieldCollection operation middleware
+func (sh *strictHandler) CorrectFieldCollection(w http.ResponseWriter, r *http.Request, id Id, params CorrectFieldCollectionParams) {
+	var request CorrectFieldCollectionRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body CorrectFieldCollectionJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CorrectFieldCollection(ctx, request.(CorrectFieldCollectionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CorrectFieldCollection")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CorrectFieldCollectionResponseObject); ok {
+		if err := validResponse.VisitCorrectFieldCollectionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// EnterField operation middleware
+func (sh *strictHandler) EnterField(w http.ResponseWriter, r *http.Request) {
+	var request EnterFieldRequestObject
+
+	var body EnterFieldJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.EnterField(ctx, request.(EnterFieldRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "EnterField")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(EnterFieldResponseObject); ok {
+		if err := validResponse.VisitEnterFieldResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// HandOverField operation middleware
+func (sh *strictHandler) HandOverField(w http.ResponseWriter, r *http.Request, params HandOverFieldParams) {
+	var request HandOverFieldRequestObject
+
+	request.Params = params
+
+	var body HandOverFieldJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.HandOverField(ctx, request.(HandOverFieldRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "HandOverField")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(HandOverFieldResponseObject); ok {
+		if err := validResponse.VisitHandOverFieldResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetFieldOwn operation middleware
+func (sh *strictHandler) GetFieldOwn(w http.ResponseWriter, r *http.Request) {
+	var request GetFieldOwnRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetFieldOwn(ctx, request.(GetFieldOwnRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetFieldOwn")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetFieldOwnResponseObject); ok {
+		if err := validResponse.VisitGetFieldOwnResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AddFieldPhone operation middleware
+func (sh *strictHandler) AddFieldPhone(w http.ResponseWriter, r *http.Request, params AddFieldPhoneParams) {
+	var request AddFieldPhoneRequestObject
+
+	request.Params = params
+
+	var body AddFieldPhoneJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AddFieldPhone(ctx, request.(AddFieldPhoneRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddFieldPhone")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AddFieldPhoneResponseObject); ok {
+		if err := validResponse.VisitAddFieldPhoneResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListOwnFieldCollections operation middleware
+func (sh *strictHandler) ListOwnFieldCollections(w http.ResponseWriter, r *http.Request, params ListOwnFieldCollectionsParams) {
+	var request ListOwnFieldCollectionsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListOwnFieldCollections(ctx, request.(ListOwnFieldCollectionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListOwnFieldCollections")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListOwnFieldCollectionsResponseObject); ok {
+		if err := validResponse.VisitListOwnFieldCollectionsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PayOutField operation middleware
+func (sh *strictHandler) PayOutField(w http.ResponseWriter, r *http.Request, id Id, params PayOutFieldParams) {
+	var request PayOutFieldRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body PayOutFieldJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PayOutField(ctx, request.(PayOutFieldRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PayOutField")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PayOutFieldResponseObject); ok {
+		if err := validResponse.VisitPayOutFieldResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListFieldPhones operation middleware
+func (sh *strictHandler) ListFieldPhones(w http.ResponseWriter, r *http.Request, params ListFieldPhonesParams) {
+	var request ListFieldPhonesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListFieldPhones(ctx, request.(ListFieldPhonesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListFieldPhones")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListFieldPhonesResponseObject); ok {
+		if err := validResponse.VisitListFieldPhonesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ApproveFieldPhone operation middleware
+func (sh *strictHandler) ApproveFieldPhone(w http.ResponseWriter, r *http.Request, id Id, params ApproveFieldPhoneParams) {
+	var request ApproveFieldPhoneRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body ApproveFieldPhoneJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ApproveFieldPhone(ctx, request.(ApproveFieldPhoneRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ApproveFieldPhone")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ApproveFieldPhoneResponseObject); ok {
+		if err := validResponse.VisitApproveFieldPhoneResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// BlockFieldPhone operation middleware
+func (sh *strictHandler) BlockFieldPhone(w http.ResponseWriter, r *http.Request, id Id, params BlockFieldPhoneParams) {
+	var request BlockFieldPhoneRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body BlockFieldPhoneJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.BlockFieldPhone(ctx, request.(BlockFieldPhoneRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BlockFieldPhone")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(BlockFieldPhoneResponseObject); ok {
+		if err := validResponse.VisitBlockFieldPhoneResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetFieldRule operation middleware
+func (sh *strictHandler) GetFieldRule(w http.ResponseWriter, r *http.Request) {
+	var request GetFieldRuleRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetFieldRule(ctx, request.(GetFieldRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetFieldRule")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetFieldRuleResponseObject); ok {
+		if err := validResponse.VisitGetFieldRuleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveFieldRule operation middleware
+func (sh *strictHandler) SaveFieldRule(w http.ResponseWriter, r *http.Request, params SaveFieldRuleParams) {
+	var request SaveFieldRuleRequestObject
+
+	request.Params = params
+
+	var body SaveFieldRuleJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveFieldRule(ctx, request.(SaveFieldRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveFieldRule")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveFieldRuleResponseObject); ok {
+		if err := validResponse.VisitSaveFieldRuleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListFieldVisits operation middleware
+func (sh *strictHandler) ListFieldVisits(w http.ResponseWriter, r *http.Request, params ListFieldVisitsParams) {
+	var request ListFieldVisitsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListFieldVisits(ctx, request.(ListFieldVisitsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListFieldVisits")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListFieldVisitsResponseObject); ok {
+		if err := validResponse.VisitListFieldVisitsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveFieldVisit operation middleware
+func (sh *strictHandler) SaveFieldVisit(w http.ResponseWriter, r *http.Request, id Id, params SaveFieldVisitParams) {
+	var request SaveFieldVisitRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveFieldVisitJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveFieldVisit(ctx, request.(SaveFieldVisitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveFieldVisit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveFieldVisitResponseObject); ok {
+		if err := validResponse.VisitSaveFieldVisitResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

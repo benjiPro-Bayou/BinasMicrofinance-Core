@@ -38,6 +38,7 @@ type tester struct {
 	appKey  string
 	codes   []string // recovery codes
 	header  map[string]string
+	door    string // what stands before /v1: the entry of the field app
 	origin  string // network address, 10.0.0.7 when empty
 	// second says yes to what this one asks. Without it, a change waits.
 	second *tester
@@ -174,7 +175,7 @@ func (s tester) sendOnly(method, path string, body any, number uuid.UUID) (int, 
 		}
 		content = string(b)
 	}
-	r := httptest.NewRequest(method, "http://"+s.copy.config.Hosts[0]+"/v1"+path, strings.NewReader(content))
+	r := httptest.NewRequest(method, "http://"+s.copy.config.Hosts[0]+s.door+"/v1"+path, strings.NewReader(content))
 	if number != uuid.Nil {
 		r.Header.Set("Request-Number", number.String())
 	}
@@ -188,6 +189,9 @@ func (s tester) sendOnly(method, path string, body any, number uuid.UUID) (int, 
 	}
 	w := httptest.NewRecorder()
 	s.app.Handler().ServeHTTP(w, r)
+	if t := w.Header().Get(fieldToken); t != "" {
+		s.header[fieldToken] = t
+	}
 	for _, c := range w.Result().Cookies() {
 		if !c.Secure || !c.HttpOnly || c.SameSite != http.SameSiteStrictMode || c.Path != "/" || c.Domain != "" {
 			s.t.Errorf("the cookie %s is not protected: %v", c.Name, c)

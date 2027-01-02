@@ -69,14 +69,15 @@ export function SheetView({ of: { sheet: s, note, clients }, client, receipt }: 
         { name: 'Cash', value: money({ currency: s.currency, amount: s.total }) },
         { name: 'For loans', value: amount(s.loans), note: `${amount(due)} was due` },
         { name: 'Into savings', value: amount(s.savings) },
+        ...(s.paid_out && /[1-9]/.test(s.paid_out) ? [{ name: 'Paid to clients', value: amount(s.paid_out), note: 'Taken off the cash' }] : []),
         ...(attended ? [{ name: 'Came', value: `${clients.filter((c) => c.came === 'present' || c.came === 'late').length} of ${clients.filter((c) => c.came).length}` }] : []),
       ]} />
       <Details items={[
         ['State', <Chip key="state" tone={sheetStates[s.state][1]}>{sheetStates[s.state][0]}</Chip>], ...(s.reason ? [['Why', s.reason] as [string, string]] : []),
-        ['Day', fullDay(s.day)], ['Office', s.office.name], ['Written by', `${s.by.name}, ${fullTime(s.made_at)}`],
+        ['Day', fullDay(s.day)], ['Office', s.office.name], ['Written by', `${s.by.name}, ${fullTime(s.made_at)}${s.from_field ? ', from the field app' : ''}`],
         ...(s.received_by ? [['Cash counted by', `${s.received_by}, ${fullTime(s.received_at!)}`] as [string, string]] : []), ...(note ? [['Note', note] as [string, string]] : []),
       ]} />
-      <Table label="Payments" rows={lines} rowKey={(l) => l.key} total={['Total', '', amount(due), amount(s.total), ...(attended ? [''] : [])]} columns={[
+      <Table label="Payments" rows={lines} rowKey={(l) => l.key} total={['Total', '', amount(due), amount(plus(s.loans, s.savings)), ...(attended ? [''] : [])]} columns={[
         { name: 'Client', cell: (l) => whom(l, client) }, { name: 'For', cell: (l) => ('paid' in (l.loan ?? l.saving ?? {}) ? what(l) : '') },
         { name: 'Due', right: true, cell: (l) => l.loan && amount(l.loan.due) }, { name: 'Paid', right: true, cell: paid },
         ...(attended ? [{ name: 'Attendance', cell: (l: Line) => l.first && l.client.came && came[l.client.came] }] : []),

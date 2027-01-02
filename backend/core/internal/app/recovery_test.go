@@ -304,5 +304,6 @@ func (s tester) lateLoans(names map[string]string) {
 			"guarantors": []object{{"client_id": stands, "amount": "20000", "relationship": "Friend", "answer": "yes"}}})
 		l.paysOut(id, client, account, nil, "")
 	}
+	s.fieldSamples(l)
 	s.nights("2026-12-23")
 }

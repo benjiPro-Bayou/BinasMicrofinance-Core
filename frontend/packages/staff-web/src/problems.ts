@@ -628,6 +628,9 @@ const texts: Record<string, string> = {
   not_your_version: 'Only the one who made this version asks for the approval. Make a new one from the books.',
   check_says_no: 'A check of this report says no, so nobody can approve it.',
   sms_price_missing: 'Nobody has set the price of an SMS yet, so the cost cannot be shown. Set it at "Price and speed".',
+  own_phone: 'Somebody else lets your own phone in.',
+  field_over: 'The teller has this entry already, or it was taken away.',
+  sheet_field: 'This sheet comes from the field app. Correct its entries under "Field work".',
   bulk_nobody: 'No client would get this message.',
   bulk_grew: 'More people would get it now, or it costs more than was counted. Count again.',
   bulk_over: 'This message is paused or over already.',
@@ -645,7 +648,7 @@ const named = new Set(['wallet_rules', 'wallet_there', 'wallets_none', 'wallets_
   'value_wrong', 'country_unknown', 'contract_order', 'partner_code_fixed', 'address_form', 'address_twice', 'service_twice', 'direction_wrong', 'field_twice', 'secret_in_settings', 'answer_twice', 'levels_order', 'use_twice', 'use_kind', 'limits_order', 'hours_order', 'fee_steps_order', 'simulator_live',
   'partner_unknown', 'partner_twice', 'bank_unknown', 'choice_twice', 'partner_code_used',
   'mini_app_orders', 'mini_app_closed', 'form_orders', 'bill_number_form', 'bill_late', 'bill_amount', 'bill_paid', 'bill_none', 'bill_missing', 'bills_no_file', 'partner_hours', 'partner_amount', 'partner_client_day', 'partner_day_full', 'partner_money_low', 'partner_open_full', 'no_partner', 'cost_changed', 'message_wrong', 'partner_not_ready', 'partner_service_off', 'partner_program_away', 'partner_no_secret', 'partner_on', 'partner_off', 'settings_later', 'contract_over', 'partner_not_tested', 'service_not_stopped',
-  'nothing_open', 'settlement_changed', 'settlement_twice', 'report_twice', 'difference_gone', 'return_too_much', 'partner_no_return', 'return_twice', 'payment_not_paid', 'dispute_there', 'dispute_ended', 'copy_unreadable', 'file_not_there', 'partner_files_closed', 'no_daily_file', 'load_twice', 'partner_no_load', 'payment_not_open', 'bank_closed', 'fee_too_high', 'name_missing', 'service_missing', 'form_value', 'menu_too_long', 'form_partner']);
+  'nothing_open', 'settlement_changed', 'settlement_twice', 'report_twice', 'difference_gone', 'return_too_much', 'partner_no_return', 'return_twice', 'payment_not_paid', 'dispute_there', 'dispute_ended', 'copy_unreadable', 'file_not_there', 'partner_files_closed', 'no_daily_file', 'load_twice', 'partner_no_load', 'payment_not_open', 'bank_closed', 'fee_too_high', 'name_missing', 'service_missing', 'form_value', 'menu_too_long', 'form_partner', 'does_not_fit']);
 
 export type Problem = { code: string; text: string; field?: string };
 

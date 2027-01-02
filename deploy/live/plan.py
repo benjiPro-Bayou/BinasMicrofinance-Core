@@ -20,7 +20,7 @@ DATABASE, PATRONI, DECIDER, DECIDER_PEER, VAULT, VAULT_PEER, STORAGE = 5432, 800
 ENTRY, ENTRY_MEASURED, CORE, CORE_INSIDE, PORTAL = 443, 8405, 8443, 8444, 8445
 MESSAGE, MESSAGE_INSIDE, REPORT, REPORT_INSIDE, WORKER, PORTAL_ONLY_HERE = 8453, 8454, 8463, 8464, 8471, 3000
 PARTNER, PARTNER_INSIDE, ENTRY_PARTNERS = 8473, 8474, 8440
-CLIENT, ENTRY_CLIENTS = 8483, 8441
+CLIENT, ENTRY_CLIENTS, ENTRY_FIELD = 8483, 8441, 8442
 MACHINE_MEASURED, LOG_MEASURED, LOGS, MONITOR, ALERTS = 9100, 9598, 6000, 9090, 9093
 MESSAGE_USER, PARTNER_USER = 65533, 65531  # only these may reach the outside
 
@@ -152,7 +152,7 @@ class Plan:
             if program == "client":
                 one["hosts"] = self.plan["client_hosts"]
             if program == "core":
-                one["hosts"] = self.plan["hosts"]
+                one["hosts"] = self.plan["hosts"] + self.plan.get("field_hosts", [])
                 one["audit_storage"] = {"endpoint": f"{copies}:{STORAGE}", "bucket": f"core-{code}-audit",
                                         "secret": f"core-{code}/audit-storage", "keep_days": 3653}
                 # Photos and papers lie at both sites.
@@ -202,6 +202,7 @@ telemetry {{
             "programs": [(ENTRY, self.plan["staff_networks"] + admins + monitors), (ENTRY_MEASURED, monitors),
                          *([(ENTRY_PARTNERS, self.plan["partner_networks"])] if self.plan.get("partner_networks") else []),
                          *([(ENTRY_CLIENTS, self.plan["client_networks"])] if self.plan.get("client_networks") else []),
+                         *([(ENTRY_FIELD, self.plan["field_networks"])] if self.plan.get("field_networks") else []),
                          *((port, at("programs", near)) for port in (CORE, CORE_INSIDE, PORTAL, MESSAGE_INSIDE, REPORT_INSIDE, PARTNER, PARTNER_INSIDE, CLIENT))],
             "monitor": [(MONITOR, admins + monitors), (ALERTS, admins + monitors), (LOGS, [m["address"] for _, m in self.machines])],
         }[p.kind]
@@ -302,7 +303,7 @@ table inet binas {{
             for p in parts:
                 certificates.append((p.kind, p.names()))
                 if p.kind == "programs":
-                    certificates.append(("entry", self.plan["hosts"] + self.plan["client_hosts"]))
+                    certificates.append(("entry", self.plan["hosts"] + self.plan["client_hosts"] + self.plan.get("field_hosts", [])))
                     for program, who in (("core", "app"), ("core", "owner"), ("message", "app"), ("message", "owner"), ("report", "app"), ("partner", "app"), ("partner", "owner"), ("client", "app"), ("client", "owner")):
                         put(folder / f"{program}-{who}" / "institutions.json", self.institutions(program, who, p.site))
                 elif p.kind == "vault":

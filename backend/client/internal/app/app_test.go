@@ -296,3 +296,21 @@ func TestWhoIsRefused(t *testing.T) {
 	s.expect("the start is open", s.problem("GET", "/start", "", ""), "200 ")
 	s.expect("who is signed in goes on", s.problem("GET", "/me", "session-1", ""), "200 ")
 }
+
+// The work in the background only tidies up, hours apart. Nobody waits because
+// it is long ago, and the entry sends people here all day.
+func TestReadyBetweenTheWorkInTheBackground(t *testing.T) {
+	s := newScene(t)
+	ready := func() int {
+		w := httptest.NewRecorder()
+		s.app.Handler().ServeHTTP(w, httptest.NewRequest("GET", "/v1/health/ready", nil))
+		return w.Code
+	}
+	if code := ready(); code != http.StatusOK {
+		t.Errorf("without work for a long time: %d", code)
+	}
+	s.app.Stop()
+	if code := ready(); code != http.StatusServiceUnavailable {
+		t.Errorf("while it stops: %d", code)
+	}
+}

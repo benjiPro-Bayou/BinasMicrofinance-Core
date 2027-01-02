@@ -24,6 +24,7 @@ export const records: Record<string, string> = {
   'authority.ratio': 'Ratio', 'authority.form': 'What the authority wants', 'authority.report': 'Report for the authority',
   'watch.list': 'Watch list', 'watch.load': 'File with names', 'watch.rule': 'When names are alike', 'watch.hit': 'Name like one on a list', 'watch.found': 'Names like those on a list',
   'wallets.cover': 'Money for the mobile wallets', 'phoneloans.offer': 'Loan on the phone', 'bulk.message': 'Message to many clients', 'bulk.automatic': 'Automatic message', 'bulk.rule': 'Price and speed of messages to many', 'miniapps.app': 'Mini app', 'aliases.alias': 'Alias', 'aliases.extra': 'Extra numbers of an account', 'aliases.rule': 'Rules for aliases',
+  'field.phone': 'Phone of a loan officer', 'field.rule': 'Rules for field phones', 'field.collection': 'Money taken outside', 'field.payout': 'Money paid outside', 'field.visit': 'Visit',
   'provisions.month': 'Provisions of a month', 'provisions.rule': 'Rule for provisions', 'possible.debt': 'Possible debt',
 };
 /** Groups and centers are kept like clients, so only the action tells them apart. */

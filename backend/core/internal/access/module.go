@@ -207,6 +207,7 @@ type Visitor struct {
 	Token  string // of the session
 	Known  string // the secret of this browser, kept for a year
 	Key    string // of another system, instead of a session
+	Field  bool   // the field app, which has its own entry
 }
 
 func problem(status int, code, message string) httpapi.Problem {

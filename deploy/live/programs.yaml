@@ -167,6 +167,7 @@ services:
       BINAS_ENTRY_TLS: ssl crt /run/entry/both.pem ssl-min-ver TLSv1.2 alpn h2,http/1.1
       BINAS_ENTRY_PARTNERS: ":8440"
       BINAS_ENTRY_CLIENTS: ":8441"
+      BINAS_ENTRY_FIELD: ":8442"
       BINAS_ENTRY_READY: 127.0.0.1:8080
       BINAS_MEASURED: ":8405"
       BINAS_MEASURED_TLS: ssl crt /run/settings/both.pem ssl-min-ver TLSv1.2

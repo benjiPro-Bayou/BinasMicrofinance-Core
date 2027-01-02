@@ -49,7 +49,7 @@ BROWSER_computer = --project=computer --project=app
 BROWSER_phone = --project=phone
 
 test-portal: ## the finished builds of the portals in a real browser, with the real core
-	cd frontend && npm run build -w @binas/office-portal -w @binas/branch-portal -w @binas/online-portal -w @binas/client-app
+	cd frontend && npm run build -w @binas/office-portal -w @binas/branch-portal -w @binas/online-portal -w @binas/client-app -w @binas/field-app
 	tests/servers.sh start $(TEST_PORT)
 	cd frontend && $$(../tests/servers.sh settings $(TEST_PORT)) npm run e2e -- $(BROWSER_$(PART)); \
 		result=$$?; ../tests/servers.sh stop $(TEST_PORT); exit $$result

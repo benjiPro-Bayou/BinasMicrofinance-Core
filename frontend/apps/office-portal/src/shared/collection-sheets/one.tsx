@@ -20,7 +20,7 @@ export function SheetPage({ id }: { id: string }) {
 
 function One({ of, again }: { of: SheetFull; again: () => void }) {
   const [open, setOpen] = useState<'change' | 'end'>();
-  const may = useRights().makes(right) && (of.sheet.state === 'open' || of.sheet.state === 'returned');
+  const may = useRights().makes(right) && !of.sheet.from_field && (of.sheet.state === 'open' || of.sheet.state === 'returned');
   return (
     <>
       <PageHead title={from(of.sheet)} crumb="Collection sheets">
@@ -28,6 +28,7 @@ function One({ of, again }: { of: SheetFull; again: () => void }) {
         <Button icon={Printer} onClick={() => window.print()}>Print</Button>
       </PageHead>
       {of.sheet.state === 'returned' && <Note tone="wait">The teller gave this sheet back: {of.sheet.reason}</Note>}
+      {of.sheet.from_field && of.sheet.state !== 'received' && <Note>This sheet comes from the field app. Mistakes are corrected under &quot;Field work&quot;.</Note>}
       {of.sheet.state === 'open' && <Note>Bring the cash to a teller. Nothing is booked before the teller has counted it.</Note>}
       {open === 'end' && <End of={of} close={() => setOpen(undefined)} done={again} />}
       {open === 'change' ? <ChangeSheet of={of} close={() => setOpen(undefined)} done={again} /> : <SheetView of={of} client="/back-office/clients" />}
