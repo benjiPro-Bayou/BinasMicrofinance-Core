@@ -72,6 +72,11 @@ client /online/health > /dev/null && client /online | grep -q "<html" || fail "o
 client /v1/system | grep -q release && fail "the app reaches the core"
 docker exec "$prefix-client" nc -z -w 2 "$(address app-a)" 443 && fail "clients reach the door of the staff"
 
+step "the app of a loan officer reaches only its own part of the core"
+field() { docker exec "$prefix-client" curl -s -o /dev/null -w '%{http_code}' --max-time 5 --cacert /authority.pem --resolve "field.example.et:8442:$(address app-a)" "https://field.example.et:8442$1"; }
+[ "$(field /field/v1/field-own)" = 401 ] || fail "the field app does not reach the core"
+for place in /v1/system /app/v1/start /office /field/v1/health/ready; do case "$(field $place)" in 403|404) ;; *) fail "the field app reaches $place";; esac; done
+
 step "reports read the copy"
 readers() { sql "$1" -c "SELECT count(*) FROM pg_stat_activity WHERE datname = 'core_sample' AND usename LIKE 'v-approle-report%'"; }
 from_copy() { [ "$(readers 2)" -gt 0 ]; }

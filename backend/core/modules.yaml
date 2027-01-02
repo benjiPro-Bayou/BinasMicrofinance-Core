@@ -98,3 +98,6 @@ phoneloans: [organisation, products, clients, accounts, loans, forms]
 # One message to many clients, and messages that go out by themselves.
 bulk: [organisation, messages, clients, groups, accounts, loans]
 paying: [organisation, messages, numbers, clients, accounts, loans, aliases, partners, payments, miniapps, phoneloans]
+# The app of officers outside the office: their phones, the cash they hold and
+# whom they visit. The teller books the cash with a collection sheet.
+field: [organisation, access, ledger, clients, accounts, cash, loans, collections]

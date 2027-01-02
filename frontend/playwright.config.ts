@@ -33,6 +33,6 @@ export default defineConfig({
     { name: `${name} sign in`, testMatch: 'tests/sign-in.setup.ts', use },
     { name, testMatch: 'apps/{office,branch}-portal/tests/*.spec.ts', use: { ...use, storageState: `test-results/${name}.json` }, dependencies: [`${name} sign in`] },
   ]),
-  // What clients use: the app, with a browser in place of a phone, and online banking. The page that the tests get is the one of the staff.
-  { name: 'app', testMatch: 'apps/{client-app,online-portal}/tests/*.spec.ts', use: { ...sizes[0]!.use, storageState: 'test-results/computer.json' }, dependencies: ['computer sign in'] }],
+  // What clients use: the app, with a browser in place of a phone, and online banking. And the app of the field officers. The page that the tests get is the one of the staff.
+  { name: 'app', testMatch: 'apps/{client-app,field-app,online-portal}/tests/*.spec.ts', use: { ...sizes[0]!.use, storageState: 'test-results/computer.json' }, dependencies: ['computer sign in'] }],
 });

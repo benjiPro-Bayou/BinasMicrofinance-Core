@@ -10709,6 +10709,306 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Saved" }
         default: { $ref: "#/components/responses/Problem" }
+  /field-challenge:
+    post:
+      operationId: getFieldChallenge
+      summary: Get something that the phone signs
+      x-action: field.phone.challenge
+      responses:
+        "200":
+          description: Get something that the phone signs
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FieldChallenge" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-enter:
+    post:
+      operationId: enterField
+      summary: Open the field app again with the key of the phone
+      description: The session comes in the header Field-Token
+      x-action: field.phone.enter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FieldEnter" }
+      responses:
+        "200":
+          description: Open the field app again with the key of the phone
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-own:
+    get:
+      operationId: getFieldOwn
+      summary: The own phone and the cash the own hand holds
+      x-action: field.own.view
+      responses:
+        "200":
+          description: The own phone and the cash the own hand holds
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FieldOwn" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: addFieldPhone
+      summary: Ask for the field app on this phone
+      x-action: field.own.add
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FieldPhoneInput" }
+      responses:
+        "200":
+          description: Ask for the field app on this phone
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-own/collections:
+    get:
+      operationId: listOwnFieldCollections
+      summary: What I collected
+      x-action: field.own.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: What I collected
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FieldCollectionList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-phones:
+    get:
+      operationId: listFieldPhones
+      summary: Phones of field officers
+      x-action: field.phone.view
+      parameters:
+        - { name: state, in: query, schema: { $ref: "#/components/schemas/FieldPhoneState" } }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Phones of field officers
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FieldPhoneList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-phones/{id}/approve:
+    post:
+      operationId: approveFieldPhone
+      summary: Let the phone of a field officer in
+      x-action: field.phone.approve
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FieldPhoneApprove" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-phones/{id}/block:
+    post:
+      operationId: blockFieldPhone
+      summary: Block the phone of a field officer and erase its data
+      x-action: field.phone.block
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FieldPhoneBlock" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-rule:
+    get:
+      operationId: getFieldRule
+      summary: How much cash officers may carry and how long without a connection
+      x-action: field.rule.view
+      responses:
+        "200":
+          description: How much cash officers may carry and how long without a connection
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FieldRule" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveFieldRule
+      summary: Change how much cash officers may carry and how long without a connection
+      x-action: field.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FieldRuleInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-cash:
+    get:
+      operationId: listFieldCash
+      summary: Officers who hold cash
+      x-action: field.cash.view
+      responses:
+        "200":
+          description: Officers who hold cash
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FieldCashList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-collections:
+    get:
+      operationId: listFieldCollections
+      summary: What field officers collected
+      x-action: field.cash.view
+      parameters:
+        - { name: user, in: query, schema: { type: string, format: uuid } }
+        - { name: state, in: query, schema: { $ref: "#/components/schemas/FieldCollectionState" } }
+        - { name: problem, in: query, description: Only what does not fit, schema: { type: boolean } }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: What field officers collected
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FieldCollectionList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-collections/{id}:
+    put:
+      operationId: saveFieldCollection
+      summary: Keep what a client gave outside the office
+      description: It is always kept. What does not fit is marked and decided later
+      x-action: field.cash.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FieldCollectionInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-collections/{id}/correct:
+    post:
+      operationId: correctFieldCollection
+      summary: Correct what a field officer collected
+      x-action: field.cash.correct
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FieldCorrection" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-handovers:
+    post:
+      operationId: handOverField
+      summary: Hand collected cash over to a teller
+      x-action: field.cash.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FieldHandOver" }
+      responses:
+        "200":
+          description: Hand collected cash over to a teller
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FieldHandedOver" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-payouts/{id}:
+    put:
+      operationId: payOutField
+      summary: Pay a withdrawal outside the office from collected cash
+      x-action: field.cash.pay
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FieldPayoutInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-visits:
+    get:
+      operationId: listFieldVisits
+      summary: Visits to clients
+      x-action: field.visit.view
+      parameters:
+        - { name: user, in: query, schema: { type: string, format: uuid } }
+        - { name: from, in: query, schema: { $ref: "#/components/schemas/Day" } }
+        - { name: to, in: query, schema: { $ref: "#/components/schemas/Day" } }
+      responses:
+        "200":
+          description: Visits to clients
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FieldVisitList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /field-visits/{id}:
+    put:
+      operationId: saveFieldVisit
+      summary: Plan a visit or write down how it went
+      x-action: field.visit.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FieldVisitInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
   /bulk-rule:
     get:
       operationId: getBulkRule
@@ -16660,6 +16960,8 @@ components:
         received_by: { type: string }
         received_at: { type: string, format: date-time }
         reason: { type: string, description: Why it was given back or given up }
+        from_field: { type: boolean, description: The field app filled it }
+        paid_out: { type: string, description: What the officer paid to clients from it. The total is without it }
     CollectionSheetList:
       type: object
       required: [items]
@@ -21955,6 +22257,223 @@ components:
       properties:
         languages: { type: array, items: { $ref: "#/components/schemas/MenuLanguage" }, description: The main one first }
         items: { type: array, items: { $ref: "#/components/schemas/AutomaticMessage" } }
+    FieldChallenge:
+      type: object
+      required: [nonce, ends_at, institution]
+      properties:
+        institution: { type: string, description: Its code stands in what the phone signs }
+        nonce: { type: string }
+        ends_at: { type: string, format: date-time }
+    FieldEnter:
+      type: object
+      required: [phone_id, nonce, signature]
+      properties:
+        phone_id: { type: string, format: uuid }
+        nonce: { type: string, minLength: 1, maxLength: 100 }
+        signature: { type: string, format: byte, maxLength: 200 }
+    FieldPhoneState:
+      type: string
+      enum: [waiting, active, blocked]
+      x-enum-varnames: [FieldWaiting, FieldActive, FieldBlocked]
+      description: "blocked: its data is erased at its next connection"
+    FieldPhoneInput:
+      type: object
+      required: [key, nonce, signature, model, system, app]
+      properties:
+        key: { type: string, format: byte, maxLength: 400 }
+        nonce: { type: string, minLength: 1, maxLength: 100 }
+        signature: { type: string, format: byte, maxLength: 200 }
+        model: { type: string, minLength: 1, maxLength: 80 }
+        system: { type: string, minLength: 1, maxLength: 60 }
+        app: { type: string, minLength: 1, maxLength: 40 }
+    FieldPhone:
+      type: object
+      required: [id, number, user, office, model, system, app, state, made_at, seen_at, version]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: integer, description: Begins the numbers of its receipts }
+        user: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        model: { type: string }
+        system: { type: string }
+        app: { type: string }
+        state: { $ref: "#/components/schemas/FieldPhoneState" }
+        reason: { type: string }
+        made_at: { type: string, format: date-time }
+        seen_at: { type: string, format: date-time }
+        erased_at: { type: string, format: date-time, description: When the blocked phone erased its data }
+        version: { type: integer }
+    FieldPhoneList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/FieldPhone" } }
+        next: { type: string }
+    FieldPhoneApprove:
+      type: object
+      required: [version]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+    FieldPhoneBlock:
+      type: object
+      required: [version, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    FieldRule:
+      type: object
+      required: [version, currency, most_cash, offline_hours, lock_minutes, password_days]
+      properties:
+        version: { type: integer }
+        currency: { type: string }
+        most_cash: { type: string }
+        offline_hours: { type: integer, minimum: 1, maximum: 168, description: So long an officer collects without a connection }
+        lock_minutes: { type: integer, minimum: 1, maximum: 60 }
+        password_days: { type: integer, minimum: 1, maximum: 90, description: After so many days the password and a code are asked again }
+    FieldRuleInput:
+      type: object
+      required: [version, most_cash, offline_hours, lock_minutes, password_days]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        most_cash: { $ref: "#/components/schemas/Amount" }
+        offline_hours: { type: integer, minimum: 1, maximum: 168, description: So long an officer collects without a connection }
+        lock_minutes: { type: integer, minimum: 1, maximum: 60 }
+        password_days: { type: integer, minimum: 1, maximum: 90, description: After so many days the password and a code are asked again }
+    FieldCash:
+      type: object
+      required: [user, currency, collected, paid_out, holds, handed, problems, over]
+      properties:
+        user: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        collected: { type: string, description: What no teller counted yet }
+        paid_out: { type: string }
+        holds: { type: string }
+        handed: { type: string, description: The part that waits for a teller }
+        problems: { type: integer, description: Entries that do not fit }
+        since: { type: string, format: date-time }
+        over: { type: boolean, description: More than an officer may carry }
+    FieldCashList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/FieldCash" } }
+    FieldOwn:
+      type: object
+      required: [rule, day, cash]
+      properties:
+        rule: { $ref: "#/components/schemas/FieldRule" }
+        day: { $ref: "#/components/schemas/Day" }
+        cash: { type: array, items: { $ref: "#/components/schemas/FieldCash" } }
+        employee_id: { type: string, format: uuid }
+        phone: { $ref: "#/components/schemas/FieldPhone" }
+        store_key: { type: string, format: byte, description: Opens the data on the phone. Given only after the password and a code }
+    FieldCollectionState:
+      type: string
+      enum: [held, handed, booked, cancelled]
+      x-enum-varnames: [FieldHeld, FieldHanded, FieldBooked, FieldCancelled]
+      description: "handed: a teller has not counted it yet"
+    FieldCollectionInput:
+      type: object
+      required: [receipt, client_id, currency, amount, taken_at]
+      properties:
+        receipt: { type: integer, minimum: 1, maximum: 2000000000, description: The next number of this phone }
+        client_id: { type: string, format: uuid }
+        loan_id: { type: string, format: uuid }
+        account_id: { type: string, format: uuid }
+        currency: { type: string, minLength: 3, maxLength: 3 }
+        amount: { $ref: "#/components/schemas/Amount" }
+        paid_by: { type: string, minLength: 1, maxLength: 120 }
+        note: { type: string, minLength: 1, maxLength: 300 }
+        taken_at: { type: string, format: date-time }
+    FieldCollection:
+      type: object
+      required: [id, receipt, user, client, number, currency, amount, taken_at, came_at, state, version]
+      properties:
+        id: { type: string, format: uuid }
+        receipt: { type: string }
+        user: { $ref: "#/components/schemas/Named" }
+        client: { $ref: "#/components/schemas/Named" }
+        loan_id: { type: string, format: uuid }
+        account_id: { type: string, format: uuid }
+        number: { type: string, description: Of the loan or the account }
+        currency: { type: string }
+        amount: { type: string }
+        paid_by: { type: string }
+        note: { type: string }
+        taken_at: { type: string, format: date-time, description: By the clock of the phone }
+        came_at: { type: string, format: date-time }
+        problem: { type: string, description: Why it cannot be booked as it is }
+        reason: { type: string, description: Of a correction }
+        state: { $ref: "#/components/schemas/FieldCollectionState" }
+        sheet_id: { type: string, format: uuid }
+        version: { type: integer }
+    FieldCollectionList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/FieldCollection" } }
+        next: { type: string }
+    FieldCorrection:
+      type: object
+      required: [version, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        cancel: { type: boolean, description: The client never gave this or got it back }
+        client_id: { type: string, format: uuid }
+        loan_id: { type: string, format: uuid }
+        account_id: { type: string, format: uuid }
+        amount: { $ref: "#/components/schemas/Amount" }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    FieldHandOver:
+      type: object
+      required: [currency]
+      properties:
+        currency: { type: string, minLength: 3, maxLength: 3 }
+    FieldHandedOver:
+      type: object
+      required: [sheet_id]
+      properties:
+        sheet_id: { type: string, format: uuid }
+    FieldPayoutInput:
+      type: object
+      required: [account_id, amount]
+      properties:
+        account_id: { type: string, format: uuid }
+        amount: { $ref: "#/components/schemas/Amount" }
+        signed_by: { type: array, maxItems: 40, items: { type: string, format: uuid } }
+        note: { type: string, minLength: 1, maxLength: 300 }
+    FieldVisitState:
+      type: string
+      enum: [planned, done, missed]
+      x-enum-varnames: [FieldPlanned, FieldDone, FieldMissed]
+      description: "missed: nobody was there"
+    FieldVisitInput:
+      type: object
+      required: [version, client_id, day, purpose, state]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        client_id: { type: string, format: uuid }
+        day: { $ref: "#/components/schemas/Day" }
+        purpose: { type: string, minLength: 1, maxLength: 120 }
+        state: { $ref: "#/components/schemas/FieldVisitState" }
+        note: { type: string, minLength: 1, maxLength: 300 }
+    FieldVisit:
+      type: object
+      required: [id, version, user, client, day, purpose, state]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        user: { $ref: "#/components/schemas/Named" }
+        client: { $ref: "#/components/schemas/Named" }
+        day: { $ref: "#/components/schemas/Day" }
+        purpose: { type: string }
+        state: { $ref: "#/components/schemas/FieldVisitState" }
+        note: { type: string }
+    FieldVisitList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/FieldVisit" } }
     BulkRule:
       type: object
       required: [version, sms_price, currency, per_minute]

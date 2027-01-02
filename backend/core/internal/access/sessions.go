@@ -37,6 +37,8 @@ type session struct {
 	User      uuid.UUID
 	Step      coreapi.SessionStep
 	CreatedAt time.Time
+	Phone     *uuid.UUID // of the field app
+	ByKey     bool       // that phone signed, nobody wrote a password
 }
 
 func newSecret() (string, error) {
@@ -51,19 +53,21 @@ func sessionHash(keys *personal.Keys, id uuid.UUID, secret string) []byte {
 
 // readSession finds the session of a token. The place in the browser is not
 // trusted: the secret must fit, and all times come from the database.
-func readSession(ctx context.Context, q database.Querier, keys *personal.Keys, r rules, token string) (s session, err error) {
-	number, secret, _ := strings.Cut(token, ".")
+// A session of the field app opens nothing in the portals, and the other way
+// round.
+func readSession(ctx context.Context, q database.Querier, keys *personal.Keys, r rules, v Visitor) (s session, err error) {
+	number, secret, _ := strings.Cut(v.Token, ".")
 	id, wrong := uuid.Parse(number)
 	if wrong != nil || secret == "" {
 		return s, httpapi.ErrNobody
 	}
 	var saved []byte
 	err = q.QueryRow(ctx, `
-		SELECT id, user_id, step, created_at, hash FROM access.session
-		WHERE id = $1 AND ended_at IS NULL AND ends_at > clock_timestamp()
+		SELECT id, user_id, step, created_at, phone_id, by_key, hash FROM access.session
+		WHERE id = $1 AND field = $4 AND ended_at IS NULL AND ends_at > clock_timestamp()
 			AND last_at > clock_timestamp() - make_interval(mins => $2)
-			AND created_at > clock_timestamp() - make_interval(hours => $3)`, id, r.IdleMinutes, r.LongestHours).
-		Scan(&s.ID, &s.User, &s.Step, &s.CreatedAt, &saved)
+			AND created_at > clock_timestamp() - make_interval(hours => $3)`, id, r.IdleMinutes, r.LongestHours, v.Field).
+		Scan(&s.ID, &s.User, &s.Step, &s.CreatedAt, &s.Phone, &s.ByKey, &saved)
 	if errors.Is(err, pgx.ErrNoRows) || err == nil && subtle.ConstantTimeCompare(saved, sessionHash(keys, id, secret)) != 1 {
 		return session{}, httpapi.ErrNobody
 	}
@@ -81,9 +85,9 @@ func startSession(ctx context.Context, tx pgx.Tx, keys *personal.Keys, user uuid
 		return "", id, err
 	}
 	_, err = tx.Exec(ctx, `
-		INSERT INTO access.session (id, user_id, hash, step, origin, device, ends_at)
-		VALUES ($1, $2, $3, 'code', $4, $5, clock_timestamp() + $6::interval)`,
-		id, user, sessionHash(keys, id, secret), v.Origin, v.Device, codeStep)
+		INSERT INTO access.session (id, user_id, hash, step, origin, device, ends_at, field)
+		VALUES ($1, $2, $3, 'code', $4, $5, clock_timestamp() + $6::interval, $7)`,
+		id, user, sessionHash(keys, id, secret), v.Origin, v.Device, codeStep, v.Field)
 	return id.String() + "." + secret, id, err
 }
 
@@ -194,14 +198,14 @@ func (m *Module) who(ctx context.Context, i *program.Institution, v Visitor) (me
 	if v.Key != "" {
 		return withKey(ctx, i, r, v)
 	}
-	if r.NetworksFor == coreapi.SecurityRulesNetworksForEverybody && !r.allows(v.Origin) {
+	if !v.Field && r.NetworksFor == coreapi.SecurityRulesNetworksForEverybody && !r.allows(v.Origin) {
 		return me, errNetwork
 	}
 	keys, err := i.Keys(ctx)
 	if err != nil {
 		return me, err
 	}
-	s, err := readSession(ctx, i.Pool, keys, r, v.Token)
+	s, err := readSession(ctx, i.Pool, keys, r, v)
 	if err != nil {
 		return me, err
 	}

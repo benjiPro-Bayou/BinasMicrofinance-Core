@@ -75,13 +75,13 @@ func TestWhatNeedsNoApprovalBefore(t *testing.T) {
 			list = append(list, string(d.Name)+" "+string(d.Check))
 		}
 		// A small withdrawal, and cash that a teller counts because somebody else wrote the sheet.
-		if d.Kind == action.Money && d.Check != action.Before && d.Name != "counter.withdrawal.make" && d.Name != "collections.sheet.receive" {
+		if d.Kind == action.Money && d.Check != action.Before && d.Name != "counter.withdrawal.make" && d.Name != "collections.sheet.receive" && d.Name != "field.cash.save" {
 			t.Errorf("%s moves money without a second person", d.Name)
 		}
 	}
 	slices.Sort(list)
 	if want := []string{"access.emergency.agree apart", "access.emergency.ask apart", "access.review.answer apart", "access.session.end afterwards", "access.system.stop_key afterwards",
-		"access.user.sign_out afterwards", "authority.report.make apart", "bulk.automatic.stop afterwards", "bulk.message.stop afterwards", "bulk.message.test apart", "cash.counter.accept apart", "cash.counter.count apart", "cash.counter.refuse apart", "collections.sheet.receive apart", "collections.sheet.save apart", "complaints.complaint.take afterwards", "counter.unchecked.read apart", "counter.withdrawal.make small", "devices.registration.block afterwards", "limits.block.start afterwards",
+		"access.user.sign_out afterwards", "authority.report.make apart", "bulk.automatic.stop afterwards", "bulk.message.stop afterwards", "bulk.message.test apart", "cash.counter.accept apart", "cash.counter.count apart", "cash.counter.refuse apart", "collections.sheet.receive apart", "collections.sheet.save apart", "complaints.complaint.take afterwards", "counter.unchecked.read apart", "counter.withdrawal.make small", "devices.registration.block afterwards", "field.cash.save apart", "field.phone.approve apart", "field.phone.block afterwards", "field.visit.save apart", "limits.block.start afterwards",
 		"limits.special.stop afterwards", "matching.source.run apart", "messages.connection.test apart", "miniapps.app.stop afterwards", "monitoring.case.note afterwards", "partners.partner.stop afterwards", "phoneloans.offer.stop afterwards", "recovery.contact.make afterwards"}; !slices.Equal(list, want) {
 		t.Errorf("without a check before: %v", list)
 	}

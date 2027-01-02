@@ -1423,7 +1423,7 @@ Limits:
 
 - There is no app yet that uses the door. The tests play the phone.
 - How many tries one internet address may make is limited by the program for clients (3E).
-- Phones of the staff for the field app come with 3L.
+- Phones of the staff for the field app are in 3L.
 - Staff compare the face with the ID by eye. No program does it.
 - Roles of an institution that runs already do not get the new rights alone. An administrator gives them in the role matrix.
 - Alerts are shown on the page and as a number there. Nobody gets an SMS about them.
@@ -1517,7 +1517,7 @@ client. Decision 55 says why it is built like this.
 | A8.3 the full cost before applying, the status after | `TestAskingInTheApp`, `pages.spec.ts` | The facts of a loan are still signed at the branch |
 | A8.6 a guarantor agrees in the own app or at the branch, each message can be read again | `TestAskingInTheApp`, `TestHelpInTheApp`, `pages.spec.ts` | The yes of a guarantor was not tried through the screens, only in the core |
 | A8.9 a complaint gets a number at once, own data can be seen and corrected, permission taken back | `TestHelpInTheApp`, `pages.spec.ts` | A phone number changes only at a branch |
-| A8.15 every message stands in the app, also when SMS is off | `TestHelpInTheApp` | The field app comes with 3L |
+| A8.15 every message stands in the app, also when SMS is off | `TestHelpInTheApp` | |
 | A8.16 start plus in less out equals the end, and both equal the core | `TestStatementInTheApp` | |
 | A8.17 days that cannot be chosen, and messages for wrong days | `TestStatementInTheApp`, `pages.spec.ts` | |
 | A8.18 only own accounts, a time without payments says so | `TestStatementInTheApp` | |
@@ -1669,3 +1669,33 @@ Limits:
 - A loan that is paid out later than the chosen days before its first payment gets no message for that payment.
 - Counting with 10 million clients was not measured.
 - Existing installations must give their roles the rights for these messages.
+
+## 3L Field app
+
+The app of the loan officers (`frontend/apps/field-app`) works a whole day without a connection. It asks the core through an own door, `/field/`.
+Office portal: Administration, Field phones; Back office, Field work. Branch portal: Field work for the supervisor and the branch manager, who also lets the phones of the branch in.
+Decision 61 says why it is built like this. Pictures were looked at in the width of a phone.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A7.1 after a day without a connection every entry is sent once and in order, also when the connection breaks in the middle | `line.test.ts` with 40 entries and a break at every step, `field.spec.ts` with a broken answer again and again, `TestFieldCash` | |
+| A7.2 the visits of today open without a connection | `field.spec.ts` | At most the clients and groups of this officer |
+| A7.3 clients, groups and loans pass the same checks as in the back office, with photo and signature | `field.spec.ts`, the same addresses of the core | A paper photo needs a good camera; the office can send it back |
+| A7.4 collected less handed over is what the officer holds | `TestFieldCash`, `field.spec.ts` | Without a connection the office does not know the newest entries |
+| A7.5 no withdrawal without a connection, with a clear message | `field.spec.ts`, `TestFieldCash` | |
+| A7.6 approvals and reports say how old they are without a connection | `field.spec.ts` for what waits for a yes | Reports show the same line, and only those that were opened before |
+| A7.7 the app locks itself; a blocked phone loses its data at the next connection and cannot sign in | `TestFieldPhones`, `field.spec.ts` | A phone that never connects keeps its encrypted data |
+| A7.8 the PIN works only where password and code were given once, and 5 wrong tries need them again | `TestFieldPhones`, `field.spec.ts` | |
+| A11.5 two phones change one client and no entry is lost | `TestFieldTwoPhones`, `merge.test.ts`, `line.test.ts`, `field.spec.ts` | An email changed to one with the same first letter at the same company is not seen as a change |
+
+Limits:
+
+- No real phone was tried, neither its camera nor its safe. The iPhone part was never compiled. The app is in no store.
+- Native speakers must read the translations. Afar is missing.
+- A client reads the SMS only after the teller has counted. The payment has the day on which the teller counts.
+- Who paid for a client is only written down.
+- Talks and promises about late loans can be written outside, other steps for late loans cannot.
+- Names and the day of birth change only at the branch.
+- A phone that is replaced is blocked, and what was not sent from it is lost.
+- No map, and no record of where an officer is.
+- Existing installations must choose the account for cash that officers pay out, and give their roles the new rights.

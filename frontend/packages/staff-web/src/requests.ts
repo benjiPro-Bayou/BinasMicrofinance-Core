@@ -164,6 +164,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
   if (action === 'menus.form.save') return `/administration/all-system/forms/${fresh || !record ? 'new' : record}`;
   if (action.startsWith('aliases.')) return placeOfAliases(action, record ?? '', fresh, address, client);
   if (action.startsWith('bulk.')) return `/back-office/bulk-notifications${action.startsWith('bulk.automatic.') ? '?tab=automatic' : action === 'bulk.rule.save' ? '?tab=rule' : ''}`;
+  if (action.startsWith('field.')) return /^field\.(rule|phone)\./.test(action) ? '/administration/field-phones' : '/back-office/field-work';
   if (action === 'paying.rule.save') return '/administration/client-phones';
   if (action.startsWith('devices.')) return placeOfPhones(action, record ?? '', address);
   if (action.startsWith('deaths.')) return `/back-office/deaths/${address?.endsWith('/record') ? 'new' : record}`;

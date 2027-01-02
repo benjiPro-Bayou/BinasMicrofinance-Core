@@ -25,6 +25,8 @@ test('a request is corrected where it was made', () => {
   assert.equal(placeOf('aliases.alias.save', 'x', false, undefined, '/v1/aliases/x/state'), '/back-office/clients/aliases/x');
   assert.equal(placeOf('aliases.extra.save', 'x', false, undefined, '/v1/accounts/a/extra-numbers'), '/back-office/savings/a');
   assert.equal(placeOf('aliases.rule.save'), '/administration/alias');
+  assert.equal(placeOf('field.rule.save', 'x', false, undefined, '/v1/field-rule'), '/administration/field-phones');
+  assert.equal(placeOf('field.cash.correct', 'x', false, undefined, '/v1/field-collections/x/correct'), '/back-office/field-work');
   assert.equal(placeOf('devices.access.reset', 'x', false, undefined, '/v1/clients/x/app-access/reset'), '/back-office/clients/x');
   assert.equal(placeOf('devices.registration.decide', 'x', false, undefined, '/v1/phone-registrations/x/decision'), '/back-office/clients/phones/x');
   assert.equal(placeOf('devices.phone.block', 'x', false, undefined, '/v1/client-phones/x/block'), '/administration/client-phones/x');

@@ -120,7 +120,7 @@ test('only our own scripts run', async ({ request }) => {
   expect((await request.get('/branch')).headers()['content-security-policy']).toContain('strict-dynamic');
 });
 
-for (const path of ['teller', 'teller/to-check', 'teller/deposit', 'teller/profile', 'teller/notifications', 'teller/cash-count', 'teller/to-accept', 'teller/vault-requests', 'teller/teller-to-teller', 'teller/end-of-day', 'supervisor/to-check', 'supervisor/tellers', 'supervisor/cashiers', 'supervisor/vault', 'supervisor/cash-book', 'branch-manager/branch-cash', 'supervisor/reports', 'branch-manager', 'branch-manager/to-check', 'branch-manager/reports', 'branch-manager/reports?tab=kept', 'branch-manager/reports/by-time/new']) {
+for (const path of ['teller', 'teller/to-check', 'supervisor/field-work', 'branch-manager/field-work', 'branch-manager/field-phones', 'teller/deposit', 'teller/profile', 'teller/notifications', 'teller/cash-count', 'teller/to-accept', 'teller/vault-requests', 'teller/teller-to-teller', 'teller/end-of-day', 'supervisor/to-check', 'supervisor/tellers', 'supervisor/cashiers', 'supervisor/vault', 'supervisor/cash-book', 'branch-manager/branch-cash', 'supervisor/reports', 'branch-manager', 'branch-manager/to-check', 'branch-manager/reports', 'branch-manager/reports?tab=kept', 'branch-manager/reports/by-time/new']) {
   test(`${path} can be used with a screen reader and does not scroll sideways`, async ({ page }) => {
     await page.goto(`/branch/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

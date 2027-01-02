@@ -55,7 +55,7 @@ func (a *App) SaveCollectionSheet(ctx context.Context, r coreapi.SaveCollectionS
 
 func (a *App) EndCollectionSheet(ctx context.Context, r coreapi.EndCollectionSheetRequestObject) (coreapi.EndCollectionSheetResponseObject, error) {
 	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
-		return collections.End(ctx, tx, c, r.Id, *r.Body)
+		return a.collections.End(ctx, tx, c, r.Id, *r.Body)
 	})
 	if err != nil {
 		return nil, err
@@ -65,7 +65,7 @@ func (a *App) EndCollectionSheet(ctx context.Context, r coreapi.EndCollectionShe
 
 func (a *App) ReturnCollectionSheet(ctx context.Context, r coreapi.ReturnCollectionSheetRequestObject) (coreapi.ReturnCollectionSheetResponseObject, error) {
 	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
-		return collections.Return(ctx, tx, c, r.Id, *r.Body)
+		return a.collections.Return(ctx, tx, c, r.Id, *r.Body)
 	})
 	if err != nil {
 		return nil, err

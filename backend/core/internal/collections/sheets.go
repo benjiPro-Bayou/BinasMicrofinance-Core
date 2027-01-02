@@ -40,6 +40,8 @@ type row struct {
 	day            day.Date
 	currency       string
 	loans, savings decimal.Decimal
+	field          bool
+	paidOut        decimal.Decimal // to clients, from what was collected
 	lines          int
 	came           []coreapi.CollectionCame
 	note           *string
@@ -52,15 +54,15 @@ type row struct {
 	version        int
 }
 
-func (r row) total() decimal.Decimal { return r.loans.Add(r.savings) }
+func (r row) total() decimal.Decimal { return r.loans.Add(r.savings).Sub(r.paidOut) }
 
 func read(ctx context.Context, q database.Querier, rest string, args ...any) ([]row, error) {
-	rows, err := q.Query(ctx, `SELECT id, office_id, group_id, officer_id, held_on, currency, loans, savings, lines, came, note, state, reason, user_id, made_at, received_by, received_at, version FROM collections.sheet `+rest, args...)
+	rows, err := q.Query(ctx, `SELECT id, office_id, group_id, officer_id, held_on, currency, loans, savings, field, paid_out, lines, came, note, state, reason, user_id, made_at, received_by, received_at, version FROM collections.sheet `+rest, args...)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(x pgx.CollectableRow) (r row, err error) {
-		return r, x.Scan(&r.id, &r.office, &r.group, &r.officer, &r.day, &r.currency, &r.loans, &r.savings, &r.lines, &r.came, &r.note, &r.state, &r.reason, &r.user, &r.made, &r.receiver, &r.received, &r.version)
+		return r, x.Scan(&r.id, &r.office, &r.group, &r.officer, &r.day, &r.currency, &r.loans, &r.savings, &r.field, &r.paidOut, &r.lines, &r.came, &r.note, &r.state, &r.reason, &r.user, &r.made, &r.receiver, &r.received, &r.version)
 	})
 }
 
@@ -133,6 +135,7 @@ type kept struct {
 	Currency string   `json:"currency"`
 	Loans    string   `json:"for loans"`
 	Savings  string   `json:"into accounts"`
+	PaidOut  *string  `json:"paid out,omitempty"`
 	Lines    []string `json:"lines"`
 	Note     *string  `json:"note,omitempty"`
 	State    string   `json:"state"`
@@ -168,6 +171,10 @@ func keeps(ctx context.Context, q database.Querier, id uuid.UUID) (*kept, error)
 		return nil, err
 	}
 	out := &kept{Day: r.day, Currency: r.currency, Loans: text(r.loans), Savings: text(r.savings), Lines: names, Note: r.note, State: string(r.state), Reason: r.reason, Version: r.version}
+	if r.paidOut.IsPositive() {
+		paid := text(r.paidOut)
+		out.PaidOut = &paid
+	}
 	for n, l := range list {
 		out.Lines[n] += ": " + text(l.amount)
 	}
@@ -285,6 +292,28 @@ func (w whose) came(ctx context.Context, q database.Querier, in coreapi.Collecti
 
 // Save writes a sheet, or writes one again that no teller took yet.
 func Save(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in coreapi.CollectionSheetInput) (int, error) {
+	return write(ctx, tx, c, id, in, false, decimal.Zero)
+}
+
+// FromField writes the sheet of an officer from what the field app collected.
+// out was paid to clients from it. Without a sheet that is still open for the
+// day, a new one begins. It gives the sheet.
+func FromField(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.CollectionSheetInput, out decimal.Decimal) (id uuid.UUID, err error) {
+	err = tx.QueryRow(ctx, `SELECT id, version, held_on FROM collections.sheet WHERE officer_id = $1 AND currency = $2 AND field AND state IN ('open', 'returned') FOR UPDATE`, in.OfficerId, in.Currency).
+		Scan(&id, &in.Version, &in.Day)
+	if errors.Is(err, pgx.ErrNoRows) {
+		in.Version = 0
+		id, err = uuid.NewV7()
+	}
+	if err != nil {
+		return id, err
+	}
+	in.Day = c.BusinessDate
+	_, err = write(ctx, tx, c, id, in, true, out)
+	return id, err
+}
+
+func write(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in coreapi.CollectionSheetInput, field bool, out decimal.Decimal) (int, error) {
 	if err := record.NewID(id, in.Version); err != nil {
 		return 0, err
 	}
@@ -305,6 +334,8 @@ func Save(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in core
 		switch {
 		case was.state != coreapi.CollectionOpen && was.state != coreapi.CollectionReturned:
 			return 0, errOver
+		case was.field != field:
+			return 0, errField
 		case !same(was.group, in.GroupId) || !same(was.officer, in.OfficerId):
 			return 0, httpapi.Wrong("group_id", "field_wrong", "a sheet stays with its group or loan officer")
 		}
@@ -335,11 +366,11 @@ func Save(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in core
 	rules := map[string]error{"sheet_pkey": record.Changed, "sheet_group": errThere, "sheet_officer": errThere}
 	return record.Save(ctx, tx, c, audit.Line{Record: Record, ID: id, Office: w.office}, in.Version, rules, func() (*kept, error) { return keeps(ctx, tx, id) }, func() error {
 		if err := record.Write(ctx, tx, in.Version, `
-			INSERT INTO collections.sheet (id, office_id, group_id, officer_id, held_on, currency, loans, savings, lines, came, note, user_id, change_id, state, version)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'open', $14::integer + 1)`, `
-			UPDATE collections.sheet SET held_on = $5, currency = $6, loans = $7, savings = $8, lines = $9, came = $10, note = $11, user_id = $12, change_id = $13, state = 'open', reason = NULL, version = version + 1
-			WHERE id = $1 AND office_id = $2 AND group_id IS NOT DISTINCT FROM $3 AND officer_id IS NOT DISTINCT FROM $4 AND version = $14`,
-			id, w.office, in.GroupId, in.OfficerId, in.Day, in.Currency, lent, saved, len(list), in.Came, in.Note, c.Actor.ID, c.ID); err != nil {
+			INSERT INTO collections.sheet (id, office_id, group_id, officer_id, held_on, currency, loans, savings, lines, came, note, user_id, change_id, field, paid_out, state, version)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 'open', $16::integer + 1)`, `
+			UPDATE collections.sheet SET held_on = $5, currency = $6, loans = $7, savings = $8, lines = $9, came = $10, note = $11, user_id = $12, change_id = $13, paid_out = $15, state = 'open', reason = NULL, version = version + 1
+			WHERE id = $1 AND office_id = $2 AND group_id IS NOT DISTINCT FROM $3 AND officer_id IS NOT DISTINCT FROM $4 AND field = $14 AND version = $16`,
+			id, w.office, in.GroupId, in.OfficerId, in.Day, in.Currency, lent, saved, len(list), in.Came, in.Note, c.Actor.ID, c.ID, field, out); err != nil {
 			return err
 		}
 		if _, err := tx.Exec(ctx, `DELETE FROM collections.line WHERE sheet_id = $1`, id); err != nil {
@@ -372,13 +403,13 @@ func held(ctx context.Context, tx pgx.Tx, id uuid.UUID, version int, states ...c
 }
 
 // goes brings a sheet into another state.
-func (r *row) goes(ctx context.Context, tx pgx.Tx, c change.Record, state coreapi.CollectionState, reason *string) (int, error) {
+func (m *Module) goes(ctx context.Context, tx pgx.Tx, c change.Record, r *row, state coreapi.CollectionState, reason *string) (int, error) {
 	if reason != nil {
 		if err := record.Texts(map[string]*string{"reason": reason}); err != nil {
 			return 0, err
 		}
 	}
-	return record.Save(ctx, tx, c, audit.Line{Record: Record, ID: r.id, Office: r.office}, r.version, nil, func() (*kept, error) { return keeps(ctx, tx, r.id) }, func() error {
+	version, err := record.Save(ctx, tx, c, audit.Line{Record: Record, ID: r.id, Office: r.office}, r.version, nil, func() (*kept, error) { return keeps(ctx, tx, r.id) }, func() error {
 		var by *uuid.UUID
 		if state == coreapi.CollectionReceived {
 			by = &c.Actor.ID
@@ -390,17 +421,21 @@ func (r *row) goes(ctx context.Context, tx pgx.Tx, c change.Record, state coreap
 		}
 		return err
 	})
+	if err == nil && r.field && m.Went != nil {
+		err = m.Went(ctx, tx, c, r.id, state)
+	}
+	return version, err
 }
 
-func End(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in coreapi.CollectionReason) (int, error) {
+func (m *Module) End(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in coreapi.CollectionReason) (int, error) {
 	r, err := held(ctx, tx, id, in.Version, coreapi.CollectionOpen, coreapi.CollectionReturned)
 	if err != nil {
 		return 0, err
 	}
-	return r.goes(ctx, tx, c, coreapi.CollectionEnded, &in.Reason)
+	return m.goes(ctx, tx, c, r, coreapi.CollectionEnded, &in.Reason)
 }
 
-func Return(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in coreapi.CollectionReason) (int, error) {
+func (m *Module) Return(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in coreapi.CollectionReason) (int, error) {
 	r, err := held(ctx, tx, id, in.Version, coreapi.CollectionOpen)
 	switch {
 	case err != nil:
@@ -408,7 +443,7 @@ func Return(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in co
 	case r.user == c.Actor.ID:
 		return 0, errOwn
 	}
-	return r.goes(ctx, tx, c, coreapi.CollectionReturned, &in.Reason)
+	return m.goes(ctx, tx, c, r, coreapi.CollectionReturned, &in.Reason)
 }
 
 // Receive books a sheet when its cash is counted: every line with its own
@@ -428,7 +463,7 @@ func (m *Module) Receive(ctx context.Context, tx pgx.Tx, c change.Record, id uui
 	if !counted.Equal(r.total()) {
 		return 0, errCash
 	}
-	version, err := r.goes(ctx, tx, c, coreapi.CollectionReceived, nil)
+	version, err := m.goes(ctx, tx, c, r, coreapi.CollectionReceived, nil)
 	if err != nil {
 		return 0, err
 	}
@@ -448,7 +483,7 @@ func (m *Module) Receive(ctx context.Context, tx pgx.Tx, c change.Record, id uui
 	for n, l := range list {
 		take[n] = counter.Collected{Client: l.client, Loan: l.loan, Into: l.account, Amount: l.amount.String(), Called: names[n]}
 	}
-	paid, err := m.Counter.TakeSheet(ctx, tx, c, writer[r.user], "Collection sheet of "+r.day.String(), take)
+	paid, err := m.Counter.TakeSheet(ctx, tx, c, writer[r.user], "Collection sheet of "+r.day.String(), take, counter.PaidOut{Sheet: r.id, Office: r.office, Currency: r.currency, Amount: r.paidOut})
 	if err != nil {
 		return 0, err
 	}
@@ -530,6 +565,10 @@ func shows(ctx context.Context, q database.Querier, list []row) ([]coreapi.Colle
 		if r.receiver != nil {
 			name := users[*r.receiver]
 			x.ReceivedBy = &name
+		}
+		if r.field {
+			paid := text(r.paidOut)
+			x.FromField, x.PaidOut = &r.field, &paid
 		}
 		if r.officer != nil {
 			if at := slices.IndexFunc(staff, func(s coreapi.Named) bool { return s.Id == *r.officer }); at >= 0 {

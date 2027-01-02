@@ -8,10 +8,15 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/shopspring/decimal"
 
+	"binascore.local/backend/core/internal/cash"
+	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/httpapi"
+	"binascore.local/backend/platform/money"
 )
 
 // Collected is money that somebody took from a client outside the office, for
@@ -24,9 +29,44 @@ type Collected struct {
 	Called string // for whoever reads why it was refused
 }
 
+// PaidOut is cash that the officer gave to clients from what was collected. It
+// was booked then; now the drawer gives it.
+type PaidOut struct {
+	Sheet, Office uuid.UUID
+	Currency      string
+	Amount        decimal.Decimal
+}
+
+// settle takes what was paid out from the drawer, after everything came in.
+func (p PaidOut) settle(ctx context.Context, tx pgx.Tx, c change.Record) error {
+	if !p.Amount.IsPositive() {
+		return nil
+	}
+	currency, err := organisation.Currency(ctx, tx, p.Currency)
+	if err != nil {
+		return err
+	}
+	amount, err := money.FromDecimal(p.Amount, currency)
+	if err != nil {
+		return err
+	}
+	const source = "collections.paid_out"
+	paid, err := cash.Pay(ctx, tx, c, cash.Payment{Amount: amount, Source: source, SourceID: p.Sheet})
+	if err != nil {
+		return err
+	}
+	waits, err := ledger.AccountFor(ctx, tx, ledger.FieldPayouts)
+	if err != nil {
+		return err
+	}
+	_, err = ledger.Post(ctx, tx, c, ledger.Entry{Source: source, SourceID: p.Sheet, Office: paid.Office,
+		Lines: []ledger.Line{{Office: p.Office, Account: waits, Debit: amount}, {Office: paid.Office, Account: paid.Account, Credit: amount}}})
+	return err
+}
+
 // TakeSheet books everything that was collected at the open drawer of whoever
 // asks, or nothing. It gives the payments in the order of the lines.
-func (m *Module) TakeSheet(ctx context.Context, tx pgx.Tx, c change.Record, person, note string, lines []Collected) ([]uuid.UUID, error) {
+func (m *Module) TakeSheet(ctx context.Context, tx pgx.Tx, c change.Record, person, note string, lines []Collected, paid PaidOut) ([]uuid.UUID, error) {
 	d, err := m.desk(ctx, tx, c)
 	if err != nil {
 		return nil, err
@@ -66,5 +106,5 @@ func (m *Module) TakeSheet(ctx context.Context, tx pgx.Tx, c change.Record, pers
 		}
 		out[n] = done.Id
 	}
-	return out, nil
+	return out, paid.settle(ctx, tx, c)
 }

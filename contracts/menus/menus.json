@@ -44,7 +44,8 @@
     {"screen":"/supervisor/small-withdrawals","name":"Small withdrawals","sees":["counter.unchecked.view"]}
   ]},
   {"name":"Cashiers","icon":"CalendarRange","pages":[
-    {"screen":"/supervisor/cashiers","name":"Cashiers","sees":["cash.drawer.view"]}
+    {"screen":"/supervisor/cashiers","name":"Cashiers","sees":["cash.drawer.view"]},
+    {"screen":"/supervisor/field-work","name":"Field work","sees":["field.cash.view","field.visit.view"]}
   ]},
   {"name":"Vault","icon":"Vault","pages":[
     {"screen":"/supervisor/vault","name":"Vault","sees":["cash.vault.view"]},
@@ -71,6 +72,8 @@
   {"name":"Portfolio","icon":"TriangleAlert","pages":[
     {"screen":"/branch-manager/portfolio-at-risk","name":"Portfolio at risk","sees":["loans.account.view"]},
     {"screen":"/branch-manager/loan-officers","name":"Loan officers","sees":["clients.officer.view"]},
+    {"screen":"/branch-manager/field-work","name":"Field work","sees":["field.cash.view","field.visit.view"]},
+    {"screen":"/branch-manager/field-phones","name":"Field phones","sees":["field.phone.view"]},
     {"screen":"/branch-manager/move-clients","name":"Move clients","sees":["clients.officer.view"]}
   ]},
   {"name":"Branch","icon":"Vault","pages":[
@@ -98,6 +101,7 @@
   {"name":"Loans","icon":"HandCoins","pages":[
     {"screen":"/back-office/loans","name":"Loans","sees":["loans.account.view"]},
     {"screen":"/back-office/collection-sheets","name":"Collection sheets","sees":["collections.sheet.view"]},
+    {"screen":"/back-office/field-work","name":"Field work","sees":["field.cash.view","field.visit.view"]},
     {"screen":"/back-office/late-loans","name":"Late loans","sees":["recovery.loan.view"]},
     {"screen":"/back-office/loan-applications","name":"Loan applications","sees":["loans.application.view"]},
     {"screen":"/back-office/loan-calculator","name":"Loan calculator","sees":["products.calculator.use"]}
@@ -220,6 +224,7 @@
     {"screen":"/administration/secrets-vault","name":"Secrets vault","sees":["secrets.secret.view"]},
     {"screen":"/administration/staff-sessions","name":"Staff sessions","sees":["access.session.view","access.emergency.view"]},
     {"screen":"/administration/client-phones","name":"Client phones","sees":["devices.phone.view"]},
+    {"screen":"/administration/field-phones","name":"Field phones","sees":["field.phone.view","field.rule.view"]},
     {"screen":"/administration/audit-trail","name":"Audit trail","sees":["audit.line.view"]}
   ]},
   {"name":"System","icon":"Settings","pages":[

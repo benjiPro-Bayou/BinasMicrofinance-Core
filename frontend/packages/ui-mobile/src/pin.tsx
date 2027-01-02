@@ -45,7 +45,7 @@ export function PinPad({ onFull, onFinger, size = 74 }: { onFull: (pin: string) 
   const side = light ? { flex: 1, height: size * 0.8, alignItems: 'center', justifyContent: 'center' } as const : { width: size, height: size, alignItems: 'center', justifyContent: 'center' } as const;
   return (
     <View style={{ alignItems: 'center', gap: light ? 8 : size * 0.28 }}>
-      <Animated.View style={[{ flexDirection: 'row', gap: 17 }, shake]} accessible accessibilityLiveRegion="polite" accessibilityLabel={t('{n} of 6 digits', { n: pin.length })}>{[0, 1, 2, 3, 4, 5].map((i) => <Dot key={i} on={i < pin.length} />)}</Animated.View>
+      <Animated.View style={[{ flexDirection: 'row', gap: 17 }, shake]} accessible accessibilityRole="image" accessibilityLiveRegion="polite" accessibilityLabel={t('{n} of 6 digits', { n: pin.length })}>{[0, 1, 2, 3, 4, 5].map((i) => <Dot key={i} on={i < pin.length} />)}</Animated.View>
       <View style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 10 }}><Txt size={14} w="medium" center c={light ? color.red : '#FFC9C1'} accessibilityLiveRegion="polite">{error}</Txt></View>
       <View style={{ gap: light ? 10 : size * 0.17, opacity: busy ? 0.4 : 1, alignSelf: light ? 'stretch' : undefined }}>
         {['123', '456', '789'].map((r) => <View key={r} style={{ flexDirection: 'row', gap: light ? 10 : size * 0.39 }}>{[...r].map((d) => <Key key={d} d={d} />)}</View>)}

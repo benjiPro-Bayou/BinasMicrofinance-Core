@@ -27,6 +27,7 @@ import (
 	"binascore.local/backend/core/internal/counter"
 	"binascore.local/backend/core/internal/deaths"
 	"binascore.local/backend/core/internal/devices"
+	"binascore.local/backend/core/internal/field"
 	"binascore.local/backend/core/internal/files"
 	"binascore.local/backend/core/internal/forms"
 	"binascore.local/backend/core/internal/groups"
@@ -103,6 +104,7 @@ type App struct {
 	complaints   complaints.Module
 	recovery     recovery.Module
 	collections  collections.Module
+	field        field.Module
 	deaths       deaths.Module
 	devices      devices.Module
 	requests     requests.Module
@@ -118,7 +120,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions(), aliases.Actions(), requests.Actions(), paying.Actions(), miniapps.Actions(), wallets.Actions(), phoneloans.Actions(), bulk.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions(), aliases.Actions(), requests.Actions(), paying.Actions(), miniapps.Actions(), wallets.Actions(), phoneloans.Actions(), bulk.Actions(), field.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -151,7 +153,9 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.complaints.Join(&a.clients)
 	a.recovery = recovery.Module{Loans: &a.loans, Messages: a.messages, Tell: a.tellClient}
 	recovery.Join(&a.clients)
-	a.collections = collections.Module{Counter: &a.counter, Groups: &a.groups}
+	a.collections = collections.Module{Counter: &a.counter, Groups: &a.groups, Went: field.Went}
+	a.field = field.Module{Access: a.access, Accounts: &a.accounts}
+	field.Join(&a.clients)
 	collections.Join(&a.clients)
 	a.deaths = deaths.Module{Clients: &a.clients, Accounts: &a.accounts, Loans: &a.loans}
 	deaths.Join(&a.clients)
@@ -242,7 +246,12 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	router.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		guard.Refuse(w, r, httpapi.Problem{Status: http.StatusNotFound, Code: "not_found", Message: "this address does not exist"})
 	})
-	a.handler = guard.Log(router)
+	// The entry of the field app leads to the same addresses. What it may do
+	// there is less, and only with a phone that the office let in.
+	doorway := http.NewServeMux()
+	doorway.Handle("/", router)
+	doorway.Handle("/field/", http.StripPrefix("/field", fromField(router)))
+	a.handler = guard.Log(doorway)
 	return a, nil
 }
 
