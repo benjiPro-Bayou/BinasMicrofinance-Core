@@ -78,3 +78,12 @@ func (s *Service) Parts(ctx context.Context) error {
 	_, err := s.in.Pool.Exec(ctx, `SELECT platform.remove_old_parts()`)
 	return err
 }
+
+// CountBulk counts how the SMS and emails of messages to many people stand.
+func (s *Service) CountBulk(ctx context.Context, ids []uuid.UUID) ([]inside.BulkCount, error) {
+	rows, err := s.in.Pool.Query(ctx, `SELECT bulk_id, connection, state, count(*) FROM delivery.sending WHERE bulk_id = ANY($1) AND connection <> 'none' GROUP BY 1, 2, 3`, ids)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[inside.BulkCount])
+}

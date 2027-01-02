@@ -135,6 +135,7 @@ var ofEverybody = map[string]bool{
 	"/approval-rules":          true,
 	"/approval-times":          true,
 	"/block-rules":             true,
+	"/bulk-rule":               true,
 	"/client-phones/rule":      true,
 	"/client-risk-rules":       true,
 	"/client-rules":            true,

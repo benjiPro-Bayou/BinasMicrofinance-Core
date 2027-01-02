@@ -67,7 +67,27 @@ const (
 	testIsOff        = "test_sender_off"
 	interrupted      = "interrupted"
 	notArrived       = "not_arrived"
+	stoppedByUs      = "stopped"
 )
+
+// busy: the company answered that it did not take the message now.
+type busy struct{ status int }
+
+func (b busy) Error() string { return fmt.Sprintf("status %d", b.status) }
+
+// before is trouble on our side, before anything went out.
+type before struct{ error }
+
+func (b before) Unwrap() error { return b.error }
+
+// notTaken says whether it is sure that the company does not have the message:
+// nobody was there, or it said so. After a silence nobody knows.
+func notTaken(err error) bool {
+	var b busy
+	var own before
+	var call *net.OpError
+	return errors.As(err, &b) || errors.As(err, &own) || errors.As(err, &call) && call.Op == "dial"
+}
 
 func problemOf(err error) string {
 	var r refused
@@ -185,7 +205,9 @@ func (g gateway) ask(ctx context.Context, method, address string, in, out any) e
 	switch {
 	case w.StatusCode == http.StatusUnauthorized || w.StatusCode == http.StatusForbidden:
 		return refused{noAccess}
-	case w.StatusCode == http.StatusTooManyRequests || w.StatusCode >= 500:
+	case w.StatusCode == http.StatusTooManyRequests || w.StatusCode == http.StatusServiceUnavailable:
+		return busy{w.StatusCode}
+	case w.StatusCode >= 500:
 		return fmt.Errorf("status %d", w.StatusCode)
 	case w.StatusCode >= 300:
 		return refused{refusedByCompany}
@@ -262,6 +284,9 @@ func (m mailServer) send(ctx context.Context, l letter) (string, error) {
 func smtpProblem(err error) error {
 	if len(err.Error()) > 0 && err.Error()[0] == '5' {
 		return refused{refusedByCompany}
+	}
+	if len(err.Error()) > 0 && err.Error()[0] == '4' {
+		return busy{}
 	}
 	return err
 }

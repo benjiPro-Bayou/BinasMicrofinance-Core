@@ -129,6 +129,9 @@ func (r rule) shown(k Kind) coreapi.MessageKind {
 func (m *Module) Kinds(ctx context.Context, q database.Querier) ([]coreapi.MessageKind, error) {
 	list := make([]coreapi.MessageKind, 0, len(m.kinds))
 	for _, k := range m.kinds {
+		if k.own {
+			continue
+		}
 		r, err := m.rule(ctx, q, k)
 		if err != nil {
 			return nil, err
@@ -141,7 +144,7 @@ func (m *Module) Kinds(ctx context.Context, q database.Querier) ([]coreapi.Messa
 func (m *Module) KindFull(ctx context.Context, q database.Querier, kind string) (coreapi.MessageKindFull, error) {
 	var full coreapi.MessageKindFull
 	k, known := m.find(kind)
-	if !known {
+	if !known || k.own {
 		return full, record.NotFound
 	}
 	r, err := m.rule(ctx, q, k)
@@ -185,7 +188,7 @@ func (m *Module) KindFull(ctx context.Context, q database.Querier, kind string) 
 // texts of this kind.
 func (m *Module) SaveKind(ctx context.Context, tx pgx.Tx, c change.Record, kind string, in coreapi.MessageKindInput) (int, error) {
 	k, known := m.find(kind)
-	if !known {
+	if !known || k.own {
 		return 0, record.NotFound
 	}
 	first := []string{}
@@ -455,7 +458,7 @@ func (m *Module) Today(ctx context.Context, i Institution) (coreapi.DeliveryCoun
 // module that lets somebody change it for one time.
 func (m *Module) Texts(ctx context.Context, q database.Querier, kind string) ([]coreapi.MessageText, error) {
 	k, known := m.find(kind)
-	if !known {
+	if !known || k.own {
 		return nil, fmt.Errorf("messages: there is no %q", kind)
 	}
 	r, err := m.rule(ctx, q, k)

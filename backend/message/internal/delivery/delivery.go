@@ -226,11 +226,11 @@ func addMessage(ctx context.Context, tx pgx.Tx, id uuid.UUID, kind string, class
 }
 
 // addSending saves one way of a message and gives its number.
-func addSending(ctx context.Context, q database.Querier, message uuid.UUID, kind string, class inside.Class, connection, to string, second bool, at time.Time) (id uuid.UUID, err error) {
+func addSending(ctx context.Context, q database.Querier, message uuid.UUID, kind string, class inside.Class, connection, to string, second bool, at time.Time, bulk *uuid.UUID) (id uuid.UUID, err error) {
 	err = q.QueryRow(ctx, `
-		INSERT INTO delivery.sending (message_id, kind, line, connection, second, shown_to, state, next_at)
-		VALUES ($1, $2, $3, $4, $5, $6, 'waiting', $7) RETURNING id`,
-		message, kind, lineOf(class), connection, second, personal.Hide(to, 3), at).Scan(&id)
+		INSERT INTO delivery.sending (message_id, kind, line, connection, second, shown_to, state, next_at, bulk_id)
+		VALUES ($1, $2, $3, $4, $5, $6, 'waiting', $7, $8) RETURNING id`,
+		message, kind, lineOf(class), connection, second, personal.Hide(to, 3), at, bulk).Scan(&id)
 	return id, err
 }
 
@@ -316,14 +316,14 @@ func (s *Service) plan(ctx context.Context, tx pgx.Tx, m inside.Message) error {
 		return err
 	}
 	if len(ways) == 0 {
-		id, err := addSending(ctx, tx, m.ID, m.Kind, r.Class, "none", "", false, start)
+		id, err := addSending(ctx, tx, m.ID, m.Kind, r.Class, "none", "", false, start, m.Bulk)
 		if err != nil {
 			return err
 		}
 		return s.fail(ctx, tx, m.ID, id, noAddress)
 	}
 	for _, c := range ways {
-		if _, err := addSending(ctx, tx, m.ID, m.Kind, r.Class, c, who.at(c), false, start); err != nil {
+		if _, err := addSending(ctx, tx, m.ID, m.Kind, r.Class, c, who.at(c), false, start, m.Bulk); err != nil {
 			return err
 		}
 	}
@@ -359,6 +359,8 @@ type job struct {
 	Class       inside.Class
 	Language    string
 	Sealed      []byte
+	Bulk        *uuid.UUID
+	Taken       bool // before, and nobody wrote down what became of it
 }
 
 // SendLine sends what waits in one line, several at the same time. What it
@@ -367,13 +369,19 @@ func (s *Service) SendLine(ctx context.Context, line, workers int) error {
 	if ready, err := s.ready(ctx); !ready {
 		return err
 	}
+	if stopped := s.now().Stopped; len(stopped) > 0 {
+		if _, err := s.in.Pool.Exec(ctx, `UPDATE delivery.sending SET state = 'failed', next_at = NULL, problem = $3 WHERE bulk_id = ANY($1) AND state = 'waiting' AND NOT taken AND line = $2`, stopped, line, stoppedByUs); err != nil {
+			return err
+		}
+	}
 	for {
 		rows, err := s.in.Pool.Query(ctx, `
-			UPDATE delivery.sending t SET next_at = clock_timestamp() + interval '1 minute', tries = tries + 1
-			FROM (SELECT id FROM delivery.sending WHERE state = 'waiting' AND line = $1 AND next_at <= clock_timestamp()
+			UPDATE delivery.sending t SET next_at = clock_timestamp() + interval '1 minute', tries = tries + 1, taken = t.bulk_id IS NOT NULL
+			FROM (SELECT id, taken FROM delivery.sending WHERE state = 'waiting' AND line = $1 AND next_at <= clock_timestamp()
+			        AND (bulk_id IS NULL OR bulk_id <> ALL($3::uuid[]))
 			      ORDER BY next_at LIMIT $2 FOR UPDATE SKIP LOCKED) due, delivery.message m
 			WHERE t.id = due.id AND m.id = t.message_id
-			RETURNING t.id, t.message_id, t.connection, t.tries, m.class, m.language, m.sealed`, line, workers)
+			RETURNING t.id, t.message_id, t.connection, t.tries, m.class, m.language, m.sealed, t.bulk_id, due.taken`, line, workers, append([]uuid.UUID{}, s.now().Held...))
 		if err != nil {
 			return err
 		}
@@ -397,6 +405,11 @@ func (s *Service) send(ctx context.Context, j job) error {
 	if j.Class == inside.CodeClass {
 		// The server stopped in the middle. The code was only in its memory, so
 		// a new one goes the second way.
+		return s.fail(ctx, s.in.Pool, j.Message, j.ID, interrupted)
+	}
+	if j.Taken {
+		// The server stopped while it gave this one of many away. The company
+		// may have it, so it is not given a second time.
 		return s.fail(ctx, s.in.Pool, j.Message, j.ID, interrupted)
 	}
 	who, err := s.open(ctx, j.Message, j.Sealed)
@@ -424,13 +437,13 @@ func (s *Service) send(ctx context.Context, j job) error {
 	switch {
 	case err == nil:
 		return nil
-	case errors.As(err, &no) || j.Tries > len(again):
-		return s.fail(ctx, s.in.Pool, j.Message, j.ID, problemOf(err))
+	case errors.As(err, &no) || j.Tries > len(again) || j.Bulk != nil && !notTaken(err):
+		return s.fail(context.WithoutCancel(ctx), s.in.Pool, j.Message, j.ID, problemOf(err))
 	}
-	if ctx.Err() != nil {
+	if ctx.Err() != nil && j.Bulk == nil {
 		return nil // stopping; the next server takes it after a minute
 	}
-	_, err = s.in.Pool.Exec(ctx, `UPDATE delivery.sending SET next_at = $2, problem = $3 WHERE id = $1 AND state = 'waiting'`,
+	_, err = s.in.Pool.Exec(context.WithoutCancel(ctx), `UPDATE delivery.sending SET next_at = $2, problem = $3, taken = false WHERE id = $1 AND state = 'waiting'`,
 		j.ID, notBefore(s.now(), j.Class, time.Now().Add(again[j.Tries-1])), problemOf(err))
 	return err
 }
@@ -439,7 +452,7 @@ func (s *Service) send(ctx context.Context, j job) error {
 func (s *Service) hand(ctx context.Context, sending uuid.UUID, connection string, version int, l letter, keepTest bool) error {
 	out, c, err := s.sender(ctx, connection)
 	if err != nil {
-		return err
+		return before{err}
 	}
 	reference, err := out.send(ctx, l)
 	if err != nil {
@@ -580,7 +593,7 @@ func (s *Service) second(ctx context.Context, m open) error {
 		if first, err := s.decide(ctx, tx, m.ID, "used"); err != nil || !first {
 			return err
 		}
-		_, err := addSending(ctx, tx, m.ID, m.Kind, m.Class, r.Second, who.at(r.Second), true, time.Now())
+		_, err := addSending(ctx, tx, m.ID, m.Kind, m.Class, r.Second, who.at(r.Second), true, time.Now(), nil)
 		return err
 	})
 }

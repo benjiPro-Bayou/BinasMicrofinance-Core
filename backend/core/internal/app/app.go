@@ -17,6 +17,7 @@ import (
 	"binascore.local/backend/core/internal/aliases"
 	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/authority"
+	"binascore.local/backend/core/internal/bulk"
 	"binascore.local/backend/core/internal/cash"
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/collateral"
@@ -94,6 +95,7 @@ type App struct {
 	limits       limits.Module
 	loans        loans.Module
 	phoneLoans   phoneloans.Module
+	bulk         bulk.Module
 	counter      counter.Module
 	aliases      aliases.Module
 	payments     payments.Module
@@ -116,7 +118,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions(), aliases.Actions(), requests.Actions(), paying.Actions(), miniapps.Actions(), wallets.Actions(), phoneloans.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions(), aliases.Actions(), requests.Actions(), paying.Actions(), miniapps.Actions(), wallets.Actions(), phoneloans.Actions(), bulk.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -127,7 +129,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		return nil, err
 	}
 	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}, message: inside.NewOther(cfg.Message, inside.CoreMessage())}
-	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), complaints.Messages(), recovery.Messages(), remittances.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages(), monitoring.Messages(), authority.Messages(), payments.Messages(), devices.Messages(), requests.Messages(), paying.Messages())
+	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), complaints.Messages(), recovery.Messages(), remittances.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages(), monitoring.Messages(), authority.Messages(), payments.Messages(), devices.Messages(), requests.Messages(), paying.Messages(), bulk.Kinds())
 	if err != nil {
 		return nil, err
 	}
@@ -185,6 +187,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.devices.Join(&a.clients, &a.accounts)
 	a.requests = requests.Module{Tell: a.tellClient, Those: a.access.TellAt}
 	a.requests.Join(&a.clients)
+	a.bulk = bulk.Module{Messages: a.messages, Message: a.message}
 	a.phoneLoans = phoneloans.Module{Loans: &a.loans}
 	phoneloans.Join(&a.clients)
 	a.paying = paying.Module{Accounts: &a.accounts, Loans: &a.loans, Payments: &a.payments, Later: &a.phoneLoans}

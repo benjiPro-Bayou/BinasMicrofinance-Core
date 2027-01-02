@@ -26,6 +26,8 @@ const reasons: Record<string, string> = {
   test_sender_off: 'The test sender is not allowed here',
   address_inside: 'This address is inside our own network',
   address_wrong: 'The address is wrong',
+  interrupted: 'The connection broke while it was sent, so it is not sent again',
+  stopped: 'The message to many clients was stopped',
   hook_failing: 'The other system reports a problem',
   not_encrypted: 'The connection is not encrypted',
 };

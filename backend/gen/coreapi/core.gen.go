@@ -805,6 +805,39 @@ func (e AuthorityVersionState) Valid() bool {
 	}
 }
 
+// Defines values for AutomaticWhen.
+const (
+	AfterJoining     AutomaticWhen = "after_joining"
+	BeforeDepositEnd AutomaticWhen = "before_deposit_end"
+	BeforePayment    AutomaticWhen = "before_payment"
+	Birthday         AutomaticWhen = "birthday"
+	EachMonth        AutomaticWhen = "each_month"
+	EachWeek         AutomaticWhen = "each_week"
+	EachYear         AutomaticWhen = "each_year"
+)
+
+// Valid indicates whether the value is a known member of the AutomaticWhen enum.
+func (e AutomaticWhen) Valid() bool {
+	switch e {
+	case AfterJoining:
+		return true
+	case BeforeDepositEnd:
+		return true
+	case BeforePayment:
+		return true
+	case Birthday:
+		return true
+	case EachMonth:
+		return true
+	case EachWeek:
+		return true
+	case EachYear:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BankCheckDigit.
 const (
 	BankCheckLuhn  BankCheckDigit = "luhn"
@@ -976,6 +1009,111 @@ func (e BlockWho) Valid() bool {
 	case BlockCompanies:
 		return true
 	case BlockProduct:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BulkPurpose.
+const (
+	BulkNotice BulkPurpose = "notice"
+	BulkOffer  BulkPurpose = "offer"
+)
+
+// Valid indicates whether the value is a known member of the BulkPurpose enum.
+func (e BulkPurpose) Valid() bool {
+	switch e {
+	case BulkNotice:
+		return true
+	case BulkOffer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BulkResultWay.
+const (
+	ResultApp   BulkResultWay = "app"
+	ResultEmail BulkResultWay = "email"
+	ResultSms   BulkResultWay = "sms"
+)
+
+// Valid indicates whether the value is a known member of the BulkResultWay enum.
+func (e BulkResultWay) Valid() bool {
+	switch e {
+	case ResultApp:
+		return true
+	case ResultEmail:
+		return true
+	case ResultSms:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BulkState.
+const (
+	BulkDone    BulkState = "done"
+	BulkPaused  BulkState = "paused"
+	BulkSending BulkState = "sending"
+	BulkStopped BulkState = "stopped"
+	BulkWaiting BulkState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the BulkState enum.
+func (e BulkState) Valid() bool {
+	switch e {
+	case BulkDone:
+		return true
+	case BulkPaused:
+		return true
+	case BulkSending:
+		return true
+	case BulkStopped:
+		return true
+	case BulkWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BulkTo.
+const (
+	BulkEveryone BulkTo = "everyone"
+	BulkGroups   BulkTo = "groups"
+	BulkOffices  BulkTo = "offices"
+)
+
+// Valid indicates whether the value is a known member of the BulkTo enum.
+func (e BulkTo) Valid() bool {
+	switch e {
+	case BulkEveryone:
+		return true
+	case BulkGroups:
+		return true
+	case BulkOffices:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BulkWay.
+const (
+	BulkEmail BulkWay = "email"
+	BulkSms   BulkWay = "sms"
+)
+
+// Valid indicates whether the value is a known member of the BulkWay enum.
+func (e BulkWay) Valid() bool {
+	switch e {
+	case BulkEmail:
+		return true
+	case BulkSms:
 		return true
 	default:
 		return false
@@ -10228,6 +10366,77 @@ type AuthorityVersion struct {
 // AuthorityVersionState replaced: a newer one was made before this one was sent
 type AuthorityVersionState string
 
+// AutomaticMessage defines model for AutomaticMessage.
+type AutomaticMessage struct {
+	Active bool               `json:"active"`
+	At     string             `json:"at"`
+	Day    *int               `json:"day,omitempty"`
+	Days   int                `json:"days"`
+	Id     openapi_types.UUID `json:"id"`
+
+	// LastOn A day without a time, always in the Gregorian calendar
+	LastOn *Day   `json:"last_on,omitempty"`
+	Month  *int   `json:"month,omitempty"`
+	Name   string `json:"name"`
+
+	// Purpose notice: about our service; offer: only for clients who said yes to offers
+	Purpose BulkPurpose `json:"purpose"`
+
+	// Reached In the last thirty days
+	Reached    int           `json:"reached"`
+	Results    []BulkResult  `json:"results"`
+	StoppedWhy *string       `json:"stopped_why,omitempty"`
+	Texts      []MessageText `json:"texts"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version       `json:"version"`
+	Waits   *Waits        `json:"waits,omitempty"`
+	Ways    []BulkWay     `json:"ways"`
+	Weekday *int          `json:"weekday,omitempty"`
+	When    AutomaticWhen `json:"when"`
+}
+
+// AutomaticMessageInput defines model for AutomaticMessageInput.
+type AutomaticMessageInput struct {
+	Active bool `json:"active"`
+
+	// At Not before this time of the day
+	At string `json:"at"`
+
+	// Day The last day of the month when it is shorter
+	Day *int `json:"day,omitempty"`
+
+	// Days Before or after the event
+	Days  int    `json:"days"`
+	Month *int   `json:"month,omitempty"`
+	Name  string `json:"name"`
+
+	// Purpose notice: about our service; offer: only for clients who said yes to offers
+	Purpose BulkPurpose   `json:"purpose"`
+	Texts   []MessageText `json:"texts"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version   `json:"version"`
+	Ways    []BulkWay `json:"ways"`
+
+	// Weekday Monday is 1
+	Weekday *int          `json:"weekday,omitempty"`
+	When    AutomaticWhen `json:"when"`
+}
+
+// AutomaticMessageList defines model for AutomaticMessageList.
+type AutomaticMessageList struct {
+	Items []AutomaticMessage `json:"items"`
+
+	// Languages The main one first
+	Languages []MenuLanguage `json:"languages"`
+}
+
+// AutomaticWhen defines model for AutomaticWhen.
+type AutomaticWhen string
+
 // Bank defines model for Bank.
 type Bank struct {
 	Active      bool               `json:"active"`
@@ -10521,6 +10730,160 @@ type BranchSums struct {
 	// Waiting Requests that wait for a checker
 	Waiting int64 `json:"waiting"`
 }
+
+// BulkContent defines model for BulkContent.
+type BulkContent struct {
+	Groups []openapi_types.UUID `json:"groups"`
+
+	// Name For staff only
+	Name string `json:"name"`
+
+	// Offices Each with all offices below it
+	Offices []openapi_types.UUID `json:"offices"`
+
+	// Purpose notice: about our service; offer: only for clients who said yes to offers
+	Purpose BulkPurpose   `json:"purpose"`
+	Texts   []MessageText `json:"texts"`
+	To      BulkTo        `json:"to"`
+
+	// Ways Besides the app where it always stands
+	Ways []BulkWay `json:"ways"`
+}
+
+// BulkCount defines model for BulkCount.
+type BulkCount struct {
+	// Cost Of the SMS at most
+	Cost     string `json:"cost"`
+	Currency string `json:"currency"`
+	Emails   int    `json:"emails"`
+
+	// People Who finds it in the app
+	People int `json:"people"`
+
+	// Phones Of them with a phone number
+	Phones int `json:"phones"`
+
+	// Sms Parts of SMS at most because a client can switch them off
+	Sms int `json:"sms"`
+}
+
+// BulkHold defines model for BulkHold.
+type BulkHold struct {
+	Reason string `json:"reason"`
+
+	// Stop true: it ends for good; false: it can go on later
+	Stop bool `json:"stop"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// BulkMessage defines model for BulkMessage.
+type BulkMessage struct {
+	Content     BulkContent        `json:"content"`
+	Cost        string             `json:"cost"`
+	CountedAt   *time.Time         `json:"counted_at,omitempty"`
+	Currency    string             `json:"currency"`
+	EndedAt     *time.Time         `json:"ended_at,omitempty"`
+	GroupNames  *[]string          `json:"group_names,omitempty"`
+	Id          openapi_types.UUID `json:"id"`
+	OfficeNames *[]string          `json:"office_names,omitempty"`
+	People      int                `json:"people"`
+
+	// Reached Clients who have it so far
+	Reached int          `json:"reached"`
+	Reason  *string      `json:"reason,omitempty"`
+	Results []BulkResult `json:"results"`
+	Sms     int          `json:"sms"`
+	StartAt time.Time    `json:"start_at"`
+	State   BulkState    `json:"state"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+	Waits   *Waits  `json:"waits,omitempty"`
+}
+
+// BulkMessageInput defines model for BulkMessageInput.
+type BulkMessageInput struct {
+	Content  BulkContent `json:"content"`
+	Cost     string      `json:"cost"`
+	Currency string      `json:"currency"`
+
+	// People As it was counted
+	People int `json:"people"`
+	Sms    int `json:"sms"`
+
+	// StartAt Empty means at once after the yes
+	StartAt *time.Time `json:"start_at,omitempty"`
+}
+
+// BulkMessageList defines model for BulkMessageList.
+type BulkMessageList struct {
+	Items []BulkMessage `json:"items"`
+
+	// Languages The main one first
+	Languages []MenuLanguage `json:"languages"`
+}
+
+// BulkPurpose notice: about our service; offer: only for clients who said yes to offers
+type BulkPurpose string
+
+// BulkResult How many, for one way
+type BulkResult struct {
+	// Arrived Only when the company says so
+	Arrived int `json:"arrived"`
+	Failed  int `json:"failed"`
+
+	// Opened Only known in the app
+	Opened int `json:"opened"`
+
+	// Sent Everything that left with what arrived
+	Sent    int           `json:"sent"`
+	Waiting int           `json:"waiting"`
+	Way     BulkResultWay `json:"way"`
+}
+
+// BulkResultWay defines model for BulkResult.Way.
+type BulkResultWay string
+
+// BulkResume defines model for BulkResume.
+type BulkResume struct {
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// BulkRule defines model for BulkRule.
+type BulkRule struct {
+	Currency string `json:"currency"`
+
+	// PerMinute Clients in a minute
+	PerMinute int `json:"per_minute"`
+
+	// SmsPrice Of one part. The company that sends them says it
+	SmsPrice string `json:"sms_price"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// BulkState defines model for BulkState.
+type BulkState string
+
+// BulkTest defines model for BulkTest.
+type BulkTest struct {
+	Text MessageText `json:"text"`
+	Way  BulkWay     `json:"way"`
+}
+
+// BulkTo defines model for BulkTo.
+type BulkTo string
+
+// BulkWay defines model for BulkWay.
+type BulkWay string
 
 // CalculatorProduct defines model for CalculatorProduct.
 type CalculatorProduct struct {
@@ -24213,6 +24576,30 @@ type KeepAuthorityReceiptParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SaveAutomaticMessageParams defines parameters for SaveAutomaticMessage.
+type SaveAutomaticMessageParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// StopAutomaticMessageParams defines parameters for StopAutomaticMessage.
+type StopAutomaticMessageParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // SaveBankParams defines parameters for SaveBank.
 type SaveBankParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -24259,6 +24646,60 @@ type SaveBlockRulesParams struct {
 type GetBranchOverviewParams struct {
 	// Below Only this office and all offices below it
 	Below *Below `form:"below,omitempty" json:"below,omitempty"`
+}
+
+// TestBulkMessageParams defines parameters for TestBulkMessage.
+type TestBulkMessageParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// SendBulkMessageParams defines parameters for SendBulkMessage.
+type SendBulkMessageParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ResumeBulkMessageParams defines parameters for ResumeBulkMessage.
+type ResumeBulkMessageParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// HoldBulkMessageParams defines parameters for HoldBulkMessage.
+type HoldBulkMessageParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveBulkRuleParams defines parameters for SaveBulkRule.
+type SaveBulkRuleParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
 // AcceptCashParams defines parameters for AcceptCash.
@@ -28798,6 +29239,12 @@ type ApproveAuthorityReportJSONRequestBody = AuthorityReportApproval
 // KeepAuthorityReceiptJSONRequestBody defines body for KeepAuthorityReceipt for application/json ContentType.
 type KeepAuthorityReceiptJSONRequestBody = CaseReceipt
 
+// SaveAutomaticMessageJSONRequestBody defines body for SaveAutomaticMessage for application/json ContentType.
+type SaveAutomaticMessageJSONRequestBody = AutomaticMessageInput
+
+// StopAutomaticMessageJSONRequestBody defines body for StopAutomaticMessage for application/json ContentType.
+type StopAutomaticMessageJSONRequestBody = PartnerStop
+
 // SaveBankJSONRequestBody defines body for SaveBank for application/json ContentType.
 type SaveBankJSONRequestBody = BankInput
 
@@ -28809,6 +29256,24 @@ type FindBillJSONRequestBody = BillQuestion
 
 // SaveBlockRulesJSONRequestBody defines body for SaveBlockRules for application/json ContentType.
 type SaveBlockRulesJSONRequestBody = BlockRules
+
+// CountBulkMessageJSONRequestBody defines body for CountBulkMessage for application/json ContentType.
+type CountBulkMessageJSONRequestBody = BulkContent
+
+// TestBulkMessageJSONRequestBody defines body for TestBulkMessage for application/json ContentType.
+type TestBulkMessageJSONRequestBody = BulkTest
+
+// SendBulkMessageJSONRequestBody defines body for SendBulkMessage for application/json ContentType.
+type SendBulkMessageJSONRequestBody = BulkMessageInput
+
+// ResumeBulkMessageJSONRequestBody defines body for ResumeBulkMessage for application/json ContentType.
+type ResumeBulkMessageJSONRequestBody = BulkResume
+
+// HoldBulkMessageJSONRequestBody defines body for HoldBulkMessage for application/json ContentType.
+type HoldBulkMessageJSONRequestBody = BulkHold
+
+// SaveBulkRuleJSONRequestBody defines body for SaveBulkRule for application/json ContentType.
+type SaveBulkRuleJSONRequestBody = BulkRule
 
 // AcceptCashJSONRequestBody defines body for AcceptCash for application/json ContentType.
 type AcceptCashJSONRequestBody = CashAccept
@@ -29835,6 +30300,15 @@ type ServerInterface interface {
 	// KeepAuthorityReceipt Write down that the authority has this version
 	// (POST /authority/reports/{id}/versions/{number}/receipt)
 	KeepAuthorityReceipt(w http.ResponseWriter, r *http.Request, id Id, number int, params KeepAuthorityReceiptParams)
+	// ListAutomaticMessages Messages that go out by themselves
+	// (GET /automatic-messages)
+	ListAutomaticMessages(w http.ResponseWriter, r *http.Request)
+	// SaveAutomaticMessage Add or change a message that goes out by itself
+	// (PUT /automatic-messages/{id})
+	SaveAutomaticMessage(w http.ResponseWriter, r *http.Request, id Id, params SaveAutomaticMessageParams)
+	// StopAutomaticMessage Send no more of an automatic message from now on
+	// (POST /automatic-messages/{id}/stop)
+	StopAutomaticMessage(w http.ResponseWriter, r *http.Request, id Id, params StopAutomaticMessageParams)
 	// ListBanks Banks and wallets that clients can pay to
 	// (GET /banks)
 	ListBanks(w http.ResponseWriter, r *http.Request)
@@ -29865,6 +30339,30 @@ type ServerInterface interface {
 	// GetBranchOverview The numbers of each of the own branches, side by side
 	// (GET /branches/overview)
 	GetBranchOverview(w http.ResponseWriter, r *http.Request, params GetBranchOverviewParams)
+	// ListBulkMessages Messages to many clients, the newest first
+	// (GET /bulk-messages)
+	ListBulkMessages(w http.ResponseWriter, r *http.Request)
+	// CountBulkMessage How many people a message would reach and what the SMS would cost
+	// (POST /bulk-messages/count)
+	CountBulkMessage(w http.ResponseWriter, r *http.Request)
+	// TestBulkMessage Send a message to the own phone or email only
+	// (POST /bulk-messages/test)
+	TestBulkMessage(w http.ResponseWriter, r *http.Request, params TestBulkMessageParams)
+	// SendBulkMessage Send one message to many clients
+	// (PUT /bulk-messages/{id})
+	SendBulkMessage(w http.ResponseWriter, r *http.Request, id Id, params SendBulkMessageParams)
+	// ResumeBulkMessage Go on with a message that was paused
+	// (POST /bulk-messages/{id}/go-on)
+	ResumeBulkMessage(w http.ResponseWriter, r *http.Request, id Id, params ResumeBulkMessageParams)
+	// HoldBulkMessage Pause or stop a message to many clients
+	// (POST /bulk-messages/{id}/hold)
+	HoldBulkMessage(w http.ResponseWriter, r *http.Request, id Id, params HoldBulkMessageParams)
+	// GetBulkRule The price of an SMS and how fast messages to many go out
+	// (GET /bulk-rule)
+	GetBulkRule(w http.ResponseWriter, r *http.Request)
+	// SaveBulkRule Change the price of an SMS and how fast messages to many go out
+	// (PUT /bulk-rule)
+	SaveBulkRule(w http.ResponseWriter, r *http.Request, params SaveBulkRuleParams)
 	// AcceptCash Count the cash that came to my drawer, and take it
 	// (POST /cash-moves/{id}/accept)
 	AcceptCash(w http.ResponseWriter, r *http.Request, id Id, params AcceptCashParams)
@@ -36496,6 +36994,204 @@ func (siw *ServerInterfaceWrapper) KeepAuthorityReceipt(w http.ResponseWriter, r
 	handler.ServeHTTP(w, r)
 }
 
+// ListAutomaticMessages operation middleware
+func (siw *ServerInterfaceWrapper) ListAutomaticMessages(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListAutomaticMessages(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveAutomaticMessage operation middleware
+func (siw *ServerInterfaceWrapper) SaveAutomaticMessage(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveAutomaticMessageParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveAutomaticMessage(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StopAutomaticMessage operation middleware
+func (siw *ServerInterfaceWrapper) StopAutomaticMessage(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StopAutomaticMessageParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StopAutomaticMessage(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListBanks operation middleware
 func (siw *ServerInterfaceWrapper) ListBanks(w http.ResponseWriter, r *http.Request) {
 
@@ -36881,6 +37577,452 @@ func (siw *ServerInterfaceWrapper) GetBranchOverview(w http.ResponseWriter, r *h
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetBranchOverview(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListBulkMessages operation middleware
+func (siw *ServerInterfaceWrapper) ListBulkMessages(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListBulkMessages(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CountBulkMessage operation middleware
+func (siw *ServerInterfaceWrapper) CountBulkMessage(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CountBulkMessage(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TestBulkMessage operation middleware
+func (siw *ServerInterfaceWrapper) TestBulkMessage(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params TestBulkMessageParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TestBulkMessage(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SendBulkMessage operation middleware
+func (siw *ServerInterfaceWrapper) SendBulkMessage(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SendBulkMessageParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SendBulkMessage(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ResumeBulkMessage operation middleware
+func (siw *ServerInterfaceWrapper) ResumeBulkMessage(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ResumeBulkMessageParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ResumeBulkMessage(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// HoldBulkMessage operation middleware
+func (siw *ServerInterfaceWrapper) HoldBulkMessage(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params HoldBulkMessageParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.HoldBulkMessage(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetBulkRule operation middleware
+func (siw *ServerInterfaceWrapper) GetBulkRule(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetBulkRule(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveBulkRule operation middleware
+func (siw *ServerInterfaceWrapper) SaveBulkRule(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveBulkRuleParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveBulkRule(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -73696,6 +74838,17 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/phone-loans", wrapper.ListPhoneLoans)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/phone-loans/{id}", wrapper.SavePhoneLoan)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/phone-loans/{id}/stop", wrapper.StopPhoneLoan)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/bulk-messages", wrapper.ListBulkMessages)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/bulk-messages/count", wrapper.CountBulkMessage)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/bulk-messages/test", wrapper.TestBulkMessage)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/bulk-messages/{id}", wrapper.SendBulkMessage)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/bulk-messages/{id}/hold", wrapper.HoldBulkMessage)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/bulk-messages/{id}/go-on", wrapper.ResumeBulkMessage)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/automatic-messages", wrapper.ListAutomaticMessages)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/automatic-messages/{id}", wrapper.SaveAutomaticMessage)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/automatic-messages/{id}/stop", wrapper.StopAutomaticMessage)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/bulk-rule", wrapper.GetBulkRule)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/bulk-rule", wrapper.SaveBulkRule)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/my-menus", wrapper.ListMyMenus)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/menus", wrapper.ListMenus)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/menus/{menu}", wrapper.GetMenu)
@@ -76910,6 +78063,140 @@ func (response KeepAuthorityReceiptdefaultApplicationProblemPlusJSONResponse) Vi
 	return err
 }
 
+type ListAutomaticMessagesRequestObject struct {
+}
+
+type ListAutomaticMessagesResponseObject interface {
+	VisitListAutomaticMessagesResponse(w http.ResponseWriter) error
+}
+
+type ListAutomaticMessages200JSONResponse AutomaticMessageList
+
+func (response ListAutomaticMessages200JSONResponse) VisitListAutomaticMessagesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAutomaticMessagesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListAutomaticMessagesdefaultApplicationProblemPlusJSONResponse) VisitListAutomaticMessagesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAutomaticMessageRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveAutomaticMessageParams
+	Body   *SaveAutomaticMessageJSONRequestBody
+}
+
+type SaveAutomaticMessageResponseObject interface {
+	VisitSaveAutomaticMessageResponse(w http.ResponseWriter) error
+}
+
+type SaveAutomaticMessage200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveAutomaticMessage200JSONResponse) VisitSaveAutomaticMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAutomaticMessage202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveAutomaticMessage202JSONResponse) VisitSaveAutomaticMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAutomaticMessagedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveAutomaticMessagedefaultApplicationProblemPlusJSONResponse) VisitSaveAutomaticMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopAutomaticMessageRequestObject struct {
+	Id     Id `json:"id"`
+	Params StopAutomaticMessageParams
+	Body   *StopAutomaticMessageJSONRequestBody
+}
+
+type StopAutomaticMessageResponseObject interface {
+	VisitStopAutomaticMessageResponse(w http.ResponseWriter) error
+}
+
+type StopAutomaticMessage200JSONResponse struct{ SavedJSONResponse }
+
+func (response StopAutomaticMessage200JSONResponse) VisitStopAutomaticMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopAutomaticMessagedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response StopAutomaticMessagedefaultApplicationProblemPlusJSONResponse) VisitStopAutomaticMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListBanksRequestObject struct {
 }
 
@@ -77331,6 +78618,366 @@ type GetBranchOverviewdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response GetBranchOverviewdefaultApplicationProblemPlusJSONResponse) VisitGetBranchOverviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListBulkMessagesRequestObject struct {
+}
+
+type ListBulkMessagesResponseObject interface {
+	VisitListBulkMessagesResponse(w http.ResponseWriter) error
+}
+
+type ListBulkMessages200JSONResponse BulkMessageList
+
+func (response ListBulkMessages200JSONResponse) VisitListBulkMessagesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListBulkMessagesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListBulkMessagesdefaultApplicationProblemPlusJSONResponse) VisitListBulkMessagesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CountBulkMessageRequestObject struct {
+	Body *CountBulkMessageJSONRequestBody
+}
+
+type CountBulkMessageResponseObject interface {
+	VisitCountBulkMessageResponse(w http.ResponseWriter) error
+}
+
+type CountBulkMessage200JSONResponse BulkCount
+
+func (response CountBulkMessage200JSONResponse) VisitCountBulkMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CountBulkMessagedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CountBulkMessagedefaultApplicationProblemPlusJSONResponse) VisitCountBulkMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TestBulkMessageRequestObject struct {
+	Params TestBulkMessageParams
+	Body   *TestBulkMessageJSONRequestBody
+}
+
+type TestBulkMessageResponseObject interface {
+	VisitTestBulkMessageResponse(w http.ResponseWriter) error
+}
+
+type TestBulkMessage200JSONResponse ConnectionTested
+
+func (response TestBulkMessage200JSONResponse) VisitTestBulkMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TestBulkMessagedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TestBulkMessagedefaultApplicationProblemPlusJSONResponse) VisitTestBulkMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SendBulkMessageRequestObject struct {
+	Id     Id `json:"id"`
+	Params SendBulkMessageParams
+	Body   *SendBulkMessageJSONRequestBody
+}
+
+type SendBulkMessageResponseObject interface {
+	VisitSendBulkMessageResponse(w http.ResponseWriter) error
+}
+
+type SendBulkMessage200JSONResponse struct{ SavedJSONResponse }
+
+func (response SendBulkMessage200JSONResponse) VisitSendBulkMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SendBulkMessage202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SendBulkMessage202JSONResponse) VisitSendBulkMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SendBulkMessagedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SendBulkMessagedefaultApplicationProblemPlusJSONResponse) VisitSendBulkMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ResumeBulkMessageRequestObject struct {
+	Id     Id `json:"id"`
+	Params ResumeBulkMessageParams
+	Body   *ResumeBulkMessageJSONRequestBody
+}
+
+type ResumeBulkMessageResponseObject interface {
+	VisitResumeBulkMessageResponse(w http.ResponseWriter) error
+}
+
+type ResumeBulkMessage200JSONResponse struct{ SavedJSONResponse }
+
+func (response ResumeBulkMessage200JSONResponse) VisitResumeBulkMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ResumeBulkMessage202JSONResponse struct{ WaitsJSONResponse }
+
+func (response ResumeBulkMessage202JSONResponse) VisitResumeBulkMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ResumeBulkMessagedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ResumeBulkMessagedefaultApplicationProblemPlusJSONResponse) VisitResumeBulkMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HoldBulkMessageRequestObject struct {
+	Id     Id `json:"id"`
+	Params HoldBulkMessageParams
+	Body   *HoldBulkMessageJSONRequestBody
+}
+
+type HoldBulkMessageResponseObject interface {
+	VisitHoldBulkMessageResponse(w http.ResponseWriter) error
+}
+
+type HoldBulkMessage200JSONResponse struct{ SavedJSONResponse }
+
+func (response HoldBulkMessage200JSONResponse) VisitHoldBulkMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HoldBulkMessagedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response HoldBulkMessagedefaultApplicationProblemPlusJSONResponse) VisitHoldBulkMessageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetBulkRuleRequestObject struct {
+}
+
+type GetBulkRuleResponseObject interface {
+	VisitGetBulkRuleResponse(w http.ResponseWriter) error
+}
+
+type GetBulkRule200JSONResponse BulkRule
+
+func (response GetBulkRule200JSONResponse) VisitGetBulkRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetBulkRuledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetBulkRuledefaultApplicationProblemPlusJSONResponse) VisitGetBulkRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveBulkRuleRequestObject struct {
+	Params SaveBulkRuleParams
+	Body   *SaveBulkRuleJSONRequestBody
+}
+
+type SaveBulkRuleResponseObject interface {
+	VisitSaveBulkRuleResponse(w http.ResponseWriter) error
+}
+
+type SaveBulkRule200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveBulkRule200JSONResponse) VisitSaveBulkRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveBulkRule202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveBulkRule202JSONResponse) VisitSaveBulkRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveBulkRuledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveBulkRuledefaultApplicationProblemPlusJSONResponse) VisitSaveBulkRuleResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -103923,6 +105570,15 @@ type StrictServerInterface interface {
 	// KeepAuthorityReceipt Write down that the authority has this version
 	// (POST /authority/reports/{id}/versions/{number}/receipt)
 	KeepAuthorityReceipt(ctx context.Context, request KeepAuthorityReceiptRequestObject) (KeepAuthorityReceiptResponseObject, error)
+	// ListAutomaticMessages Messages that go out by themselves
+	// (GET /automatic-messages)
+	ListAutomaticMessages(ctx context.Context, request ListAutomaticMessagesRequestObject) (ListAutomaticMessagesResponseObject, error)
+	// SaveAutomaticMessage Add or change a message that goes out by itself
+	// (PUT /automatic-messages/{id})
+	SaveAutomaticMessage(ctx context.Context, request SaveAutomaticMessageRequestObject) (SaveAutomaticMessageResponseObject, error)
+	// StopAutomaticMessage Send no more of an automatic message from now on
+	// (POST /automatic-messages/{id}/stop)
+	StopAutomaticMessage(ctx context.Context, request StopAutomaticMessageRequestObject) (StopAutomaticMessageResponseObject, error)
 	// ListBanks Banks and wallets that clients can pay to
 	// (GET /banks)
 	ListBanks(ctx context.Context, request ListBanksRequestObject) (ListBanksResponseObject, error)
@@ -103953,6 +105609,30 @@ type StrictServerInterface interface {
 	// GetBranchOverview The numbers of each of the own branches, side by side
 	// (GET /branches/overview)
 	GetBranchOverview(ctx context.Context, request GetBranchOverviewRequestObject) (GetBranchOverviewResponseObject, error)
+	// ListBulkMessages Messages to many clients, the newest first
+	// (GET /bulk-messages)
+	ListBulkMessages(ctx context.Context, request ListBulkMessagesRequestObject) (ListBulkMessagesResponseObject, error)
+	// CountBulkMessage How many people a message would reach and what the SMS would cost
+	// (POST /bulk-messages/count)
+	CountBulkMessage(ctx context.Context, request CountBulkMessageRequestObject) (CountBulkMessageResponseObject, error)
+	// TestBulkMessage Send a message to the own phone or email only
+	// (POST /bulk-messages/test)
+	TestBulkMessage(ctx context.Context, request TestBulkMessageRequestObject) (TestBulkMessageResponseObject, error)
+	// SendBulkMessage Send one message to many clients
+	// (PUT /bulk-messages/{id})
+	SendBulkMessage(ctx context.Context, request SendBulkMessageRequestObject) (SendBulkMessageResponseObject, error)
+	// ResumeBulkMessage Go on with a message that was paused
+	// (POST /bulk-messages/{id}/go-on)
+	ResumeBulkMessage(ctx context.Context, request ResumeBulkMessageRequestObject) (ResumeBulkMessageResponseObject, error)
+	// HoldBulkMessage Pause or stop a message to many clients
+	// (POST /bulk-messages/{id}/hold)
+	HoldBulkMessage(ctx context.Context, request HoldBulkMessageRequestObject) (HoldBulkMessageResponseObject, error)
+	// GetBulkRule The price of an SMS and how fast messages to many go out
+	// (GET /bulk-rule)
+	GetBulkRule(ctx context.Context, request GetBulkRuleRequestObject) (GetBulkRuleResponseObject, error)
+	// SaveBulkRule Change the price of an SMS and how fast messages to many go out
+	// (PUT /bulk-rule)
+	SaveBulkRule(ctx context.Context, request SaveBulkRuleRequestObject) (SaveBulkRuleResponseObject, error)
 	// AcceptCash Count the cash that came to my drawer, and take it
 	// (POST /cash-moves/{id}/accept)
 	AcceptCash(ctx context.Context, request AcceptCashRequestObject) (AcceptCashResponseObject, error)
@@ -107751,6 +109431,98 @@ func (sh *strictHandler) KeepAuthorityReceipt(w http.ResponseWriter, r *http.Req
 	}
 }
 
+// ListAutomaticMessages operation middleware
+func (sh *strictHandler) ListAutomaticMessages(w http.ResponseWriter, r *http.Request) {
+	var request ListAutomaticMessagesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListAutomaticMessages(ctx, request.(ListAutomaticMessagesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAutomaticMessages")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListAutomaticMessagesResponseObject); ok {
+		if err := validResponse.VisitListAutomaticMessagesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveAutomaticMessage operation middleware
+func (sh *strictHandler) SaveAutomaticMessage(w http.ResponseWriter, r *http.Request, id Id, params SaveAutomaticMessageParams) {
+	var request SaveAutomaticMessageRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveAutomaticMessageJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveAutomaticMessage(ctx, request.(SaveAutomaticMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveAutomaticMessage")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveAutomaticMessageResponseObject); ok {
+		if err := validResponse.VisitSaveAutomaticMessageResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StopAutomaticMessage operation middleware
+func (sh *strictHandler) StopAutomaticMessage(w http.ResponseWriter, r *http.Request, id Id, params StopAutomaticMessageParams) {
+	var request StopAutomaticMessageRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body StopAutomaticMessageJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StopAutomaticMessage(ctx, request.(StopAutomaticMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StopAutomaticMessage")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StopAutomaticMessageResponseObject); ok {
+		if err := validResponse.VisitStopAutomaticMessageResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListBanks operation middleware
 func (sh *strictHandler) ListBanks(w http.ResponseWriter, r *http.Request) {
 	var request ListBanksRequestObject
@@ -108023,6 +109795,253 @@ func (sh *strictHandler) GetBranchOverview(w http.ResponseWriter, r *http.Reques
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetBranchOverviewResponseObject); ok {
 		if err := validResponse.VisitGetBranchOverviewResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListBulkMessages operation middleware
+func (sh *strictHandler) ListBulkMessages(w http.ResponseWriter, r *http.Request) {
+	var request ListBulkMessagesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListBulkMessages(ctx, request.(ListBulkMessagesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListBulkMessages")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListBulkMessagesResponseObject); ok {
+		if err := validResponse.VisitListBulkMessagesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CountBulkMessage operation middleware
+func (sh *strictHandler) CountBulkMessage(w http.ResponseWriter, r *http.Request) {
+	var request CountBulkMessageRequestObject
+
+	var body CountBulkMessageJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CountBulkMessage(ctx, request.(CountBulkMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CountBulkMessage")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CountBulkMessageResponseObject); ok {
+		if err := validResponse.VisitCountBulkMessageResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TestBulkMessage operation middleware
+func (sh *strictHandler) TestBulkMessage(w http.ResponseWriter, r *http.Request, params TestBulkMessageParams) {
+	var request TestBulkMessageRequestObject
+
+	request.Params = params
+
+	var body TestBulkMessageJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TestBulkMessage(ctx, request.(TestBulkMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TestBulkMessage")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TestBulkMessageResponseObject); ok {
+		if err := validResponse.VisitTestBulkMessageResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SendBulkMessage operation middleware
+func (sh *strictHandler) SendBulkMessage(w http.ResponseWriter, r *http.Request, id Id, params SendBulkMessageParams) {
+	var request SendBulkMessageRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SendBulkMessageJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SendBulkMessage(ctx, request.(SendBulkMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SendBulkMessage")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SendBulkMessageResponseObject); ok {
+		if err := validResponse.VisitSendBulkMessageResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ResumeBulkMessage operation middleware
+func (sh *strictHandler) ResumeBulkMessage(w http.ResponseWriter, r *http.Request, id Id, params ResumeBulkMessageParams) {
+	var request ResumeBulkMessageRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body ResumeBulkMessageJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ResumeBulkMessage(ctx, request.(ResumeBulkMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ResumeBulkMessage")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ResumeBulkMessageResponseObject); ok {
+		if err := validResponse.VisitResumeBulkMessageResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// HoldBulkMessage operation middleware
+func (sh *strictHandler) HoldBulkMessage(w http.ResponseWriter, r *http.Request, id Id, params HoldBulkMessageParams) {
+	var request HoldBulkMessageRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body HoldBulkMessageJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.HoldBulkMessage(ctx, request.(HoldBulkMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "HoldBulkMessage")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(HoldBulkMessageResponseObject); ok {
+		if err := validResponse.VisitHoldBulkMessageResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetBulkRule operation middleware
+func (sh *strictHandler) GetBulkRule(w http.ResponseWriter, r *http.Request) {
+	var request GetBulkRuleRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetBulkRule(ctx, request.(GetBulkRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetBulkRule")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetBulkRuleResponseObject); ok {
+		if err := validResponse.VisitGetBulkRuleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveBulkRule operation middleware
+func (sh *strictHandler) SaveBulkRule(w http.ResponseWriter, r *http.Request, params SaveBulkRuleParams) {
+	var request SaveBulkRuleRequestObject
+
+	request.Params = params
+
+	var body SaveBulkRuleJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveBulkRule(ctx, request.(SaveBulkRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveBulkRule")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveBulkRuleResponseObject); ok {
+		if err := validResponse.VisitSaveBulkRuleResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

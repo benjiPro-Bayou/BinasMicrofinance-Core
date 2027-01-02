@@ -76,6 +76,9 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	inside.Handle(a.inside, "GET /deliveries/today", func(ctx context.Context, i *program.Institution, _ *http.Request, _ struct{}) (inside.DayCount, error) {
 		return a.delivery[i.Code].Count(ctx)
 	})
+	inside.Handle(a.inside, "POST /bulk-counts", func(ctx context.Context, i *program.Institution, _ *http.Request, ids []uuid.UUID) ([]inside.BulkCount, error) {
+		return a.delivery[i.Code].CountBulk(ctx, ids)
+	})
 	inside.Handle(a.inside, "GET /hooks", func(ctx context.Context, i *program.Institution, _ *http.Request, _ struct{}) ([]inside.HookState, error) {
 		return a.hooks[i.Code].States(ctx)
 	})

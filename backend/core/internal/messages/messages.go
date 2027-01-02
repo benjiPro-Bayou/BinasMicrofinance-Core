@@ -55,6 +55,7 @@ type Kind struct {
 	Title, Body string
 	// Optional says that the institution may switch it off.
 	Optional bool
+	own      bool // the words come with each message, so it is in no list
 }
 
 // Field stands in a text as [name].
@@ -157,7 +158,7 @@ func (m *Module) Send(ctx context.Context, tx pgx.Tx, keys *personal.Keys, kind 
 // leaves out what is newer than a transaction that still runs.
 func Outgoing(ctx context.Context, q database.Querier, keys *personal.Keys, after inside.Place, limit int) ([]inside.Message, error) {
 	rows, err := q.Query(ctx, `
-		SELECT transaction_id::text::bigint, position, id, kind, language, sealed, recorded_at FROM messages.outgoing
+		SELECT transaction_id::text::bigint, position, id, kind, language, sealed, recorded_at, bulk_id FROM messages.outgoing
 		WHERE (transaction_id, position) > ($1::bigint::text::xid8, $2) AND transaction_id < pg_snapshot_xmin(pg_current_snapshot())
 		ORDER BY transaction_id, position LIMIT $3`, int64(after.Transaction), after.Position, limit)
 	if err != nil {
@@ -168,7 +169,7 @@ func Outgoing(ctx context.Context, q database.Querier, keys *personal.Keys, afte
 		sealed []byte
 	}
 	list, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (m row, err error) {
-		return m, r.Scan(&m.Place.Transaction, &m.Place.Position, &m.ID, &m.Kind, &m.Language, &m.sealed, &m.CreatedAt)
+		return m, r.Scan(&m.Place.Transaction, &m.Place.Position, &m.ID, &m.Kind, &m.Language, &m.sealed, &m.CreatedAt, &m.Bulk)
 	})
 	if err != nil {
 		return nil, err

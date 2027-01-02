@@ -93,7 +93,7 @@
     {"screen":"/back-office/app-requests","name":"Requests from the app","sees":["requests.request.view"]},
     {"screen":"/back-office/complaints","name":"Complaints","sees":["complaints.complaint.view"]},
     {"screen":"/back-office/deaths","name":"Deaths","sees":["deaths.case.view"]},
-    {"screen":"/back-office/bulk-notifications","name":"Bulk notifications","waits":"a later stage"}
+    {"screen":"/back-office/bulk-notifications","name":"Bulk notifications","sees":["bulk.message.view","bulk.automatic.view"]}
   ]},
   {"name":"Loans","icon":"HandCoins","pages":[
     {"screen":"/back-office/loans","name":"Loans","sees":["loans.account.view"]},

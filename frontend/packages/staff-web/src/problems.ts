@@ -627,6 +627,11 @@ const texts: Record<string, string> = {
   version_done: 'This version was approved or replaced already.',
   not_your_version: 'Only the one who made this version asks for the approval. Make a new one from the books.',
   check_says_no: 'A check of this report says no, so nobody can approve it.',
+  sms_price_missing: 'Nobody has set the price of an SMS yet, so the cost cannot be shown. Set it at "Price and speed".',
+  bulk_nobody: 'No client would get this message.',
+  bulk_grew: 'More people would get it now, or it costs more than was counted. Count again.',
+  bulk_over: 'This message is paused or over already.',
+  bulk_not_paused: 'Only a message that is paused can go on.',
   not_approved: 'Only an approved version that was not sent yet gets a receipt.',
 };
 
